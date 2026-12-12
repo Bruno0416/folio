@@ -35,7 +35,7 @@ class FirstPrivateEntryTest {
             compose.waitUntil(15_000) { visibleText(label(R.string.pin_create)) }
             compose.onNodeWithText(label(R.string.pin_create)).assertIsDisplayed().performClick()
             for (digit in "0126") compose.onNodeWithText(digit.toString()).performClick()
-            compose.onNodeWithText(label(R.string.pin_continue)).performScrollTo().performClick()
+            compose.onNodeWithText(label(R.string.pin_continue)).performClick()
             compose.onNodeWithText(label(R.string.pin_repeat)).assertIsDisplayed()
             for (digit in "0126") compose.onNodeWithText(digit.toString()).performClick()
             val newNote = hasContentDescription(label(R.string.private_new_note)) and hasClickAction()

@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -22,11 +23,13 @@ import dev.folio.notes.design.ExpressiveSheetAction
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun GateHeading(text: String) {
-    Surface(shape = MaterialShapes.Cookie9Sided.toShape(), color = MaterialTheme.colorScheme.secondaryContainer) {
-        Icon(AppIcons.Lock, null, Modifier.padding(16.dp).size(28.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+internal fun GateHeading(text: String, compact: Boolean = false) {
+    if (!compact) {
+        Surface(shape = MaterialShapes.Cookie9Sided.toShape(), color = MaterialTheme.colorScheme.secondaryContainer) {
+            Icon(AppIcons.Lock, null, Modifier.padding(16.dp).size(28.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+        }
+        Spacer(Modifier.height(14.dp))
     }
-    Spacer(Modifier.height(14.dp))
     Text(text, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
         modifier = Modifier.semantics { heading() })
 }
@@ -43,7 +46,7 @@ internal fun GateChoice(title: Int, detail: Int, action: Int, enabled: Boolean, 
         val height = maxHeight
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = height).padding(24.dp),
             verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            GateHeading(stringResource(title))
+            GateHeading(stringResource(title), compact = height < 360.dp || (height < 620.dp && LocalDensity.current.fontScale >= 1.5f))
             Text(stringResource(detail), Modifier.widthIn(max = 340.dp).padding(vertical = 12.dp),
                 textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onClick = accept, enabled = enabled) { Text(stringResource(action)) }

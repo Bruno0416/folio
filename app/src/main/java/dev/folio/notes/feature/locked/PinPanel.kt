@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
@@ -43,19 +44,15 @@ internal fun PinPanel(
     val enabled = !busy && waitSeconds == 0L
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight < 570.dp
-        val available = maxHeight
-        Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min = available)
-                .padding(horizontal = 20.dp, vertical = if (compact) 8.dp else 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceEvenly,
-        ) {
+        val shortHeader = maxHeight < 440.dp || (maxHeight < 620.dp && LocalDensity.current.fontScale >= 1.5f)
+        val sideBySide = maxWidth >= 440.dp && maxWidth > maxHeight * 1.3f
+        val header: @Composable () -> Unit = {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 GateHeading(stringResource(when (state.step) {
                     PinStep.Create -> R.string.pin_create_title
                     PinStep.Confirm -> R.string.pin_repeat
                     else -> R.string.pin_unlock
-                }))
+                }), compact = shortHeader)
                 val description = when (state.step) {
                     PinStep.Create -> R.string.pin_create_detail
                     PinStep.Confirm -> R.string.pin_confirm_detail
@@ -85,9 +82,43 @@ internal fun PinPanel(
                         style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = colors.error)
                 }
             }
-            PinKeypad(enabled, onDigit, onDelete, if (state.digits >= 4 && state.step == PinStep.Create) onContinue else null, onBiometric, compact)
-            if (state.step == PinStep.Create) Button(onClick = onContinue, enabled = enabled && state.digits >= 4,
-                modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.pin_continue)) }
+        }
+        val keypad: @Composable () -> Unit = {
+            PinKeypad(enabled, onDigit, onDelete,
+                if (state.digits >= 4 && state.step == PinStep.Create) onContinue else null,
+                onBiometric, compact)
+        }
+        val next: @Composable () -> Unit = {
+            if (state.step == PinStep.Create) {
+                Button(onClick = onContinue, enabled = enabled && state.digits >= 4) { Text(stringResource(R.string.pin_continue)) }
+            }
+        }
+        if (sideBySide) {
+            Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+                    header()
+                    next()
+                }
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+                    keypad()
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    val innerHeight = maxHeight
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min = innerHeight)
+                        .padding(vertical = if (shortHeader) 2.dp else if (compact) 8.dp else 16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.SpaceEvenly) {
+                        header()
+                        keypad()
+                    }
+                }
+                // Keep the explicit 4/5-digit choice reachable when text is enlarged.
+                if (state.step == PinStep.Create) Box(Modifier.padding(vertical = if (shortHeader) 0.dp else 6.dp)) { next() }
+            }
         }
     }
 }
