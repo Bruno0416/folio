@@ -20,3 +20,4 @@ third_party/
 .codex/
 .impeccable/config.local.json
 .agents/skills/
+/.review-signing/
