@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.folio.notes.R
 import dev.folio.notes.design.AppIcons
+import dev.folio.notes.design.ExpressiveSheetAction
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -75,20 +76,18 @@ internal fun PrivateSecurity(legacy: Boolean, bio: Boolean, available: Boolean, 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(stringResource(R.string.pin_access), Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.titleSmall)
-        Surface(onClick = { onAction(if (legacy) CredentialTask.Migrate else CredentialTask.Change) },
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp, 24.dp, 4.dp, 4.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer) {
-            ListItem(headlineContent = { Text(stringResource(if (legacy) R.string.pin_switch else R.string.pin_change)) },
-                leadingContent = { Icon(AppIcons.Lock, null) }, trailingContent = { Icon(AppIcons.OpenChoice, null) },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer))
-        }
-        Surface(onClick = { onAction(if (bio) CredentialTask.DisableBiometrics else CredentialTask.EnableBiometrics) },
-            enabled = available || bio, shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp, 4.dp, 24.dp, 24.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer) {
-            ListItem(headlineContent = { Text(stringResource(if (bio) R.string.private_bio_off else R.string.private_biometric)) },
-                supportingContent = if (!available) { { Text(stringResource(R.string.pin_bio_unavailable)) } } else null,
-                leadingContent = { Icon(AppIcons.LockRegular, null) }, trailingContent = { Icon(AppIcons.OpenChoice, null) },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer))
+        ExpressiveSheetAction(
+            stringResource(if (legacy) R.string.pin_switch else R.string.pin_change), AppIcons.Lock, 0, 2,
+            onClick = { onAction(if (legacy) CredentialTask.Migrate else CredentialTask.Change) },
+        )
+        val bioLabel = stringResource(if (bio) R.string.private_bio_off else R.string.private_biometric)
+        if (available || bio) {
+            ExpressiveSheetAction(bioLabel, AppIcons.LockRegular, 1, 2,
+                onClick = { onAction(if (bio) CredentialTask.DisableBiometrics else CredentialTask.EnableBiometrics) })
+        } else {
+            SegmentedListItem(onClick = {}, enabled = false, shapes = ListItemDefaults.segmentedShapes(1, 2),
+                leadingContent = { Icon(AppIcons.LockRegular, null) },
+                supportingContent = { Text(stringResource(R.string.pin_bio_unavailable)) }) { Text(bioLabel) }
         }
     }
 }
