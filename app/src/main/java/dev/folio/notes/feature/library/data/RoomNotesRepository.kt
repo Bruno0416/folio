@@ -81,7 +81,10 @@ class RoomNotesRepository(
             completedTasks = derived.completedTasks,
             totalTasks = derived.totalTasks,
         )
-        noteDao.insertNote(entity)
+        database.withTransaction {
+            check(!database.vaultDao().contains(id))
+            noteDao.insertNote(entity)
+        }
         return entity.toDomain()
     }
 
@@ -109,7 +112,7 @@ class RoomNotesRepository(
                 )
                 when {
                     affected > 0 -> SaveContentResult.Saved(checkNotNull(noteDao.getNoteContent(noteId)))
-                    !allowCreate -> SaveContentResult.NoteNotFound
+                    !allowCreate || database.vaultDao().contains(noteId) -> SaveContentResult.NoteNotFound
                     title.isBlank() && bodyMarkdown.isBlank() -> SaveContentResult.IgnoredEmptyNewDraft
                     else -> {
                         val entity = NoteEntity(
@@ -231,6 +234,7 @@ class RoomNotesRepository(
 
     override suspend fun deletePermanently(noteId: String) {
         val removedReminder = database.withTransaction {
+            if (noteDao.getNoteById(noteId) == null) return@withTransaction null
             val reminder = reminderDao.getReminderByNoteId(noteId)
             if (reminder != null) {
                 reminderDao.deleteReminderByNoteId(noteId)

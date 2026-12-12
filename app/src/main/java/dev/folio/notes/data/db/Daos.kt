@@ -300,7 +300,7 @@ interface ReminderDao {
 
     @Query(
         """
-        SELECT r.*, CASE WHEN n.isTrashed = 0 THEN 1 ELSE 0 END AS hasLiveNote
+        SELECT r.*, CASE WHEN n.isTrashed = 0 OR EXISTS(SELECT 1 FROM vault_notes v WHERE v.id=r.noteId) THEN 1 ELSE 0 END AS hasLiveNote
         FROM reminders r LEFT JOIN notes n ON n.id = r.noteId
         ORDER BY r.triggerAtEpochMillis, r.noteId
         """,

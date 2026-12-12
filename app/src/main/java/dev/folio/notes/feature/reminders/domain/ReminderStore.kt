@@ -8,6 +8,7 @@ data class ReminderNoteSnapshot(
     val displayTitle: String,
     val hasContent: Boolean,
     val isTrashed: Boolean,
+    val isPrivate: Boolean = false,
 )
 
 data class StoredReminder(val reminder: Reminder, val hasLiveNote: Boolean)

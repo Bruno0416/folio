@@ -17,12 +17,17 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class MvpMigrationTest {
     @Test
-    fun opensPopulatedMvpWithoutRewritingExistingRecords() = runTest {
+    fun opensPopulatedMvpWithoutRewritingExistingRecords() = migrateFixture(1)
+
+    @Test
+    fun opensPopulatedV2PreservingEarlyRemindersAndNormalData() = migrateFixture(2)
+
+    private fun migrateFixture(version: Int) = runTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val name = "migration-" + UUID.randomUUID() + ".db"
         val fixture = instrumentation.context.assets
-            .open("dev.folio.notes.data.db.FolioDatabase/1.json")
+            .open("dev.folio.notes.data.db.FolioDatabase/$version.json")
             .bufferedReader().use { JSONObject(it.readText()).getJSONObject("database") }
         try {
             context.openOrCreateDatabase(name, Context.MODE_PRIVATE, null).use { db ->
@@ -38,10 +43,12 @@ class MvpMigrationTest {
                 }
                 val setup = fixture.getJSONArray("setupQueries")
                 for (i in 0 until setup.length()) db.execSQL(setup.getString(i))
-                db.execSQL("INSERT INTO folders VALUES ('f', 'Árbol', 'árbol', 1)")
+                db.execSQL("INSERT INTO folders (id, name, normalizedKey, createdAtEpochMillis) VALUES ('f', 'Árbol', 'árbol', 1)")
+                if (version == 2) db.execSQL("UPDATE folders SET searchName='arbol' WHERE id='f'")
                 db.execSQL("INSERT INTO notes VALUES ('n', 'Title', '- [x] Té', 'Té', 'title te', 'f', 1, 2, 1, 1, 0, 1, 3, 1, 1, 1)")
-                db.execSQL("INSERT INTO reminders VALUES ('n', 123456, 'UTC', 8, 'PENDING', 'SCHEDULED')")
-                db.version = 1
+                db.execSQL("INSERT INTO reminders (noteId, triggerAtEpochMillis, createdZoneId, scheduleVersion, deliveryState, scheduleState) VALUES ('n', 123456, 'UTC', 8, 'PENDING', 'SCHEDULED')")
+                if (version == 2) db.execSQL("UPDATE reminders SET earlyMinutes=15, earlyDeliveryState='PENDING' WHERE noteId='n'")
+                db.version = version
             }
             val migrated = FolioDatabase.create(context, name)
             try {
@@ -58,8 +65,15 @@ class MvpMigrationTest {
                 assertEquals(8L, reminder.scheduleVersion)
                 assertEquals(123456L, reminder.triggerAtEpochMillis)
                 assertEquals(ReminderDeliveryState.PENDING, reminder.deliveryState)
-                assertNull(reminder.earlyMinutes)
-                assertNull(reminder.earlyDeliveryState)
+                if (version == 2) {
+                    assertEquals(15, reminder.earlyMinutes)
+                    assertEquals(ReminderDeliveryState.PENDING, reminder.earlyDeliveryState)
+                } else {
+                    assertNull(reminder.earlyMinutes)
+                    assertNull(reminder.earlyDeliveryState)
+                }
+                assertNull(migrated.vaultDao().config())
+                assertTrue(migrated.vaultDao().notes().isEmpty())
             } finally {
                 migrated.close()
             }

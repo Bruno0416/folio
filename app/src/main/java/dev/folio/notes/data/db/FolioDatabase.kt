@@ -13,12 +13,15 @@ import androidx.room.TypeConverters
         NoteEntity::class,
         FolderEntity::class,
         ReminderEntity::class,
+        VaultConfigEntity::class,
+        VaultNoteEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(FolioTypeConverters::class)
 abstract class FolioDatabase : RoomDatabase() {
+    abstract fun vaultDao(): VaultDao
     abstract fun noteDao(): NoteDao
     abstract fun folderDao(): FolderDao
     abstract fun reminderDao(): ReminderDao
@@ -44,6 +47,13 @@ abstract class FolioDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE vault_config (id INTEGER NOT NULL PRIMARY KEY, version INTEGER NOT NULL, iterations INTEGER NOT NULL, salt BLOB NOT NULL, wrapped BLOB NOT NULL, biometricEnvelope BLOB, failures INTEGER NOT NULL, retryAt INTEGER NOT NULL)")
+                db.execSQL("CREATE TABLE vault_notes (id TEXT NOT NULL PRIMARY KEY, incarnation TEXT NOT NULL, revision INTEGER NOT NULL, content BLOB NOT NULL, organization BLOB NOT NULL)")
+            }
+        }
+
         fun create(
             context: Context,
             databaseName: String = DATABASE_NAME,
@@ -51,6 +61,6 @@ abstract class FolioDatabase : RoomDatabase() {
             context.applicationContext,
             FolioDatabase::class.java,
             databaseName,
-        ).addMigrations(MIGRATION_1_2).build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
     }
 }

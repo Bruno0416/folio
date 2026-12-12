@@ -27,7 +27,11 @@ class RoomReminderStore(
     override suspend fun <T> runInTransaction(block: suspend ReminderStoreTx.() -> T): T {
         val tx = object : ReminderStoreTx {
             override suspend fun getNoteSnapshot(noteId: String): ReminderNoteSnapshot? {
-                val note = noteDao.getNoteById(noteId) ?: return null
+                val note = noteDao.getNoteById(noteId)
+                if (note == null) {
+                    if (!database.vaultDao().contains(noteId)) return null
+                    return ReminderNoteSnapshot(noteId, "", hasContent = true, isTrashed = false, isPrivate = true)
+                }
                 val derivedTitle = note.title.trim().ifEmpty {
                     note.previewText
                         .lineSequence()
