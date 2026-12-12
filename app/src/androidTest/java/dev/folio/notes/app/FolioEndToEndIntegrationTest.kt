@@ -12,6 +12,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
@@ -283,6 +286,25 @@ class FolioEndToEndIntegrationTest {
         assertEquals(ManualPalette.AMBER, updated.manualPalette)
         assertEquals(ContentDensity.COMPACT, updated.density)
         assertEquals(EditorTextSize.LARGE, updated.editorTextSize)
+    }
+
+    @Test
+    fun manuallyScrollingTheFocusedEditorKeepsTheReadingPosition() {
+        val title = "Scroll regression"
+        val source = (1..300).joinToString("\n") { "- [ ] Task $it" }
+        runBlocking { container.notesRepository.createNote("scroll-note", title, source) }
+        composeRule.waitUntil(10_000) { composeRule.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNodeWithText(title).performClick()
+        val body = composeRule.onNodeWithTag("editor_body_field")
+        body.performTextInputSelection(TextRange.Zero)
+        body.performTextInput("A")
+        composeRule.waitForIdle()
+        val scroll = composeRule.onNodeWithTag("editor_scroll")
+        val before = scroll.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+        scroll.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 1600f) }
+        composeRule.waitForIdle()
+        val after = scroll.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+        assertTrue("The editor returned to the caret after manual scrolling", after - before > 800f)
     }
 
     @Test

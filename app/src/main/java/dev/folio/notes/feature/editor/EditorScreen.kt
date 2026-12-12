@@ -87,6 +87,7 @@ import dev.folio.notes.core.model.TextSelectionRange
 import dev.folio.notes.feature.editor.domain.DefaultMarkdownEngine
 import dev.folio.notes.feature.editor.domain.MarkdownTransformPlan
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
@@ -283,12 +284,17 @@ fun EditorScreen(
     }
 
     // Keep the active cursor line comfortably visible above the contextual formatting toolbar
-    LaunchedEffect(bodyState.selection, bodyTextLayout, isBodyFocused, bodyTransformPlan) {
-        val layout = bodyTextLayout ?: return@LaunchedEffect
-        if (!isBodyFocused) return@LaunchedEffect
+    LaunchedEffect(bodyState.selection, bodyState.text, isBodyFocused, scrollState.viewportSize) {
+        if (!isBodyFocused || bodyState.text.isEmpty()) return@LaunchedEffect
+        // Scrolling changes the measured visual window. Only a new caret, edit
+        // or resized viewport should request another scroll to the cursor.
+        val (layout, plan) = snapshotFlow {
+            val measured = bodyTextLayout
+            val projection = bodyTransformPlan
+            if (measured != null && projection?.originalLength == bodyState.text.length) measured to projection else null
+        }.first { it != null } ?: return@LaunchedEffect
         val textLength = layout.layoutInput.text.length
         if (textLength == 0) return@LaunchedEffect
-        val plan = bodyTransformPlan ?: return@LaunchedEffect
         val rawCursor = bodyState.selection.end
         val mappedCursor = plan.mapOriginalToTransformed(rawCursor).coerceIn(0, textLength)
         val cursorRect = layout.getCursorRect(mappedCursor)
@@ -514,6 +520,7 @@ fun EditorScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .testTag("editor_scroll")
                     .verticalScroll(scrollState)
                     .padding(horizontal = 20.dp),
             ) {
