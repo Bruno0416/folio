@@ -55,11 +55,13 @@ class PrivateStorageResidueTest {
                     assertFalse(directory.name, file.inputStream().use { containsSecret(it, secrets) })
                 }
             }
+            val canary = "residue-scan-" + UUID.randomUUID()
+            android.util.Log.i("FolioQaResidue", canary)
             val logs = instrumentation.uiAutomation.executeShellCommand(
                 "logcat -b main -b system -b crash -d --pid=${Process.myPid()} -v brief",
             )
             ParcelFileDescriptor.AutoCloseInputStream(logs).use { stream ->
-                assertFalse("application log", containsSecret(stream, secrets))
+                assertFalse("application log", containsSecret(stream, secrets, canary))
             }
         } finally {
             vault.lock()
@@ -68,14 +70,19 @@ class PrivateStorageResidueTest {
         }
     }
 
-    private fun containsSecret(stream: InputStream, needles: List<String>): Boolean {
+    private fun containsSecret(stream: InputStream, needles: List<String>, requiredCanary: String? = null): Boolean {
         val buffer = ByteArray(8192)
-        val overlap = needles.maxOf { it.length } - 1
+        val overlap = maxOf(needles.maxOf { it.length }, requiredCanary?.length ?: 0) - 1
+        var sawCanary = requiredCanary == null
         var tail = ""
         while (true) {
             val read = stream.read(buffer)
-            if (read < 0) return false
+            if (read < 0) {
+                assertTrue("Expected diagnostic log record absent", sawCanary)
+                return false
+            }
             val window = tail + String(buffer, 0, read, Charsets.ISO_8859_1)
+            if (requiredCanary != null && requiredCanary in window) sawCanary = true
             if (needles.any { it in window }) return true
             tail = window.takeLast(overlap)
         }
