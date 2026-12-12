@@ -60,3 +60,22 @@ Before limiting text decoration to the viewport, the 100,000-unit note took 3,22
 Revision fead23f passed 36/36 tests on API 37 in 99.473 s. The final app revision 2c9120a passed 37/37 in 84.313 s, including the new test that manually scrolls a focused note and checks that its reading position holds. It also passed that regression in isolation (3.815 s). The device logs are `api37-final-suite.txt`, `api37-final37.txt` and `api37-manual-reading.txt` in `build/qa/device/`.
 
 With the real TalkBack service bound on API 37, the accessibility manager reported touch exploration enabled and a ten-second interactive timeout. The drawer's Folio heading received accessibility focus, which appeared as TalkBack's visible green outline in `talkback-focus.png`. This confirms service binding and one focus target. Spoken output and a complete screen-reader walkthrough were not evaluated.
+
+## Warm input methodology for the optimized APK
+
+The isolated API 26 AVD received a signed R8 validation APK and a separate synthetic clipboard helper. The helper filled the Android clipboard with mixed paragraphs, headings and checklists ending in an identifiable final task. A normal Android paste inserted the document into a new note. After its first durable save, six shell keyboard inputs appended “FolioX” at the active caret without moving the selection. Each input completed before the next began. SQLite checks used only the synthetic AVD and compared the saved Markdown byte for byte. Input-to-durable time includes polling and the app's autosave delay. Android gfxinfo counters were reset before this sequence.
+
+Six additional physical key events appended “abcdef”. An independent instrumented helper sampled the editor region of the display until at least ten dark glyph pixels changed. The sample region excluded status bars, app bars, the formatting toolbar, the keyboard and the colored caret. Each time is an upper bound from key injection through detection in a screenshot, including capture and pixel comparison. This is a six-key observation with software rendering. The local harness sources and raw observations are in `build/qa/device/hot-harness/` and `build/qa/device/r8-*`. The smoke check also records screenshots of the end of the pasted document.
+
+For release comparison, revision 8c39eca used the R8 APK with SHA-256 `6802fc04620a68c4893ed64670151ac6b90d64912baef9d502063ba5f28adf94`. At 20,000 characters the six visible changes took 432–490 ms (median 453 ms). The separate six-key gfxinfo window recorded 29 janky frames out of 43 and a 300 ms P95 frame duration. A 100,000-character comparison on that earlier release was interrupted by emulator disconnection while three AVDs shared the host. It provides no complete timing series.
+
+The final R8 APK from d8e22b2, SHA-256 `3b25fa94de5e5dac9eb7cf6f9ee9e239d90e0925523db6b4518e7ff0916aeb33`, installed as version 0.2.0 without the debuggable flag. Android reported 515 ms for the first launch on API 26 (one observation). Only the API 26 emulator ran during these measurements, with 1024 MiB RAM, two virtual CPUs and SwiftShader. The table gives elapsed milliseconds.
+
+| UTF-16 units | Paste to durable save | Key to visible change, median (range) | Key to durable save, median | Janky / rendered frames | Frame P95 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 460 | 43.5 (41–49) | 416 | 0 / 26 | 5 |
+| 20,000 | 478 | 62 (55–74) | 528 | 9 / 40 | 27 |
+| 100,000 | 552 | 156.5 (142–170) | 523 | 18 / 28 | 109 |
+| 500,000 | 1,516 | 777.5 (660–859) | 943.5 | 16 / 36 | 600 |
+
+Each note retained its entire source plus all 12 additional characters. The 500,000-unit capture shows the final labeled checkbox rendered above the active caret and the keyboard. The per-key response on that stress fixture remains visibly slow. Raw records include `api26-final-installed.txt`, `r8-final-<size>.txt`, `r8-final-<size>-end.png` and `r8-final-<size>-gfxinfo.txt`. The final debug suite on API 33 passed 37/37, including the previously failing editor idle case, as recorded by the clean candidate gate in `build/reports/engineering/candidate-d8e22b2.log`. The previous revision passed 37/37 on API 37. Its gate rerun with d8e22b2 was interrupted by the emulator's disconnection.
