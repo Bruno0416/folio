@@ -5,7 +5,9 @@ import dev.folio.notes.feature.locked.data.VaultRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -15,7 +17,7 @@ import kotlinx.coroutines.sync.withLock
 /** Process-owned pending writes contain only authenticated ciphertext. */
 class PrivateWrites(
     private val vault: VaultRepository,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
 ) {
     private val pending = mutableMapOf<String, StagedVaultContent>()
     private val writer = Mutex()
@@ -26,7 +28,6 @@ class PrivateWrites(
     init {
         scope.launch {
             for (signal in wake) {
-                delay(120)
                 try {
                     flush()
                 } catch (exception: CancellationException) {
@@ -46,6 +47,27 @@ class PrivateWrites(
 
     fun retry() {
         wake.trySend(Unit)
+    }
+
+    /** Android can reclaim a stopped process. Wait for a pending disk commit at that boundary only. */
+    fun flushForStop() {
+        if (synchronized(pending) { pending.isEmpty() }) return
+        val committed = CountDownLatch(1)
+        scope.launch(Dispatchers.IO) {
+            try {
+                flush()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // The encrypted batch remains available and flush reports the failure.
+            } finally {
+                committed.countDown()
+            }
+        }
+        if (!committed.await(1_200, TimeUnit.MILLISECONDS)) {
+            failed.value = true
+            retry()
+        }
     }
 
     suspend fun flush() = writer.withLock {

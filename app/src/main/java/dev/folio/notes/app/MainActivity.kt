@@ -40,7 +40,7 @@ class MainActivity : FragmentActivity() {
         val container = (application as FolioApplication).container
         privacyGeneration.value++
         container.vault.lock()
-        container.privateWrites.retry()
+        container.privateWrites.flushForStop()
     }
 
     override fun onStop() {

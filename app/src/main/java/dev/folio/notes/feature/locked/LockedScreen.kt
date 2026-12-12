@@ -52,7 +52,7 @@ fun LockedScreen(
     var editorId by rememberSaveable { mutableStateOf<String?>(null) }
     var security by rememberSaveable { mutableStateOf(startInSecuritySettings) }
     val generation by activity.privateSurfaceGeneration.collectAsState()
-    PrivateSurface(activity, onLeave = { vault.lock(); writes.retry() }) {
+    PrivateSurface(activity, onLeave = { vault.lock(); writes.flushForStop() }) {
         key(generation) {
         val configured by vault.configured.collectAsStateWithLifecycle(initialValue = null)
         val open by vault.unlocked.collectAsStateWithLifecycle()
@@ -84,7 +84,7 @@ fun LockedScreen(
         }
         fun leave() {
             vault.lock()
-            writes.retry()
+            writes.flushForStop()
             onExit()
         }
         fun back() {
@@ -125,7 +125,7 @@ fun LockedScreen(
                                 IconButton(onClick = { showTrash = !showTrash }) { Icon(if (showTrash) AppIcons.Description else AppIcons.Delete, stringResource(if (showTrash) R.string.private_section else R.string.private_trash)) }
                                 IconButton(onClick = { security = true }) { Icon(AppIcons.Settings, stringResource(R.string.private_security)) }
                             }
-                            IconButton(onClick = { vault.lock(); writes.retry() }) { Icon(AppIcons.Lock, stringResource(R.string.private_lock_now)) }
+                            IconButton(onClick = { vault.lock(); writes.flushForStop() }) { Icon(AppIcons.Lock, stringResource(R.string.private_lock_now)) }
                         }
                     },
                 )
@@ -157,10 +157,11 @@ fun LockedScreen(
                         }
                         if (bio) TextButton(enabled = !busy, onClick = {
                             act {
+                                val promptGeneration = activity.privateSurfaceGeneration.value
                                 val iv = vault.biometricIv() ?: throw java.security.InvalidKeyException()
                                 val cipher = withContext(Dispatchers.IO) { VaultBiometrics.prepare(iv) }
                                 val authorized = VaultBiometrics.authenticate(activity, cipher)
-                                if (activity.privateSurfaceGeneration.value == generation) vault.unlockBiometric(authorized)
+                                if (activity.privateSurfaceGeneration.value == promptGeneration) vault.unlockBiometric(authorized)
                             }
                         }) { Text(stringResource(R.string.private_biometric)) }
                     }
@@ -188,9 +189,10 @@ fun LockedScreen(
                                         withContext(Dispatchers.IO) { VaultBiometrics.deleteKey() }
                                         feedback = R.string.private_bio_disabled
                                     } else {
+                                        val promptGeneration = activity.privateSurfaceGeneration.value
                                         val cipher = withContext(Dispatchers.IO) { VaultBiometrics.prepare(null) }
                                         val authorized = VaultBiometrics.authenticate(activity, cipher)
-                                        if (activity.privateSurfaceGeneration.value != generation) throw CancellationException()
+                                        if (activity.privateSurfaceGeneration.value != promptGeneration) throw CancellationException()
                                         vault.enableBiometric(authorized)
                                         feedback = R.string.private_bio_enabled
                                     }
