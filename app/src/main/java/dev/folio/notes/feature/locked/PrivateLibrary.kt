@@ -7,6 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.folio.notes.R
@@ -77,9 +79,14 @@ internal fun PrivateLibrary(
                 }
             }
         }
-        if (!trash) ExtendedFloatingActionButton(
-            onClick = onNew, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-            icon = { Icon(AppIcons.Edit, null) }, text = { Text(stringResource(R.string.private_new_note)) },
-        )
+        if (!trash) {
+            val label = stringResource(R.string.private_new_note)
+            ExtendedFloatingActionButton(
+                onClick = onNew,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).semantics { contentDescription = label },
+                icon = { Icon(AppIcons.Edit, null) },
+                text = { Text(label) },
+            )
+        }
     }
 }
