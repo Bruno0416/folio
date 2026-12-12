@@ -314,9 +314,9 @@ private fun errorMessage(failure: Exception, pin: Boolean): Int = when (failure)
     is KeyPermanentlyInvalidatedException, is java.security.InvalidKeyException -> R.string.pin_bio_changed
     is BiometricFailure -> when (failure.code) {
         BiometricPrompt.ERROR_USER_CANCELED, BiometricPrompt.ERROR_NEGATIVE_BUTTON, BiometricPrompt.ERROR_CANCELED -> 0
-        BiometricPrompt.ERROR_LOCKOUT, BiometricPrompt.ERROR_LOCKOUT_PERMANENT, BiometricPrompt.ERROR_HW_UNAVAILABLE -> R.string.private_bio_busy
+        BiometricPrompt.ERROR_LOCKOUT, BiometricPrompt.ERROR_LOCKOUT_PERMANENT, BiometricPrompt.ERROR_HW_UNAVAILABLE -> R.string.pin_bio_busy
         BiometricPrompt.ERROR_NO_BIOMETRICS -> R.string.private_bio_missing
-        else -> R.string.private_bio_unavailable
+        else -> R.string.pin_bio_unavailable
     }
     else -> R.string.private_error
 }

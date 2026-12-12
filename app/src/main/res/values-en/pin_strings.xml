@@ -25,4 +25,5 @@
     <string name="pin_not_now">Not now</string>
     <string name="pin_access">Unlock methods</string>
     <string name="pin_change">Change PIN</string>
+    <string name="pin_bio_busy">Biometrics are busy or temporarily locked. You can use your credential instead.</string>
 </resources>

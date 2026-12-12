@@ -25,4 +25,5 @@
     <string name="pin_not_now">Ahora no</string>
     <string name="pin_access">Métodos de acceso</string>
     <string name="pin_change">Cambiar PIN</string>
+    <string name="pin_bio_busy">La biometría está ocupada o bloqueada temporalmente. Puedes usar tu credencial.</string>
 </resources>
