@@ -394,6 +394,31 @@ class DefaultReminderServiceTest {
         assertEquals(AlarmFireOutcome.POSTED, harness.service.onAlarmFired("n1", 1L))
     }
 
+    @Test
+    fun savingDeliveredEarlyIntervalKeepsDeliveryHistory() = runTest {
+        val h = createHarness()
+        h.store.putNote(ReminderNoteSnapshot("n1", "Task", true, false))
+        h.service.scheduleReminder("n1", 130_000L, ZoneId.of("UTC"), 1)
+        h.clock.now = 70_000L
+        h.service.onAlarmFired("n1", 1L, early = true)
+        h.service.scheduleReminder("n1", 130_000L, ZoneId.of("UTC"), 1)
+        assertEquals(ReminderDeliveryState.NOTIFICATION_POSTED, h.service.observeReminder("n1").first()!!.earlyDeliveryState)
+    }
+
+    @Test
+    fun failedRegistrationRemainsRetryableAndReconciliationRecovers() = runTest {
+        val h = createHarness()
+        h.store.putNote(ReminderNoteSnapshot("n1", "Task", true, false))
+        h.scheduler.failRegistration = true
+        assertTrue(h.service.scheduleReminder("n1", 130_000L, ZoneId.of("UTC"), 1) is ReminderScheduleResult.Error)
+        h.service.reconcileReminders(ReconcileTrigger.MANUAL)
+        assertEquals(ReminderScheduleState.NOT_SCHEDULED, h.service.observeReminder("n1").first()!!.scheduleState)
+        h.scheduler.failRegistration = false
+        h.service.reconcileReminders(ReconcileTrigger.MANUAL)
+        assertEquals(ReminderScheduleState.SCHEDULED, h.service.observeReminder("n1").first()!!.scheduleState)
+        assertEquals(setOf(70_000L, 130_000L), h.scheduler.scheduled.map { it.third }.toSet())
+    }
+
     private fun createHarness(
         initialNow: Long = 10_000L,
         zone: ZoneId = ZoneId.of("UTC"),
@@ -430,10 +455,12 @@ class DefaultReminderServiceTest {
     }
 
     private class FakeAlarmScheduler : AlarmScheduler {
+        var failRegistration = false
         val scheduled = mutableListOf<Triple<String, Long, Long>>()
         val cancelled = mutableListOf<Pair<String, Long>>()
 
         override fun scheduleInexact(noteId: String, scheduleVersion: Long, triggerAtEpochMillis: Long, early: Boolean) {
+            check(!failRegistration)
             scheduled += Triple(noteId, scheduleVersion, triggerAtEpochMillis)
         }
 

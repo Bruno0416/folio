@@ -114,7 +114,7 @@ class DefaultReminderService(
                 val previous = getReminder(noteId)
                 val nextVersion = previous?.let { Math.addExact(it.scheduleVersion, 1L) } ?: newScheduleVersion()
                 val scheduleState = if (availability == NotificationAvailability.AVAILABLE) {
-                    ReminderScheduleState.SCHEDULED
+                    ReminderScheduleState.NOT_SCHEDULED
                 } else {
                     ReminderScheduleState.BLOCKED_NO_PERMISSION
                 }
@@ -127,7 +127,10 @@ class DefaultReminderService(
                     scheduleState = scheduleState,
                     earlyMinutes = earlyMinutes,
                     earlyDeliveryState = earlyMinutes?.let {
-                        if (triggerAtEpochMillis - it * 60_000L > clock.nowEpochMillis()) {
+                        if (previous?.triggerAtEpochMillis == triggerAtEpochMillis && previous.earlyMinutes == it &&
+                            previous.earlyDeliveryState == ReminderDeliveryState.NOTIFICATION_POSTED) {
+                            ReminderDeliveryState.NOTIFICATION_POSTED
+                        } else if (triggerAtEpochMillis - it * 60_000L > clock.nowEpochMillis()) {
                             ReminderDeliveryState.PENDING
                         } else {
                             ReminderDeliveryState.MISSED_OFFLINE
@@ -149,14 +152,11 @@ class DefaultReminderService(
                         notificationController.cancelNotification(noteId)
                     }
                     if (availability == NotificationAvailability.AVAILABLE) {
-                        notificationController.ensureChannel()
-                        alarmScheduler.scheduleInexact(
-                            noteId = outcome.reminder.noteId,
-                            scheduleVersion = outcome.reminder.scheduleVersion,
-                            triggerAtEpochMillis = outcome.reminder.triggerAtEpochMillis,
-                        )
-                        scheduleEarlyIfPending(outcome.reminder)
-                        ReminderScheduleResult.Scheduled(outcome.reminder)
+                        if (registerAlarms(outcome.reminder)) {
+                            ReminderScheduleResult.Scheduled(outcome.reminder.copy(scheduleState = ReminderScheduleState.SCHEDULED))
+                        } else {
+                            ReminderScheduleResult.Error("Alarm registration failed")
+                        }
                     } else {
                         ReminderScheduleResult.SavedWithoutNotification(
                             reminder = outcome.reminder,
@@ -237,14 +237,7 @@ class DefaultReminderService(
                 } else {
                     if (reminder.deliveryState == ReminderDeliveryState.PENDING) {
                         if (availability == NotificationAvailability.AVAILABLE) {
-                            val updated = if (reminder.scheduleState != ReminderScheduleState.SCHEDULED) {
-                                reminder.copy(scheduleState = ReminderScheduleState.SCHEDULED).also {
-                                    upsertReminder(it)
-                                }
-                            } else {
-                                reminder
-                            }
-                            alarmsToSchedule += updated
+                            alarmsToSchedule += reminder
                         } else {
                             if (reminder.scheduleState != ReminderScheduleState.BLOCKED_NO_PERMISSION) {
                                 upsertReminder(
@@ -272,17 +265,31 @@ class DefaultReminderService(
         for (noteId in plan.notificationsToCancel) {
             notificationController.cancelNotification(noteId)
         }
-        if (plan.alarmsToSchedule.isNotEmpty()) {
+        for (reminder in plan.alarmsToSchedule) registerAlarms(reminder)
+    }
+
+    private suspend fun registerAlarms(reminder: Reminder): Boolean {
+        val registered = try {
             notificationController.ensureChannel()
-            for (reminder in plan.alarmsToSchedule) {
-                scheduleEarlyIfPending(reminder)
-                alarmScheduler.scheduleInexact(
-                    noteId = reminder.noteId,
-                    scheduleVersion = reminder.scheduleVersion,
-                    triggerAtEpochMillis = maxOf(now, reminder.triggerAtEpochMillis),
-                )
+            alarmScheduler.scheduleInexact(reminder.noteId, reminder.scheduleVersion,
+                maxOf(clock.nowEpochMillis(), reminder.triggerAtEpochMillis))
+            scheduleEarlyIfPending(reminder)
+            true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: RuntimeException) {
+            // A partial registration can still deliver its valid main alarm. The
+            // next reconciliation retries both PendingIntents with the same identity.
+            false
+        }
+        val state = if (registered) ReminderScheduleState.SCHEDULED else ReminderScheduleState.NOT_SCHEDULED
+        if (reminder.scheduleState != state) {
+            store.runInTransaction {
+                val current = getReminder(reminder.noteId)
+                if (current?.scheduleVersion == reminder.scheduleVersion) upsertReminder(current.copy(scheduleState = state))
             }
         }
+        return registered
     }
 
     private fun scheduleEarlyIfPending(reminder: Reminder) {
