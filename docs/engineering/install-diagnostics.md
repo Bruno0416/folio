@@ -26,7 +26,7 @@ The archived AAB passed bundletool structure validation. The APK above was indep
 
 ## Side-by-side review package
 
-The review build type inherits release optimization, code shrinking, resource shrinking and ProGuard rules. Its ID is dev.folio.notes.review and its launcher label is Folio Review. This creates a distinct Android application sandbox. Its provider authority and internal signature permission use the review ID. Both reminder receivers are explicit component targets. The original dev.folio.notes production/debug identifiers and the production signing setup are preserved. No user data is copied between the packages. [Android application IDs](https://developer.android.com/build/configure-app-module)
+The review build type inherits release optimization, code shrinking, resource shrinking and ProGuard rules. Its ID is dev.folio.notes.review and its launcher label is Folio Review. This creates a distinct Android application sandbox. Its provider authority and internal signature permission use the review ID. The alarm scheduler creates an explicit intent for its own non-exported receiver. The non-exported boot receiver handles system events. The original dev.folio.notes production/debug identifiers and the production signing setup are preserved. No user data is copied between the packages. [Android application IDs](https://developer.android.com/build/configure-app-module)
 
 Run the following from the repository root with JDK 21 and ANDROID_HOME pointing at the Android SDK. This produces one signed, non-debuggable APK, verifies its certificate, package ID, checksum and 16 KB ZIP alignment, and prints its immutable output path.
 
@@ -35,6 +35,12 @@ scripts/package-side-by-side-review.sh --offline
 ```
 
 Each build is stored under build/artifacts/review alongside a SHA256SUMS file and a build manifest with source revision and application build-input digest. AssembleReview alone produces the unsigned intermediate. The package script checks the known public review certificate before signing. An Android device can update a prior dev.folio.notes.review build directly when the signing identity matches and the version code is suitable. Existing dev.folio.notes builds remain accessible through their original launcher entry.
+
+## RC2.1 variant qualification
+
+The source revision of the side-by-side build was abfb01cd5477ee5c6301bff3d475332300b559d8. Its signed APK is 2,381,315 bytes and has SHA-256 cca174cc4742adeb6ee7b071e986700275eecb42e3c7b08016c02e04c19ab1ae. Both package-verification controls rejected substitution of the other package with the correct shared certificate. Review and debug Android Lint reported zero errors, nine dependency notices and one target-SDK notice each. The JVM suite reported 96 passes and zero skips or failures. Review assembly, debug assembly and review dependency-policy verification passed. Exact-file signing, manifest readback and checks are under build/rc21/install.
+
+All eight shared objects in the RC2 APK matched the bytes of the cached release AARs across the four ABIs. The path library came from androidx.graphics:graphics-path:1.0.1 and the counter came from androidx.datastore:datastore-core-android:1.1.7. AndroidX builds these libraries from C++ sources. The counter also exports C++ atomic operations. These binaries provide graphics and DataStore facilities. [Graphics path build](https://android.googlesource.com/platform/frameworks/support/%2B/225853c2fd3977d06ea9c0efaddd35ae1d81e3a6/graphics/graphics-path/src/main/cpp/CMakeLists.txt) · [DataStore native build](https://android.googlesource.com/platform/frameworks/support/%2B/androidx-main/datastore/datastore-core/build.gradle)
 
 ## Key continuity
 
