@@ -1,6 +1,7 @@
 [versions]
-agp = "9.5.3"
-kotlin = "2.3.21"
+wallhubLibraries = "0.1.0"
+agp = "9.4.1"
+kotlin = "2.4.21"
 ksp = "2.3.12"
 composeBom = "2026.06.00"
 material3 = "1.5.0-beta02"
@@ -35,7 +36,8 @@ androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
 androidx-compose-animation = { group = "androidx.compose.animation", name = "animation" }
-androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
+fluent-icons = { module = "io.github.bruno0416:fluent-icons", version.ref = "wallhubLibraries" }
+expressive-motion = { module = "io.github.bruno0416:motion", version.ref = "wallhubLibraries" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
 
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }

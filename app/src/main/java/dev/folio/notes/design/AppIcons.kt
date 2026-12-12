@@ -1,0 +1,54 @@
+package dev.folio.notes.design
+
+import io.github.bruno0416.fluent.icons.FluentIcons
+
+internal object AppIcons {
+    val Theme get() = FluentIcons.Filled.DarkTheme
+    val Palette get() = FluentIcons.Filled.Color
+    val OpenChoice get() = FluentIcons.Filled.ChevronRight
+    val PinInactive get() = FluentIcons.Regular.Pin
+    val ReminderInactive get() = FluentIcons.Regular.Alert
+    val AccessTime get() = FluentIcons.Filled.Clock
+    val Archive get() = FluentIcons.Filled.Box
+    val ArrowBack get() = FluentIcons.Filled.ArrowLeft
+    val CalendarToday get() = FluentIcons.Filled.CalendarDay
+    val Check get() = FluentIcons.Filled.Checkmark
+    val CheckBox get() = FluentIcons.Filled.CheckboxChecked
+    val Close get() = FluentIcons.Filled.Dismiss
+    val Code get() = FluentIcons.Filled.Code
+    val CreateNewFolder get() = FluentIcons.Filled.FolderAdd
+    val Delete get() = FluentIcons.Filled.Delete
+    val DeleteForever get() = FluentIcons.Filled.Delete
+    val DeleteOutline get() = FluentIcons.Filled.Delete
+    val Description get() = FluentIcons.Filled.DocumentText
+    val DriveFileMove get() = FluentIcons.Filled.OpenFolder
+    val Edit get() = FluentIcons.Filled.Edit
+    val Folder get() = FluentIcons.Filled.Folder
+    val FolderOff get() = FluentIcons.Regular.Folder
+    val FormatBold get() = FluentIcons.Filled.TextBold
+    val FormatItalic get() = FluentIcons.Filled.TextItalic
+    val FormatListBulleted get() = FluentIcons.Filled.TextBulletList
+    val FormatListNumbered get() = FluentIcons.Filled.TextNumberListLtr
+    val FormatQuote get() = FluentIcons.Filled.Comment
+    val FormatStrikethrough get() = FluentIcons.Filled.TextEditStyle
+    val GridView get() = FluentIcons.Filled.Grid
+    val Menu get() = FluentIcons.Filled.Navigation
+    val MoreHoriz get() = FluentIcons.Filled.MoreHorizontal
+    val MoreVert get() = FluentIcons.Filled.MoreVertical
+    val NotificationsActive get() = FluentIcons.Filled.Alert
+    val NotificationsOff get() = FluentIcons.Filled.AlertOff
+    val PushPin get() = FluentIcons.Filled.Pin
+    val Redo get() = FluentIcons.Filled.ArrowRedo
+    val RestartAlt get() = FluentIcons.Filled.ArrowCounterclockwise
+    val RestoreFromTrash get() = FluentIcons.Filled.ArrowUndo
+    val Schedule get() = FluentIcons.Filled.ClockAlarm
+    val Search get() = FluentIcons.Filled.Search
+    val Settings get() = FluentIcons.Filled.Settings
+    val Star get() = FluentIcons.Filled.Star
+    val StarOutline get() = FluentIcons.Regular.Star
+    val Title get() = FluentIcons.Filled.TextT
+    val Unarchive get() = FluentIcons.Filled.ArrowExport
+    val Undo get() = FluentIcons.Filled.ArrowUndo
+    val ViewList get() = FluentIcons.Filled.List
+    val Warning get() = FluentIcons.Filled.Warning
+}

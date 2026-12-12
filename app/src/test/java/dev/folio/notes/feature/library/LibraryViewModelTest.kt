@@ -238,11 +238,11 @@ class LibraryViewModelTest {
         override fun refreshNotificationAvailability(): NotificationAvailability = NotificationAvailability.AVAILABLE
         override fun resolveLocalDateTime(localDate: LocalDate, localTime: LocalTime, zoneId: ZoneId): LocalDateTimeResolution =
             LocalDateTimeResolution.Unique(0L, ZoneOffset.UTC)
-        override suspend fun scheduleReminder(noteId: String, triggerAtEpochMillis: Long, createdZoneId: ZoneId): ReminderScheduleResult =
+        override suspend fun scheduleReminder(noteId: String, triggerAtEpochMillis: Long, createdZoneId: ZoneId, earlyMinutes: Int?): ReminderScheduleResult =
             ReminderScheduleResult.TimeInPast
         override suspend fun cancelReminder(noteId: String) = Unit
         override suspend fun reconcileReminders(trigger: ReconcileTrigger) = Unit
-        override suspend fun onAlarmFired(noteId: String, scheduleVersion: Long): AlarmFireOutcome =
+        override suspend fun onAlarmFired(noteId: String, scheduleVersion: Long, early: Boolean): AlarmFireOutcome =
             AlarmFireOutcome.IGNORED_MISSING_OR_TRASHED
     }
 

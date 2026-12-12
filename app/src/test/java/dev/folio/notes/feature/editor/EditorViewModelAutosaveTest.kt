@@ -18,7 +18,7 @@ import dev.folio.notes.core.model.ReminderDeliveryState
 import dev.folio.notes.core.model.ReminderScheduleResult
 import dev.folio.notes.core.model.ReminderScheduleState
 import dev.folio.notes.core.model.TextSelectionRange
-import dev.folio.notes.editor.DefaultMarkdownEngine
+import dev.folio.notes.feature.editor.domain.DefaultMarkdownEngine
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -510,10 +510,10 @@ private class FakeReminderService(
     override fun refreshNotificationAvailability(): NotificationAvailability = NotificationAvailability.AVAILABLE
     override fun resolveLocalDateTime(localDate: LocalDate, localTime: LocalTime, zoneId: ZoneId): LocalDateTimeResolution =
         LocalDateTimeResolution.Unique(0L, ZoneOffset.UTC)
-    override suspend fun scheduleReminder(noteId: String, triggerAtEpochMillis: Long, createdZoneId: ZoneId): ReminderScheduleResult =
+    override suspend fun scheduleReminder(noteId: String, triggerAtEpochMillis: Long, createdZoneId: ZoneId, earlyMinutes: Int?): ReminderScheduleResult =
         ReminderScheduleResult.NoteMissingOrEmpty
     override suspend fun cancelReminder(noteId: String) = Unit
     override suspend fun reconcileReminders(trigger: ReconcileTrigger) = Unit
-    override suspend fun onAlarmFired(noteId: String, scheduleVersion: Long): AlarmFireOutcome =
+    override suspend fun onAlarmFired(noteId: String, scheduleVersion: Long, early: Boolean): AlarmFireOutcome =
         AlarmFireOutcome.IGNORED_MISSING_OR_TRASHED
 }

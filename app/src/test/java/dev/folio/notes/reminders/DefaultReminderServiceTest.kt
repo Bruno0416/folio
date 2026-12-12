@@ -1,5 +1,11 @@
 package dev.folio.notes.reminders
 
+import dev.folio.notes.feature.reminders.domain.ReminderNoteSnapshot
+import dev.folio.notes.feature.reminders.domain.ReminderStoreTx
+import dev.folio.notes.feature.reminders.domain.DefaultReminderService
+import dev.folio.notes.feature.reminders.domain.ReminderStore
+import dev.folio.notes.feature.reminders.domain.NotificationController
+import dev.folio.notes.feature.reminders.domain.AlarmScheduler
 import dev.folio.notes.core.model.AlarmFireOutcome
 import dev.folio.notes.core.model.FolioClock
 import dev.folio.notes.core.model.LocalDateTimeResolution
@@ -21,6 +27,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import dev.folio.notes.feature.reminders.domain.StoredReminder
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalTime
@@ -349,6 +356,44 @@ class DefaultReminderServiceTest {
         assertFalse(reminder.deliveryState == ReminderDeliveryState.NOTIFICATION_POSTED)
     }
 
+    @Test
+    fun earlyDeliveryLeavesMainPendingAndRejectsDuplicateDelivery() = runTest {
+        val harness = createHarness()
+        harness.store.putNote(ReminderNoteSnapshot("n1", "Task", true, false))
+        harness.service.scheduleReminder("n1", 130_000L, ZoneId.of("UTC"), earlyMinutes = 1)
+        assertEquals(setOf(70_000L, 130_000L), harness.scheduler.scheduled.map { it.third }.toSet())
+        harness.clock.now = 70_000L
+        assertEquals(AlarmFireOutcome.POSTED, harness.service.onAlarmFired("n1", 1L, early = true))
+        assertEquals(AlarmFireOutcome.IGNORED_ALREADY_PROCESSED, harness.service.onAlarmFired("n1", 1L, early = true))
+        assertEquals(ReminderDeliveryState.PENDING, harness.service.observeReminder("n1").first()!!.deliveryState)
+        harness.clock.now = 130_000L
+        assertEquals(AlarmFireOutcome.POSTED, harness.service.onAlarmFired("n1", 1L))
+    }
+
+    @Test
+    fun lateEarlyAlarmCannotConsumeMain() = runTest {
+        val harness = createHarness()
+        harness.store.putNote(ReminderNoteSnapshot("n1", "Task", true, false))
+        harness.service.scheduleReminder("n1", 130_000L, ZoneId.of("UTC"), earlyMinutes = 1)
+        harness.clock.now = 140_000L
+        assertEquals(AlarmFireOutcome.IGNORED_STALE_VERSION, harness.service.onAlarmFired("n1", 1L, early = true))
+        assertTrue(harness.notifications.posted.isEmpty())
+        assertEquals(AlarmFireOutcome.POSTED, harness.service.onAlarmFired("n1", 1L))
+    }
+
+    @Test
+    fun startupReconciliationCannotConsumeAnInFlightAlarm() = runTest {
+        val harness = createHarness()
+        harness.store.putNote(ReminderNoteSnapshot("n1", "Task", true, false))
+        harness.service.scheduleReminder("n1", 130_000L, ZoneId.of("UTC"), earlyMinutes = 1)
+        harness.clock.now = 74_000L
+        harness.service.reconcileReminders(ReconcileTrigger.APP_START)
+        assertEquals(AlarmFireOutcome.POSTED, harness.service.onAlarmFired("n1", 1L, early = true))
+        harness.clock.now = 140_000L
+        harness.service.reconcileReminders(ReconcileTrigger.APP_START)
+        assertEquals(AlarmFireOutcome.POSTED, harness.service.onAlarmFired("n1", 1L))
+    }
+
     private fun createHarness(
         initialNow: Long = 10_000L,
         zone: ZoneId = ZoneId.of("UTC"),
@@ -360,6 +405,7 @@ class DefaultReminderServiceTest {
         val notifications = FakeNotificationController(availability)
         val service = DefaultReminderService(
             store = store,
+            newScheduleVersion = { 1L },
             alarmScheduler = scheduler,
             notificationController = notifications,
             clock = clock,
@@ -387,7 +433,7 @@ class DefaultReminderServiceTest {
         val scheduled = mutableListOf<Triple<String, Long, Long>>()
         val cancelled = mutableListOf<Pair<String, Long>>()
 
-        override fun scheduleInexact(noteId: String, scheduleVersion: Long, triggerAtEpochMillis: Long) {
+        override fun scheduleInexact(noteId: String, scheduleVersion: Long, triggerAtEpochMillis: Long, early: Boolean) {
             scheduled += Triple(noteId, scheduleVersion, triggerAtEpochMillis)
         }
 
@@ -419,8 +465,10 @@ class DefaultReminderServiceTest {
             noteId: String,
             noteTitle: String,
             triggerAtEpochMillis: Long,
-        ) {
+            early: Boolean,
+        ): Boolean {
             posted += PostedNotification(noteId, noteTitle, triggerAtEpochMillis)
+            return true
         }
 
         override fun cancelNotification(noteId: String) {
@@ -458,10 +506,10 @@ class DefaultReminderServiceTest {
                     override suspend fun getReminder(noteId: String): Reminder? =
                         reminders.value[noteId]
 
-                    override suspend fun getAllReminders(): List<Reminder> =
+                    override suspend fun getRemindersForReconciliation(): List<StoredReminder> =
                         reminders.value.values.sortedWith(
                             compareBy<Reminder> { it.triggerAtEpochMillis }.thenBy { it.noteId },
-                        )
+                        ).map { StoredReminder(it, notes[it.noteId]?.isTrashed == false) }
 
                     override suspend fun upsertReminder(reminder: Reminder) {
                         reminders.value = reminders.value + (reminder.noteId to reminder)

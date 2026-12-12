@@ -11,8 +11,8 @@ import dev.folio.notes.core.model.FolioClock
 import dev.folio.notes.core.model.MarkdownBlockType
 import dev.folio.notes.core.model.MarkdownInlineStyle
 import dev.folio.notes.core.model.TextSelectionRange
-import dev.folio.notes.editor.EditorSnapshot
-import dev.folio.notes.editor.EditorUndoManager
+import dev.folio.notes.feature.editor.domain.EditorSnapshot
+import dev.folio.notes.feature.editor.domain.EditorUndoManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -118,7 +118,7 @@ class EditorViewModel(
                     hasLoadedExistingContent = true
                     val layout = markdownEngine.analyze(note.bodyMarkdown)
                     val initialSelection = TextSelectionRange(0, 0)
-                    val activeFormatting = markdownEngine.activeFormattingAt(note.bodyMarkdown, initialSelection)
+                    val activeFormatting = markdownEngine.activeFormattingAt(note.bodyMarkdown, initialSelection, layout)
                     undoManager.reset(
                         EditorSnapshot(
                             title = note.title,
@@ -225,7 +225,7 @@ class EditorViewModel(
         }
 
         val layout = markdownEngine.analyze(newBody)
-        val activeFormatting = markdownEngine.activeFormattingAt(newBody, coercedSelection)
+        val activeFormatting = markdownEngine.activeFormattingAt(newBody, coercedSelection, layout)
 
         _uiState.update {
             it.copy(
@@ -244,7 +244,8 @@ class EditorViewModel(
         val current = _uiState.value
         val coerced = newSelection.coerceIn(current.bodyMarkdown.length)
         if (coerced == current.bodySelection) return
-        val activeFormatting = markdownEngine.activeFormattingAt(current.bodyMarkdown, coerced)
+        undoManager.recordTyping(undoManager.current.copy(bodySelection = coerced))
+        val activeFormatting = markdownEngine.activeFormattingAt(current.bodyMarkdown, coerced, current.documentLayout)
         _uiState.update {
             it.copy(
                 bodySelection = coerced,
@@ -577,7 +578,7 @@ class EditorViewModel(
         )
 
         val layout = markdownEngine.analyze(newBody)
-        val activeFormatting = markdownEngine.activeFormattingAt(newBody, coercedSelection)
+        val activeFormatting = markdownEngine.activeFormattingAt(newBody, coercedSelection, layout)
 
         _uiState.update {
             it.copy(
@@ -597,7 +598,7 @@ class EditorViewModel(
         trackedEmptyTokenRanges.clear()
         val coercedSelection = restored.bodySelection.coerceIn(restored.body.length)
         val layout = markdownEngine.analyze(restored.body)
-        val activeFormatting = markdownEngine.activeFormattingAt(restored.body, coercedSelection)
+        val activeFormatting = markdownEngine.activeFormattingAt(restored.body, coercedSelection, layout)
 
         _uiState.update {
             it.copy(
@@ -763,7 +764,7 @@ class EditorViewModel(
         if (cleaned != current.bodyMarkdown) {
             val coercedSelection = current.bodySelection.coerceIn(cleaned.length)
             val layout = markdownEngine.analyze(cleaned)
-            val activeFormatting = markdownEngine.activeFormattingAt(cleaned, coercedSelection)
+            val activeFormatting = markdownEngine.activeFormattingAt(cleaned, coercedSelection, layout)
             localRevision++
             _uiState.update {
                 it.copy(

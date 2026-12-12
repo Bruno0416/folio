@@ -1,5 +1,8 @@
 package dev.folio.notes.feature.library
 
+import dev.folio.notes.feature.reminders.ui.earlyIntervalLabel
+import dev.folio.notes.feature.reminders.ui.ReminderPickerSheet
+import dev.folio.notes.design.AppIcons
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -32,29 +35,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ViewList
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Archive
-import androidx.compose.material.icons.rounded.CheckBox
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CreateNewFolder
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.FolderOff
-import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.Menu
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -70,7 +50,7 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
+import dev.folio.notes.design.FolioSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
@@ -244,6 +224,7 @@ fun LibraryScreen(
                         title = {
                             Text(
                                 text = scopeTitle,
+                                style = MaterialTheme.typography.titleLarge,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -253,7 +234,7 @@ fun LibraryScreen(
                                 onClick = { scope.launch { drawerState.open() } },
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Menu,
+                                    imageVector = AppIcons.Menu,
                                     contentDescription = stringResource(R.string.cd_open_menu),
                                 )
                             }
@@ -261,7 +242,7 @@ fun LibraryScreen(
                         actions = {
                             IconButton(onClick = viewModel::openSearch) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Search,
+                                    imageVector = AppIcons.Search,
                                     contentDescription = stringResource(R.string.cd_search_notes),
                                 )
                             }
@@ -270,13 +251,13 @@ fun LibraryScreen(
                                     SegmentedOption(
                                         value = LibraryLayoutMode.GRID,
                                         label = stringResource(R.string.view_grid),
-                                        icon = Icons.Rounded.GridView,
+                                        icon = AppIcons.GridView,
                                         contentDescription = stringResource(R.string.cd_view_grid),
                                     ),
                                     SegmentedOption(
                                         value = LibraryLayoutMode.LIST,
                                         label = stringResource(R.string.view_list),
-                                        icon = Icons.AutoMirrored.Rounded.ViewList,
+                                        icon = AppIcons.ViewList,
                                         contentDescription = stringResource(R.string.cd_view_list),
                                     ),
                                 ),
@@ -303,7 +284,7 @@ fun LibraryScreen(
                         },
                         icon = {
                             Icon(
-                                imageVector = Icons.Rounded.Edit,
+                                imageVector = AppIcons.Edit,
                                 contentDescription = null,
                             )
                         },
@@ -316,7 +297,7 @@ fun LibraryScreen(
                     )
                 }
             },
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            snackbarHost = { FolioSnackbarHost(hostState = snackbarHostState) },
         ) { innerPadding ->
             Column(
                 modifier = Modifier
@@ -358,7 +339,7 @@ fun LibraryScreen(
 
                     is LibraryContentState.EmptySearch -> {
                         FolioEmptyState(
-                            icon = Icons.Rounded.Search,
+                            icon = AppIcons.Search,
                             title = stringResource(R.string.empty_search_title),
                             subtitle = stringResource(R.string.empty_search_subtitle, state.query, scopeTitle),
                             actionLabel = stringResource(R.string.action_clear_search),
@@ -382,7 +363,7 @@ fun LibraryScreen(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Warning,
+                                        imageVector = AppIcons.Warning,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onErrorContainer,
                                     )
@@ -822,7 +803,7 @@ private fun NoteGridCard(
                     modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.MoreVert,
+                        imageVector = AppIcons.MoreVert,
                         contentDescription = stringResource(R.string.cd_note_actions),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
@@ -934,7 +915,7 @@ private fun NoteListRowCard(
                 modifier = Modifier.size(48.dp),
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.MoreVert,
+                    imageVector = AppIcons.MoreVert,
                     contentDescription = stringResource(R.string.cd_note_actions),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -968,7 +949,7 @@ private fun NoteIndicatorsRow(
         ) {
             if (note.isPinned && !note.isTrashed) {
                 Icon(
-                    imageVector = Icons.Rounded.PushPin,
+                    imageVector = AppIcons.PushPin,
                     contentDescription = stringResource(R.string.cd_note_pinned),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(14.dp),
@@ -976,7 +957,7 @@ private fun NoteIndicatorsRow(
             }
             if (note.isFavorite) {
                 Icon(
-                    imageVector = Icons.Rounded.Star,
+                    imageVector = AppIcons.Star,
                     contentDescription = stringResource(R.string.cd_note_favorite),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(14.dp),
@@ -993,7 +974,7 @@ private fun NoteIndicatorsRow(
                     horizontalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.CheckBox,
+                        imageVector = AppIcons.CheckBox,
                         contentDescription = stringResource(
                             R.string.cd_tasks_progress,
                             note.completedTasks,
@@ -1030,6 +1011,10 @@ private fun NoteIndicatorsRow(
             )
             val label = buildString {
                 append(formattedTime)
+                reminder.earlyMinutes?.let {
+                    append(" · ")
+                    append(earlyIntervalLabel(it))
+                }
                 if (overdue) {
                     append(" · ")
                     append(stringResource(R.string.reminder_overdue_badge))
@@ -1048,7 +1033,7 @@ private fun NoteIndicatorsRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Icon(
-                    imageVector = if (blocked) Icons.Rounded.NotificationsOff else Icons.Rounded.NotificationsActive,
+                    imageVector = if (blocked) AppIcons.NotificationsOff else AppIcons.NotificationsActive,
                     contentDescription = stringResource(R.string.cd_note_reminder),
                     tint = tint,
                     modifier = Modifier.size(14.dp),
@@ -1083,7 +1068,7 @@ private fun LibrarySearchTopBar(
         navigationIcon = {
             IconButton(onClick = onClose) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    imageVector = AppIcons.ArrowBack,
                     contentDescription = stringResource(R.string.cd_back),
                 )
             }
@@ -1120,7 +1105,7 @@ private fun LibrarySearchTopBar(
             if (query.isNotEmpty()) {
                 IconButton(onClick = onClear) {
                     Icon(
-                        imageVector = Icons.Rounded.Close,
+                        imageVector = AppIcons.Close,
                         contentDescription = stringResource(R.string.cd_clear_search),
                     )
                 }
@@ -1160,38 +1145,40 @@ private fun FolioNavigationDrawerContent(
 
             // Fixed destinations always present on frame 1
             DrawerScopeItem(
+                first = true,
                 label = stringResource(R.string.scope_all),
-                icon = Icons.Rounded.Description,
+                icon = AppIcons.Description,
                 selected = currentScope is NoteScope.All,
                 onClick = { onSelectScope(NoteScope.All) },
             )
             DrawerScopeItem(
                 label = stringResource(R.string.scope_favorites),
-                icon = Icons.Rounded.Star,
+                icon = AppIcons.Star,
                 selected = currentScope is NoteScope.Favorites,
                 onClick = { onSelectScope(NoteScope.Favorites) },
             )
             DrawerScopeItem(
                 label = stringResource(R.string.scope_reminders),
-                icon = Icons.Rounded.NotificationsActive,
+                icon = AppIcons.NotificationsActive,
                 selected = currentScope is NoteScope.Reminders,
                 onClick = { onSelectScope(NoteScope.Reminders) },
             )
             DrawerScopeItem(
                 label = stringResource(R.string.scope_archive),
-                icon = Icons.Rounded.Archive,
+                icon = AppIcons.Archive,
                 selected = currentScope is NoteScope.Archive,
                 onClick = { onSelectScope(NoteScope.Archive) },
             )
             DrawerScopeItem(
                 label = stringResource(R.string.scope_trash),
-                icon = Icons.Rounded.Delete,
+                icon = AppIcons.Delete,
                 selected = currentScope is NoteScope.Trash,
                 onClick = { onSelectScope(NoteScope.Trash) },
             )
             DrawerScopeItem(
+                last = true,
                 label = stringResource(R.string.scope_unfiled),
-                icon = Icons.Rounded.FolderOff,
+                icon = AppIcons.FolderOff,
                 selected = currentScope is NoteScope.Unfiled,
                 onClick = { onSelectScope(NoteScope.Unfiled) },
             )
@@ -1216,13 +1203,13 @@ private fun FolioNavigationDrawerContent(
                     modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.CreateNewFolder,
+                        imageVector = AppIcons.CreateNewFolder,
                         contentDescription = stringResource(R.string.cd_create_folder),
                     )
                 }
             }
 
-            folders.forEach { folderWithCount ->
+            folders.forEachIndexed { index, folderWithCount ->
                 val folder = folderWithCount.folder
                 val isSelected = currentScope is NoteScope.Folder && currentScope.folderId == folder.id
                 var menuExpanded by remember(folder.id) { mutableStateOf(false) }
@@ -1236,7 +1223,7 @@ private fun FolioNavigationDrawerContent(
                     },
                     icon = {
                         Icon(
-                            imageVector = Icons.Rounded.Folder,
+                            imageVector = AppIcons.Folder,
                             contentDescription = null,
                         )
                     },
@@ -1261,7 +1248,7 @@ private fun FolioNavigationDrawerContent(
                                     modifier = Modifier.size(48.dp),
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.MoreVert,
+                                        imageVector = AppIcons.MoreVert,
                                         contentDescription = stringResource(
                                             R.string.cd_folder_options,
                                             folder.name,
@@ -1296,17 +1283,21 @@ private fun FolioNavigationDrawerContent(
                             }
                         }
                     },
+                    shape = drawerItemShape(index == 0, index == folders.lastIndex),
+                    colors = drawerItemColors(),
                     selected = isSelected,
                     onClick = { onSelectScope(NoteScope.Folder(folder.id)) },
-                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 1.dp),
                 )
             }
 
             HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
 
             DrawerScopeItem(
+                first = true,
+                last = true,
                 label = stringResource(R.string.drawer_settings),
-                icon = Icons.Rounded.Settings,
+                icon = AppIcons.Settings,
                 selected = false,
                 onClick = onOpenSettings,
             )
@@ -1316,19 +1307,35 @@ private fun FolioNavigationDrawerContent(
     }
 }
 
+private fun drawerItemShape(first: Boolean, last: Boolean): RoundedCornerShape {
+    val top = if (first) 20.dp else 4.dp
+    val bottom = if (last) 20.dp else 4.dp
+    return RoundedCornerShape(top, top, bottom, bottom)
+}
+
+@Composable
+private fun drawerItemColors() = NavigationDrawerItemDefaults.colors(
+    unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+)
+
 @Composable
 private fun DrawerScopeItem(
+    first: Boolean = false,
+    last: Boolean = false,
     label: String,
     icon: ImageVector,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
     NavigationDrawerItem(
+        shape = drawerItemShape(first, last),
+        colors = drawerItemColors(),
         label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         icon = { Icon(imageVector = icon, contentDescription = null) },
         selected = selected,
         onClick = onClick,
-        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 1.dp),
     )
 }
 
@@ -1340,43 +1347,43 @@ private fun ScopeEmptyState(
 ) {
     when (scope) {
         NoteScope.All -> FolioEmptyState(
-            icon = Icons.Rounded.Description,
+            icon = AppIcons.Description,
             title = stringResource(R.string.empty_all_title),
             subtitle = stringResource(R.string.empty_all_subtitle),
             modifier = modifier,
         )
         is NoteScope.Folder -> FolioEmptyState(
-            icon = Icons.Rounded.Folder,
+            icon = AppIcons.Folder,
             title = stringResource(R.string.empty_folder_title),
             subtitle = stringResource(R.string.empty_folder_subtitle),
             modifier = modifier,
         )
         NoteScope.Unfiled -> FolioEmptyState(
-            icon = Icons.Rounded.FolderOff,
+            icon = AppIcons.FolderOff,
             title = stringResource(R.string.empty_unfiled_title),
             subtitle = stringResource(R.string.empty_unfiled_subtitle),
             modifier = modifier,
         )
         NoteScope.Favorites -> FolioEmptyState(
-            icon = Icons.Rounded.Star,
+            icon = AppIcons.Star,
             title = stringResource(R.string.empty_favorites_title),
             subtitle = stringResource(R.string.empty_favorites_subtitle),
             modifier = modifier,
         )
         NoteScope.Reminders -> FolioEmptyState(
-            icon = Icons.Rounded.NotificationsActive,
+            icon = AppIcons.NotificationsActive,
             title = stringResource(R.string.empty_reminders_title),
             subtitle = stringResource(R.string.empty_reminders_subtitle),
             modifier = modifier,
         )
         NoteScope.Archive -> FolioEmptyState(
-            icon = Icons.Rounded.Archive,
+            icon = AppIcons.Archive,
             title = stringResource(R.string.empty_archive_title),
             subtitle = stringResource(R.string.empty_archive_subtitle),
             modifier = modifier,
         )
         NoteScope.Trash -> FolioEmptyState(
-            icon = Icons.Rounded.Delete,
+            icon = AppIcons.Delete,
             title = stringResource(R.string.empty_trash_title),
             subtitle = stringResource(R.string.empty_trash_subtitle),
             modifier = modifier,

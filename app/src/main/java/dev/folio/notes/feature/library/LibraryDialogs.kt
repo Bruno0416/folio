@@ -1,5 +1,6 @@
 package dev.folio.notes.feature.library
 
+import dev.folio.notes.design.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,20 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.DriveFileMove
-import androidx.compose.material.icons.rounded.Archive
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.DeleteForever
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.FolderOff
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.RestoreFromTrash
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarOutline
-import androidx.compose.material.icons.rounded.Unarchive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -82,7 +69,7 @@ fun NoteActionsBottomSheet(
 
             if (note.isTrashed) {
                 SheetActionItem(
-                    icon = Icons.Rounded.RestoreFromTrash,
+                    icon = AppIcons.RestoreFromTrash,
                     label = stringResource(R.string.action_restore),
                     onClick = {
                         onDismiss()
@@ -90,7 +77,7 @@ fun NoteActionsBottomSheet(
                     },
                 )
                 SheetActionItem(
-                    icon = Icons.Rounded.DeleteForever,
+                    icon = AppIcons.DeleteForever,
                     label = stringResource(R.string.action_delete_permanently),
                     isDestructive = true,
                     onClick = {
@@ -100,7 +87,7 @@ fun NoteActionsBottomSheet(
                 )
             } else if (note.isArchived) {
                 SheetActionItem(
-                    icon = Icons.Rounded.Unarchive,
+                    icon = AppIcons.Unarchive,
                     label = stringResource(R.string.action_unarchive),
                     onClick = {
                         onDismiss()
@@ -108,7 +95,7 @@ fun NoteActionsBottomSheet(
                     },
                 )
                 SheetActionItem(
-                    icon = Icons.Rounded.NotificationsActive,
+                    icon = AppIcons.NotificationsActive,
                     label = stringResource(R.string.action_reminder),
                     onClick = {
                         onDismiss()
@@ -116,7 +103,7 @@ fun NoteActionsBottomSheet(
                     },
                 )
                 SheetActionItem(
-                    icon = Icons.Rounded.Delete,
+                    icon = AppIcons.Delete,
                     label = stringResource(R.string.action_move_to_trash),
                     isDestructive = true,
                     onClick = {
@@ -126,7 +113,7 @@ fun NoteActionsBottomSheet(
                 )
             } else {
                 SheetActionItem(
-                    icon = Icons.Rounded.PushPin,
+                    icon = AppIcons.PushPin,
                     label = if (note.isPinned) {
                         stringResource(R.string.action_unpin)
                     } else {
@@ -138,7 +125,7 @@ fun NoteActionsBottomSheet(
                     },
                 )
                 SheetActionItem(
-                    icon = if (note.isFavorite) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                    icon = if (note.isFavorite) AppIcons.Star else AppIcons.StarOutline,
                     label = if (note.isFavorite) {
                         stringResource(R.string.action_unfavorite)
                     } else {
@@ -150,7 +137,7 @@ fun NoteActionsBottomSheet(
                     },
                 )
                 SheetActionItem(
-                    icon = Icons.AutoMirrored.Rounded.DriveFileMove,
+                    icon = AppIcons.DriveFileMove,
                     label = stringResource(R.string.action_move_folder),
                     onClick = {
                         onDismiss()
@@ -158,7 +145,7 @@ fun NoteActionsBottomSheet(
                     },
                 )
                 SheetActionItem(
-                    icon = Icons.Rounded.NotificationsActive,
+                    icon = AppIcons.NotificationsActive,
                     label = stringResource(R.string.action_reminder),
                     onClick = {
                         onDismiss()
@@ -166,7 +153,7 @@ fun NoteActionsBottomSheet(
                     },
                 )
                 SheetActionItem(
-                    icon = Icons.Rounded.Archive,
+                    icon = AppIcons.Archive,
                     label = stringResource(R.string.action_archive),
                     onClick = {
                         onDismiss()
@@ -174,7 +161,7 @@ fun NoteActionsBottomSheet(
                     },
                 )
                 SheetActionItem(
-                    icon = Icons.Rounded.Delete,
+                    icon = AppIcons.Delete,
                     label = stringResource(R.string.action_move_to_trash),
                     isDestructive = true,
                     onClick = {
@@ -245,7 +232,7 @@ fun MoveToFolderSheet(
             LazyColumn {
                 item(key = "unfiled") {
                     FolderPickRow(
-                        icon = Icons.Rounded.FolderOff,
+                        icon = AppIcons.FolderOff,
                         label = unfiledName,
                         selected = currentFolderId == null,
                         onClick = {
@@ -256,7 +243,7 @@ fun MoveToFolderSheet(
                 }
                 items(folders, key = { it.folder.id }) { item ->
                     FolderPickRow(
-                        icon = Icons.Rounded.Folder,
+                        icon = AppIcons.Folder,
                         label = item.folder.name,
                         selected = currentFolderId == item.folder.id,
                         onClick = {
@@ -299,7 +286,7 @@ private fun FolderPickRow(
         )
         if (selected) {
             Icon(
-                imageVector = Icons.Rounded.Check,
+                imageVector = AppIcons.Check,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
             )

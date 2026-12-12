@@ -5,6 +5,7 @@ plugins {
 }
 
 android {
+    sourceSets.getByName("androidTest").assets.srcDir("schemas")
     namespace = "dev.folio.notes"
     compileSdk = 37
 
@@ -12,15 +13,16 @@ android {
         applicationId = "dev.folio.notes"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -72,7 +74,8 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.animation)
-    implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.fluent.icons)
+    implementation(libs.expressive.motion)
     implementation(libs.androidx.compose.material3)
 
     implementation(libs.androidx.room.runtime)
@@ -97,3 +100,5 @@ dependencies {
     androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.kotlinx.coroutines.test)
 }
+
+apply(from = rootProject.file("gradle/dependency-policy.gradle"))

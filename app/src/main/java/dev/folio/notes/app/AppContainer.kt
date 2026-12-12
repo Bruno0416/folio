@@ -8,16 +8,17 @@ import dev.folio.notes.core.contracts.NotesRepository
 import dev.folio.notes.core.contracts.ReminderService
 import dev.folio.notes.core.model.FolioClock
 import dev.folio.notes.core.model.SystemFolioClock
-import dev.folio.notes.data.DataStoreAppearanceStore
-import dev.folio.notes.data.RoomFoldersRepository
-import dev.folio.notes.data.RoomNotesRepository
+import dev.folio.notes.feature.settings.data.DataStoreAppearanceStore
+import dev.folio.notes.feature.folders.data.RoomFoldersRepository
+import dev.folio.notes.feature.library.data.RoomNotesRepository
 import dev.folio.notes.data.db.FolioDatabase
-import dev.folio.notes.editor.DefaultMarkdownEngine
-import dev.folio.notes.reminders.AlarmScheduler
-import dev.folio.notes.reminders.AndroidAlarmScheduler
-import dev.folio.notes.reminders.AndroidNotificationController
-import dev.folio.notes.reminders.DefaultReminderService
-import dev.folio.notes.reminders.NotificationController
+import dev.folio.notes.feature.editor.domain.DefaultMarkdownEngine
+import dev.folio.notes.feature.reminders.data.RoomReminderStore
+import dev.folio.notes.feature.reminders.domain.AlarmScheduler
+import dev.folio.notes.feature.reminders.data.AndroidAlarmScheduler
+import dev.folio.notes.feature.reminders.data.AndroidNotificationController
+import dev.folio.notes.feature.reminders.domain.DefaultReminderService
+import dev.folio.notes.feature.reminders.domain.NotificationController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -56,7 +57,7 @@ class AppContainer(
     )
 
     val reminderService: ReminderService = DefaultReminderService(
-        database = database,
+        store = RoomReminderStore(database),
         alarmScheduler = alarmScheduler,
         notificationController = notificationController,
         clock = clock,

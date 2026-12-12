@@ -1,0 +1,36 @@
+name: quality
+on:
+  push:
+    branches: ["feature/**", "fix/**"]
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: ${{ vars.CI_ENABLED == 'true' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 60
+    environment: folio-validation
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select JDK 21
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+      - name: Fetch pinned private libraries
+        env:
+          GH_TOKEN: ${{ secrets.FOLIO_LIBRARIES_READ_TOKEN }}
+        run: |
+          gh auth setup-git
+          scripts/setup-libraries.sh
+      - run: sdkmanager "platforms;android-37" "build-tools;37.0.0"
+      - run: scripts/check.sh
+      - run: python3 scripts/check-advisories.py

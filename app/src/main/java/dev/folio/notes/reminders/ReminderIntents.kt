@@ -5,6 +5,7 @@ import java.security.MessageDigest
 
 object ReminderIntents {
     const val ACTION_FIRE_REMINDER: String = "dev.folio.notes.action.FIRE_REMINDER"
+    const val EXTRA_EARLY = "dev.folio.notes.EXTRA_EARLY"
     const val EXTRA_NOTE_ID: String = "dev.folio.notes.EXTRA_NOTE_ID"
     const val EXTRA_SCHEDULE_VERSION: String = "dev.folio.notes.EXTRA_SCHEDULE_VERSION"
     const val EXTRA_OPEN_NOTE_ID: String = "dev.folio.notes.EXTRA_OPEN_NOTE_ID"

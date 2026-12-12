@@ -28,7 +28,7 @@ import dev.folio.notes.core.model.NotificationAvailability
 import dev.folio.notes.core.model.ReconcileTrigger
 import dev.folio.notes.core.model.Reminder
 import dev.folio.notes.core.model.ReminderScheduleResult
-import dev.folio.notes.editor.DefaultMarkdownEngine
+import dev.folio.notes.feature.editor.domain.DefaultMarkdownEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -99,6 +99,58 @@ class MarkdownEditorComposeTest {
         composeRule.onNodeWithTag(EDITOR_TOOLBAR_BOLD_TAG).performClick()
         composeRule.waitForIdle()
         assertEquals("Revisar el informe", viewModel.uiState.value.bodyMarkdown)
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun multilineChecklistIsOneUndoableToolbarEdit() {
+        val repo = InMemoryEditorNotesRepository()
+        val viewModel = createViewModel(
+            noteId = "draft-1",
+            isNewDraft = true,
+            repo = repo,
+        )
+
+        composeRule.setContent {
+            MaterialTheme {
+                EditorScreen(
+                    viewModel = viewModel,
+                    editorTextSize = EditorTextSize.NORMAL,
+                    folderName = null,
+                    onNavigateBack = {},
+                    onOpenFolderPicker = {},
+                    onOpenReminderSheet = {},
+                    onShowSnackbar = { _, _ -> },
+                    onCopyText = {},
+                    markdownEngine = engine,
+                )
+            }
+        }
+
+        val bodyField = composeRule.onNodeWithTag(EDITOR_BODY_FIELD_TAG)
+        val source = "Comprar leche\nComprar pan\nComprar café"
+        bodyField.performTextInput(source)
+        bodyField.performTextInputSelection(TextRange(0, source.length))
+        composeRule.onNodeWithTag(EDITOR_TOOLBAR_CHECKLIST_TAG).performClick()
+        composeRule.runOnIdle {
+            assertEquals("- [ ] Comprar leche\n- [ ] Comprar pan\n- [ ] Comprar café", viewModel.uiState.value.bodyMarkdown)
+        }
+        composeRule.onNodeWithTag(EDITOR_TOOLBAR_UNDO_TAG).performClick()
+        composeRule.runOnIdle {
+            assertEquals(source, viewModel.uiState.value.bodyMarkdown)
+            assertEquals(0, viewModel.uiState.value.bodySelection.start)
+            assertEquals(source.length, viewModel.uiState.value.bodySelection.end)
+        }
+
+        val completed = "- [x] Comprar lecheComprar pan"
+        bodyField.performTextInput(completed)
+        bodyField.performTextInputSelection(TextRange("- [x] Comprar leche".length))
+        bodyField.performTextInput("\n")
+        composeRule.runOnIdle {
+            assertEquals("- [x] Comprar leche\n- [ ] Comprar pan", viewModel.uiState.value.bodyMarkdown)
+        }
+        composeRule.onNodeWithTag(EDITOR_TOOLBAR_UNDO_TAG).performClick()
+        composeRule.runOnIdle { assertEquals(completed, viewModel.uiState.value.bodyMarkdown) }
     }
 
     @Test
@@ -362,10 +414,10 @@ private class NoOpReminderService : ReminderService {
     override fun refreshNotificationAvailability(): NotificationAvailability = NotificationAvailability.AVAILABLE
     override fun resolveLocalDateTime(localDate: LocalDate, localTime: LocalTime, zoneId: ZoneId): LocalDateTimeResolution =
         LocalDateTimeResolution.Unique(0L, ZoneOffset.UTC)
-    override suspend fun scheduleReminder(noteId: String, triggerAtEpochMillis: Long, createdZoneId: ZoneId): ReminderScheduleResult =
+    override suspend fun scheduleReminder(noteId: String, triggerAtEpochMillis: Long, createdZoneId: ZoneId, earlyMinutes: Int?): ReminderScheduleResult =
         ReminderScheduleResult.NoteMissingOrEmpty
     override suspend fun cancelReminder(noteId: String) = Unit
     override suspend fun reconcileReminders(trigger: ReconcileTrigger) = Unit
-    override suspend fun onAlarmFired(noteId: String, scheduleVersion: Long): AlarmFireOutcome =
+    override suspend fun onAlarmFired(noteId: String, scheduleVersion: Long, early: Boolean): AlarmFireOutcome =
         AlarmFireOutcome.IGNORED_MISSING_OR_TRASHED
 }

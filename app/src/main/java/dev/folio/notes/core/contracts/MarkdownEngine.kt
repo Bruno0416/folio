@@ -11,7 +11,11 @@ import dev.folio.notes.core.model.TextSelectionRange
 interface MarkdownEngine {
     fun analyze(markdown: String): MarkdownDocumentLayout
     fun extractPreview(markdown: String): MarkdownPreview
-    fun activeFormattingAt(markdown: String, selection: TextSelectionRange): ActiveFormattingState
+    fun activeFormattingAt(
+        markdown: String,
+        selection: TextSelectionRange,
+        layout: MarkdownDocumentLayout = analyze(markdown),
+    ): ActiveFormattingState
     fun toggleInlineStyle(
         markdown: String,
         selection: TextSelectionRange,

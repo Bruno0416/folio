@@ -15,6 +15,11 @@ import dev.folio.notes.core.model.ReminderScheduleState
         Index(value = ["folderId"]),
         Index(value = ["isTrashed"]),
         Index(value = ["isArchived"]),
+        Index(
+            name = "index_notes_active_order",
+            value = ["isArchived", "isTrashed", "isPinned", "contentUpdatedAtEpochMillis", "id"],
+            orders = [Index.Order.ASC, Index.Order.ASC, Index.Order.DESC, Index.Order.DESC, Index.Order.ASC],
+        ),
         Index(value = ["isPinned"]),
         Index(value = ["isFavorite"]),
         Index(value = ["contentUpdatedAtEpochMillis"]),
@@ -67,6 +72,8 @@ data class FolderEntity(
     val id: String,
     val name: String,
     val normalizedKey: String,
+    @androidx.room.ColumnInfo(defaultValue = "''")
+    val searchName: String = dev.folio.notes.core.model.TextNormalizer.normalizeForSearch(name),
     val createdAtEpochMillis: Long,
 ) {
     fun toDomain(): Folder = Folder(
@@ -92,6 +99,8 @@ data class ReminderEntity(
     val scheduleVersion: Long,
     val deliveryState: ReminderDeliveryState,
     val scheduleState: ReminderScheduleState,
+    val earlyMinutes: Int? = null,
+    val earlyDeliveryState: ReminderDeliveryState? = null,
 ) {
     fun toDomain(): Reminder = Reminder(
         noteId = noteId,
@@ -100,6 +109,8 @@ data class ReminderEntity(
         scheduleVersion = scheduleVersion,
         deliveryState = deliveryState,
         scheduleState = scheduleState,
+        earlyMinutes = earlyMinutes,
+        earlyDeliveryState = earlyDeliveryState,
     )
 }
 
@@ -110,4 +121,6 @@ fun Reminder.toEntity(): ReminderEntity = ReminderEntity(
     scheduleVersion = scheduleVersion,
     deliveryState = deliveryState,
     scheduleState = scheduleState,
+    earlyMinutes = earlyMinutes,
+    earlyDeliveryState = earlyDeliveryState,
 )

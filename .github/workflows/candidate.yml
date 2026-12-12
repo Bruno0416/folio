@@ -1,0 +1,49 @@
+name: candidate
+on:
+  push:
+    branches: [candidate]
+permissions:
+  contents: read
+concurrency:
+  group: candidate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: ${{ vars.CI_ENABLED == 'true' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 60
+    environment: folio-validation
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select JDK 21
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+      - name: Fetch pinned private libraries
+        env:
+          GH_TOKEN: ${{ secrets.FOLIO_LIBRARIES_READ_TOKEN }}
+        run: |
+          gh auth setup-git
+          scripts/setup-libraries.sh
+      - name: Boot disposable Android emulator
+        run: |
+          sdkmanager "platforms;android-37" "build-tools;37.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
+          echo no | avdmanager create avd -n folio-ci -k 'system-images;android-35;google_apis;x86_64'
+          sudo chmod a+rw /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -avd folio-ci -port 5554 -no-window -no-audio -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 240 bash -c 'until adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 2; done'
+      - run: scripts/verify-candidate.sh
+        env:
+          ANDROID_SERIAL: emulator-5554
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: candidate-${{ github.sha }}
+          path: build/candidate/
+          retention-days: 30
+          if-no-files-found: error

@@ -1,5 +1,6 @@
 package dev.folio.notes.feature.editor
 
+import dev.folio.notes.design.AppIcons
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,8 +17,6 @@ import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -76,7 +75,7 @@ import dev.folio.notes.core.model.MarkdownDocumentLayout
 import dev.folio.notes.core.model.MarkdownInlineStyle
 import dev.folio.notes.core.model.MarkdownSpanKind
 import dev.folio.notes.core.model.TextSelectionRange
-import dev.folio.notes.editor.MarkdownTransformPlan
+import dev.folio.notes.feature.editor.domain.MarkdownTransformPlan
 import kotlin.math.roundToInt
 
 @Immutable
@@ -154,13 +153,14 @@ private class MarkdownInputTransformation(
         val deletedLength = oldRange.length
 
         // Multi-char or multi-line paste: preserve pasted text verbatim without Enter continuation
-        if (insertedLength > 1) return
+        if (insertedLength > 1) {
+            onDiscreteStructureEdit()
+            return
+        }
 
-        val original = originalText.toString()
-
-        if (insertedLength == 1 && deletedLength == 0 && charAt(newRange.start) == '\n') {
+        if (insertedLength == 1 && charAt(newRange.start) == '\n') {
             val result = markdownEngine.handleEnter(
-                markdown = original,
+                markdown = originalText.toString(),
                 selection = TextSelectionRange(oldRange.start, oldRange.end),
             ) ?: return
             replace(0, length, result.text)
@@ -169,9 +169,11 @@ private class MarkdownInputTransformation(
             return
         }
 
-        if (insertedLength == 0 && deletedLength == 1) {
+        if (insertedLength == 0 && deletedLength == 1 &&
+            originalSelection.collapsed && originalSelection.start == oldRange.end
+        ) {
             val result = markdownEngine.handleBackspace(
-                markdown = original,
+                markdown = originalText.toString(),
                 selection = TextSelectionRange(oldRange.end, oldRange.end),
             ) ?: return
             replace(0, length, result.text)
@@ -485,7 +487,7 @@ fun MarkdownTextField(
                     cursorOffset < line.start + line.prefixLength
                 if (cursorInsidePrefix) continue
 
-                val mappedOffset = transformPlan.mapOriginalToTransformed(line.start)
+                val mappedOffset = transformPlan.mapOriginalToTransformed(line.start + line.prefixLength - 6)
                     .coerceIn(0, layoutTextLen)
                 val visualLine = currentLayoutResult.getLineForOffset(mappedOffset)
                 val lineCenterY = (
@@ -562,7 +564,7 @@ private fun InteractiveMarkdownCheckbox(
         ) {
             if (checked) {
                 Icon(
-                    imageVector = Icons.Rounded.Check,
+                    imageVector = AppIcons.Check,
                     contentDescription = null,
                     tint = colorScheme.onPrimary,
                     modifier = Modifier.size(14.dp),

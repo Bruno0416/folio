@@ -28,7 +28,9 @@ private const val NOTE_SUMMARY_SELECT = """
         r.createdZoneId AS reminderCreatedZoneId,
         r.scheduleVersion AS reminderScheduleVersion,
         r.deliveryState AS reminderDeliveryState,
-        r.scheduleState AS reminderScheduleState
+        r.scheduleState AS reminderScheduleState,
+        r.earlyMinutes AS reminderEarlyMinutes,
+        r.earlyDeliveryState AS reminderEarlyDeliveryState
     FROM notes n
     LEFT JOIN folders f ON n.folderId = f.id
     LEFT JOIN reminders r ON n.id = r.noteId
@@ -56,7 +58,9 @@ private const val REMINDER_NOTE_SUMMARY_SELECT = """
         r.createdZoneId AS reminderCreatedZoneId,
         r.scheduleVersion AS reminderScheduleVersion,
         r.deliveryState AS reminderDeliveryState,
-        r.scheduleState AS reminderScheduleState
+        r.scheduleState AS reminderScheduleState,
+        r.earlyMinutes AS reminderEarlyMinutes,
+        r.earlyDeliveryState AS reminderEarlyDeliveryState
     FROM notes n
     INNER JOIN reminders r ON n.id = r.noteId
     LEFT JOIN folders f ON n.folderId = f.id
@@ -147,7 +151,8 @@ interface NoteDao {
         NOTE_SUMMARY_SELECT + """
         WHERE n.isArchived = 0
           AND n.isTrashed = 0
-          AND (:hasQuery = 0 OR n.searchKey LIKE '%' || :escapedQuery || '%' ESCAPE '\')
+          AND (:hasQuery = 0 OR n.searchKey LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+               OR f.searchName LIKE '%' || :escapedQuery || '%' ESCAPE '\')
         ORDER BY n.isPinned DESC, n.contentUpdatedAtEpochMillis DESC, n.id ASC
         """,
     )
@@ -158,7 +163,8 @@ interface NoteDao {
         WHERE n.isArchived = 0
           AND n.isTrashed = 0
           AND n.folderId = :folderId
-          AND (:hasQuery = 0 OR n.searchKey LIKE '%' || :escapedQuery || '%' ESCAPE '\')
+          AND (:hasQuery = 0 OR n.searchKey LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+               OR f.searchName LIKE '%' || :escapedQuery || '%' ESCAPE '\')
         ORDER BY n.isPinned DESC, n.contentUpdatedAtEpochMillis DESC, n.id ASC
         """,
     )
@@ -173,7 +179,8 @@ interface NoteDao {
         WHERE n.isArchived = 0
           AND n.isTrashed = 0
           AND n.folderId IS NULL
-          AND (:hasQuery = 0 OR n.searchKey LIKE '%' || :escapedQuery || '%' ESCAPE '\')
+          AND (:hasQuery = 0 OR n.searchKey LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+               OR f.searchName LIKE '%' || :escapedQuery || '%' ESCAPE '\')
         ORDER BY n.isPinned DESC, n.contentUpdatedAtEpochMillis DESC, n.id ASC
         """,
     )
@@ -184,7 +191,8 @@ interface NoteDao {
         WHERE n.isArchived = 0
           AND n.isTrashed = 0
           AND n.isFavorite = 1
-          AND (:hasQuery = 0 OR n.searchKey LIKE '%' || :escapedQuery || '%' ESCAPE '\')
+          AND (:hasQuery = 0 OR n.searchKey LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+               OR f.searchName LIKE '%' || :escapedQuery || '%' ESCAPE '\')
         ORDER BY n.isPinned DESC, n.contentUpdatedAtEpochMillis DESC, n.id ASC
         """,
     )
@@ -194,7 +202,8 @@ interface NoteDao {
         NOTE_SUMMARY_SELECT + """
         WHERE n.isArchived = 1
           AND n.isTrashed = 0
-          AND (:hasQuery = 0 OR n.searchKey LIKE '%' || :escapedQuery || '%' ESCAPE '\')
+          AND (:hasQuery = 0 OR n.searchKey LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+               OR f.searchName LIKE '%' || :escapedQuery || '%' ESCAPE '\')
         ORDER BY n.isPinned DESC, n.contentUpdatedAtEpochMillis DESC, n.id ASC
         """,
     )
@@ -203,7 +212,8 @@ interface NoteDao {
     @Query(
         NOTE_SUMMARY_SELECT + """
         WHERE n.isTrashed = 1
-          AND (:hasQuery = 0 OR n.searchKey LIKE '%' || :escapedQuery || '%' ESCAPE '\')
+          AND (:hasQuery = 0 OR n.searchKey LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+               OR f.searchName LIKE '%' || :escapedQuery || '%' ESCAPE '\')
         ORDER BY n.trashedAtEpochMillis DESC, n.id ASC
         """,
     )
@@ -213,7 +223,8 @@ interface NoteDao {
         REMINDER_NOTE_SUMMARY_SELECT + """
         WHERE n.isArchived = 0
           AND n.isTrashed = 0
-          AND (:hasQuery = 0 OR n.searchKey LIKE '%' || :escapedQuery || '%' ESCAPE '\')
+          AND (:hasQuery = 0 OR n.searchKey LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+               OR f.searchName LIKE '%' || :escapedQuery || '%' ESCAPE '\')
         ORDER BY r.triggerAtEpochMillis ASC, n.id ASC
         """,
     )
@@ -245,8 +256,8 @@ interface FolderDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertFolder(folder: FolderEntity)
 
-    @Query("UPDATE folders SET name = :name, normalizedKey = :normalizedKey WHERE id = :folderId")
-    suspend fun updateFolderName(folderId: String, name: String, normalizedKey: String): Int
+    @Query("UPDATE folders SET name = :name, normalizedKey = :normalizedKey, searchName = :searchName WHERE id = :folderId")
+    suspend fun updateFolderName(folderId: String, name: String, normalizedKey: String, searchName: String): Int
 
     @Query("DELETE FROM folders WHERE id = :folderId")
     suspend fun deleteFolderById(folderId: String): Int
@@ -263,8 +274,14 @@ interface ReminderDao {
     @Query("SELECT * FROM reminders WHERE noteId = :noteId")
     suspend fun getReminderByNoteId(noteId: String): ReminderEntity?
 
-    @Query("SELECT * FROM reminders ORDER BY triggerAtEpochMillis ASC, noteId ASC")
-    suspend fun getAllReminders(): List<ReminderEntity>
+    @Query(
+        """
+        SELECT r.*, CASE WHEN n.isTrashed = 0 THEN 1 ELSE 0 END AS hasLiveNote
+        FROM reminders r LEFT JOIN notes n ON n.id = r.noteId
+        ORDER BY r.triggerAtEpochMillis, r.noteId
+        """,
+    )
+    suspend fun getReconciliationRows(): List<ReminderReconciliationRow>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertReminder(reminder: ReminderEntity)

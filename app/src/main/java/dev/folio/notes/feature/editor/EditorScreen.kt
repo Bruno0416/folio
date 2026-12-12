@@ -1,6 +1,13 @@
 package dev.folio.notes.feature.editor
 
-import androidx.activity.compose.BackHandler
+import dev.folio.notes.design.AppIcons
+import dev.folio.notes.feature.reminders.ui.earlyIntervalLabel
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.core.Animatable
+import io.github.bruno0416.motion.MotionPreset
+import io.github.bruno0416.motion.predictiveBackScale
+import io.github.bruno0416.motion.rememberMotionSpec
+import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,19 +32,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.NotificationsNone
-import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.outlined.Unarchive
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenu
@@ -86,8 +80,8 @@ import dev.folio.notes.R
 import dev.folio.notes.core.contracts.MarkdownEngine
 import dev.folio.notes.core.model.EditorTextSize
 import dev.folio.notes.core.model.TextSelectionRange
-import dev.folio.notes.editor.DefaultMarkdownEngine
-import dev.folio.notes.editor.MarkdownTransformPlan
+import dev.folio.notes.feature.editor.domain.DefaultMarkdownEngine
+import dev.folio.notes.feature.editor.domain.MarkdownTransformPlan
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -182,9 +176,19 @@ fun EditorScreen(
         }
     }
 
-    // Intercept system back / predictive back to flush pending autosave or prompt on save error
-    BackHandler {
-        requestExit()
+    val backProgress = remember { Animatable(0f) }
+    val backMotion = rememberMotionSpec(MotionPreset.Snappy)
+    PredictiveBackHandler(enabled = !isExitInFlight) { events ->
+        try {
+            events.collect { event -> backProgress.snapTo(event.progress) }
+            requestExit()
+        } catch (cancelled: CancellationException) {
+            coroutineScope.launch { backProgress.animateTo(0f, backMotion.spatial()) }
+            throw cancelled
+        }
+    }
+    LaunchedEffect(uiState.showDiscardErrorDialog) {
+        if (uiState.showDiscardErrorDialog) backProgress.animateTo(0f, backMotion.spatial())
     }
 
     // Sync programmatic ViewModel updates (initial load, undo/redo, toolbar, checkbox) into TextFieldStates
@@ -281,7 +285,7 @@ fun EditorScreen(
     val typographyScale = remember(editorTextSize) { editorTypographyScaleFor(editorTextSize) }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().predictiveBackScale({ backProgress.value }),
         containerColor = colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -295,7 +299,7 @@ fun EditorScreen(
                         onClick = requestExit,
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            imageVector = AppIcons.ArrowBack,
                             contentDescription = stringResource(R.string.editor_nav_back),
                         )
                     }
@@ -314,9 +318,9 @@ fun EditorScreen(
                         IconButton(onClick = { viewModel.toggleFavorite() }) {
                             Icon(
                                 imageVector = if (uiState.isFavorite) {
-                                    Icons.Rounded.Star
+                                    AppIcons.Star
                                 } else {
-                                    Icons.Rounded.StarOutline
+                                    AppIcons.StarOutline
                                 },
                                 contentDescription = stringResource(
                                     if (uiState.isFavorite) {
@@ -336,9 +340,9 @@ fun EditorScreen(
                         IconButton(onClick = { viewModel.togglePinned() }) {
                             Icon(
                                 imageVector = if (uiState.isPinned) {
-                                    Icons.Rounded.PushPin
+                                    AppIcons.PushPin
                                 } else {
-                                    Icons.Outlined.PushPin
+                                    AppIcons.PinInactive
                                 },
                                 contentDescription = stringResource(
                                     if (uiState.isPinned) {
@@ -365,9 +369,9 @@ fun EditorScreen(
                         ) {
                             Icon(
                                 imageVector = if (uiState.reminder != null) {
-                                    Icons.Rounded.NotificationsActive
+                                    AppIcons.NotificationsActive
                                 } else {
-                                    Icons.Outlined.NotificationsNone
+                                    AppIcons.ReminderInactive
                                 },
                                 contentDescription = stringResource(
                                     if (uiState.reminder != null) {
@@ -387,7 +391,7 @@ fun EditorScreen(
                         Box {
                             IconButton(onClick = { showOverflowMenu = true }) {
                                 Icon(
-                                    imageVector = Icons.Rounded.MoreVert,
+                                    imageVector = AppIcons.MoreVert,
                                     contentDescription = stringResource(R.string.editor_action_more),
                                 )
                             }
@@ -403,7 +407,7 @@ fun EditorScreen(
                                         )
                                     },
                                     leadingIcon = {
-                                        Icon(Icons.Outlined.Folder, contentDescription = null)
+                                        Icon(AppIcons.Folder, contentDescription = null)
                                     },
                                     onClick = {
                                         showOverflowMenu = false
@@ -425,9 +429,9 @@ fun EditorScreen(
                                     leadingIcon = {
                                         Icon(
                                             imageVector = if (uiState.isArchived) {
-                                                Icons.Outlined.Unarchive
+                                                AppIcons.Unarchive
                                             } else {
-                                                Icons.Outlined.Archive
+                                                AppIcons.Archive
                                             },
                                             contentDescription = null,
                                         )
@@ -445,7 +449,7 @@ fun EditorScreen(
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.editor_action_trash)) },
                                     leadingIcon = {
-                                        Icon(Icons.Outlined.DeleteOutline, contentDescription = null)
+                                        Icon(AppIcons.DeleteOutline, contentDescription = null)
                                     },
                                     onClick = {
                                         showOverflowMenu = false
@@ -515,7 +519,7 @@ fun EditorScreen(
                                 label = { Text(folderName) },
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = Icons.Outlined.Folder,
+                                        imageVector = AppIcons.Folder,
                                         contentDescription = null,
                                         modifier = Modifier.size(16.dp),
                                     )
@@ -525,10 +529,13 @@ fun EditorScreen(
                         if (uiState.reminder != null) {
                             AssistChip(
                                 onClick = { if (!uiState.isReadOnly) onOpenReminderSheet() },
-                                label = { Text(stringResource(R.string.editor_action_reminder)) },
+                                label = {
+                                    Text(uiState.reminder?.earlyMinutes?.let { earlyIntervalLabel(it) }
+                                        ?: stringResource(R.string.editor_action_reminder))
+                                },
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = Icons.Rounded.NotificationsActive,
+                                        imageVector = AppIcons.NotificationsActive,
                                         contentDescription = null,
                                         modifier = Modifier.size(16.dp),
                                     )
@@ -592,10 +599,10 @@ fun EditorScreen(
                     focusRequester = bodyFocusRequester,
                     onFocusChanged = { focused -> isBodyFocused = focused },
                     onDiscreteStructureEdit = { pendingDiscreteEdit = true },
-                    onToggleCheckbox = { lineIndex -> viewModel.onToggleTaskCheckbox(lineIndex) },
-                    onToggleInlineStyle = { style -> viewModel.onToggleInlineStyle(style) },
-                    onUndo = { viewModel.undo() },
-                    onRedo = { viewModel.redo() },
+                    onToggleCheckbox = { lineIndex -> if (bodyState.composition == null) viewModel.onToggleTaskCheckbox(lineIndex) },
+                    onToggleInlineStyle = { style -> if (bodyState.composition == null) viewModel.onToggleInlineStyle(style) },
+                    onUndo = { if (bodyState.composition == null) viewModel.undo() },
+                    onRedo = { if (bodyState.composition == null) viewModel.redo() },
                     onTextLayoutChanged = { layoutResult -> bodyTextLayout = layoutResult },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -612,10 +619,10 @@ fun EditorScreen(
                     activeFormatting = uiState.activeFormatting,
                     canUndo = uiState.canUndo,
                     canRedo = uiState.canRedo,
-                    onSetBlockType = { blockType -> viewModel.onSetBlockType(blockType) },
-                    onToggleInlineStyle = { style -> viewModel.onToggleInlineStyle(style) },
-                    onUndo = { viewModel.undo() },
-                    onRedo = { viewModel.redo() },
+                    onSetBlockType = { blockType -> if (bodyState.composition == null) viewModel.onSetBlockType(blockType) },
+                    onToggleInlineStyle = { style -> if (bodyState.composition == null) viewModel.onToggleInlineStyle(style) },
+                    onUndo = { if (bodyState.composition == null) viewModel.undo() },
+                    onRedo = { if (bodyState.composition == null) viewModel.redo() },
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .navigationBarsPadding()

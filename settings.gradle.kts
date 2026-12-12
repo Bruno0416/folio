@@ -22,3 +22,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "Folio"
 include(":app")
+
+includeBuild("third_party/fluent-icons-compose")
+includeBuild("third_party/expressive-motion-compose")

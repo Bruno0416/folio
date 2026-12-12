@@ -22,6 +22,8 @@ data class Reminder(
     val scheduleVersion: Long,
     val deliveryState: ReminderDeliveryState,
     val scheduleState: ReminderScheduleState,
+    val earlyMinutes: Int? = null,
+    val earlyDeliveryState: ReminderDeliveryState? = null,
 ) {
     fun isOverdue(nowEpochMillis: Long): Boolean = triggerAtEpochMillis <= nowEpochMillis
 }

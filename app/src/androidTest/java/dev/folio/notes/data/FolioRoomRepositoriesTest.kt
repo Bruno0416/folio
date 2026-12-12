@@ -1,5 +1,7 @@
 package dev.folio.notes.data
 
+import dev.folio.notes.feature.library.data.RoomNotesRepository
+import dev.folio.notes.feature.folders.data.RoomFoldersRepository
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -237,6 +239,10 @@ class FolioRoomRepositoriesTest {
         val allReunion = notesRepository.observeNotes(NoteScope.All, "reunion").first().map { it.id }.toSet()
         assertEquals(setOf("n-accent", "n-other-folder"), allReunion)
 
+        foldersRepository.renameFolder(folderA.id, "Árbol_50%")
+        val folderMatches = notesRepository.observeNotes(NoteScope.All, "rbol_50%").first()
+        assertEquals(setOf("n-accent", "n-percent", "n-plain"), folderMatches.map { it.id }.toSet())
+
         // Strictly scoped to Folder A (excludes Folder B).
         val folderAReunion = notesRepository.observeNotes(NoteScope.Folder(folderA.id), "reunion").first().map { it.id }
         assertEquals(listOf("n-accent"), folderAReunion)
@@ -367,7 +373,7 @@ class FolioRoomRepositoriesTest {
         override fun analyze(markdown: String): MarkdownDocumentLayout =
             MarkdownDocumentLayout(emptyList(), emptyList(), TaskSummary())
 
-        override fun activeFormattingAt(markdown: String, selection: TextSelectionRange): ActiveFormattingState =
+        override fun activeFormattingAt(markdown: String, selection: TextSelectionRange, layout: MarkdownDocumentLayout): ActiveFormattingState =
             ActiveFormattingState()
 
         override fun toggleInlineStyle(

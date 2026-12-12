@@ -1,22 +1,9 @@
 package dev.folio.notes.feature.editor
 
+import dev.folio.notes.design.AppIcons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
-import androidx.compose.material.icons.automirrored.rounded.Redo
-import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.CheckBox
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.FormatBold
-import androidx.compose.material.icons.rounded.FormatItalic
-import androidx.compose.material.icons.rounded.FormatListNumbered
-import androidx.compose.material.icons.rounded.FormatQuote
-import androidx.compose.material.icons.rounded.FormatStrikethrough
-import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.Title
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -73,7 +60,7 @@ fun EditorFormattingToolbar(
         // 1. Block format menu button
         Box {
             ToolbarFormatButton(
-                icon = Icons.Rounded.Title,
+                icon = AppIcons.Title,
                 contentDescription = stringResource(R.string.editor_format_block),
                 isActive = isHeadingOrBlockActive,
                 onClick = { showBlockMenu = true },
@@ -144,7 +131,7 @@ fun EditorFormattingToolbar(
 
         // 2. Bold
         ToolbarFormatButton(
-            icon = Icons.Rounded.FormatBold,
+            icon = AppIcons.FormatBold,
             contentDescription = stringResource(R.string.editor_format_bold),
             isActive = activeFormatting.isBold,
             onClick = { onToggleInlineStyle(MarkdownInlineStyle.BOLD) },
@@ -153,7 +140,7 @@ fun EditorFormattingToolbar(
 
         // 3. Italic
         ToolbarFormatButton(
-            icon = Icons.Rounded.FormatItalic,
+            icon = AppIcons.FormatItalic,
             contentDescription = stringResource(R.string.editor_format_italic),
             isActive = activeFormatting.isItalic,
             onClick = { onToggleInlineStyle(MarkdownInlineStyle.ITALIC) },
@@ -162,7 +149,7 @@ fun EditorFormattingToolbar(
 
         // 4. Checklist
         ToolbarFormatButton(
-            icon = Icons.Rounded.CheckBox,
+            icon = AppIcons.CheckBox,
             contentDescription = stringResource(R.string.editor_format_checklist),
             isActive = isChecklistActive,
             onClick = { onSetBlockType(MarkdownBlockType.CHECKLIST_UNCHECKED) },
@@ -171,7 +158,7 @@ fun EditorFormattingToolbar(
 
         // 5. Undo
         ToolbarFormatButton(
-            icon = Icons.AutoMirrored.Rounded.Undo,
+            icon = AppIcons.Undo,
             contentDescription = stringResource(R.string.editor_format_undo),
             isActive = false,
             enabled = canUndo,
@@ -182,7 +169,7 @@ fun EditorFormattingToolbar(
         // 6. More menu (H1/H2/H3, Bullet, Ordered, Quote, Strikethrough, Inline Code, Redo)
         Box {
             ToolbarFormatButton(
-                icon = Icons.Rounded.MoreHoriz,
+                icon = AppIcons.MoreHoriz,
                 contentDescription = stringResource(R.string.editor_format_more),
                 isActive = activeFormatting.isStrikethrough || activeFormatting.isInlineCode,
                 onClick = { showMoreMenu = true },
@@ -194,7 +181,7 @@ fun EditorFormattingToolbar(
             ) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.editor_format_heading_1)) },
-                    leadingIcon = { Icon(Icons.Rounded.Title, contentDescription = null) },
+                    leadingIcon = { Icon(AppIcons.Title, contentDescription = null) },
                     trailingIcon = activeCheckIcon(activeFormatting.blockType == MarkdownBlockType.HEADING_1),
                     onClick = {
                         showMoreMenu = false
@@ -203,7 +190,7 @@ fun EditorFormattingToolbar(
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.editor_format_heading_2)) },
-                    leadingIcon = { Icon(Icons.Rounded.Title, contentDescription = null) },
+                    leadingIcon = { Icon(AppIcons.Title, contentDescription = null) },
                     trailingIcon = activeCheckIcon(activeFormatting.blockType == MarkdownBlockType.HEADING_2),
                     onClick = {
                         showMoreMenu = false
@@ -212,7 +199,7 @@ fun EditorFormattingToolbar(
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.editor_format_heading_3)) },
-                    leadingIcon = { Icon(Icons.Rounded.Title, contentDescription = null) },
+                    leadingIcon = { Icon(AppIcons.Title, contentDescription = null) },
                     trailingIcon = activeCheckIcon(activeFormatting.blockType == MarkdownBlockType.HEADING_3),
                     onClick = {
                         showMoreMenu = false
@@ -221,7 +208,7 @@ fun EditorFormattingToolbar(
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.editor_format_bullet_list)) },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.FormatListBulleted, contentDescription = null) },
+                    leadingIcon = { Icon(AppIcons.FormatListBulleted, contentDescription = null) },
                     trailingIcon = activeCheckIcon(activeFormatting.blockType == MarkdownBlockType.BULLET_LIST),
                     onClick = {
                         showMoreMenu = false
@@ -230,7 +217,7 @@ fun EditorFormattingToolbar(
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.editor_format_ordered_list)) },
-                    leadingIcon = { Icon(Icons.Rounded.FormatListNumbered, contentDescription = null) },
+                    leadingIcon = { Icon(AppIcons.FormatListNumbered, contentDescription = null) },
                     trailingIcon = activeCheckIcon(activeFormatting.blockType == MarkdownBlockType.ORDERED_LIST),
                     onClick = {
                         showMoreMenu = false
@@ -239,7 +226,7 @@ fun EditorFormattingToolbar(
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.editor_format_quote)) },
-                    leadingIcon = { Icon(Icons.Rounded.FormatQuote, contentDescription = null) },
+                    leadingIcon = { Icon(AppIcons.FormatQuote, contentDescription = null) },
                     trailingIcon = activeCheckIcon(activeFormatting.blockType == MarkdownBlockType.QUOTE),
                     onClick = {
                         showMoreMenu = false
@@ -248,7 +235,7 @@ fun EditorFormattingToolbar(
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.editor_format_strikethrough)) },
-                    leadingIcon = { Icon(Icons.Rounded.FormatStrikethrough, contentDescription = null) },
+                    leadingIcon = { Icon(AppIcons.FormatStrikethrough, contentDescription = null) },
                     trailingIcon = activeCheckIcon(activeFormatting.isStrikethrough),
                     onClick = {
                         showMoreMenu = false
@@ -257,7 +244,7 @@ fun EditorFormattingToolbar(
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.editor_format_inline_code)) },
-                    leadingIcon = { Icon(Icons.Rounded.Code, contentDescription = null) },
+                    leadingIcon = { Icon(AppIcons.Code, contentDescription = null) },
                     trailingIcon = activeCheckIcon(activeFormatting.isInlineCode),
                     onClick = {
                         showMoreMenu = false
@@ -266,7 +253,7 @@ fun EditorFormattingToolbar(
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.editor_format_redo)) },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = null) },
+                    leadingIcon = { Icon(AppIcons.Redo, contentDescription = null) },
                     enabled = canRedo,
                     onClick = {
                         showMoreMenu = false
@@ -327,7 +314,7 @@ private fun BlockMenuItem(
 }
 
 private fun activeCheckIcon(selected: Boolean): (@Composable () -> Unit)? = if (selected) {
-    { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+    { Icon(AppIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
 } else {
     null
 }

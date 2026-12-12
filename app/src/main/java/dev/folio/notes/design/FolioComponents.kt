@@ -10,6 +10,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.Surface
+import androidx.compose.material3.toShape
+import androidx.compose.foundation.layout.Box
+import io.github.bruno0416.motion.popOnChange
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalToggleButton
@@ -84,7 +89,7 @@ fun <T> ExpressiveSegmentedGroup(
                     Icon(
                         imageVector = option.icon,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(18.dp).popOnChange(isChecked),
                     )
                 }
                 if (!iconOnly) {
@@ -116,6 +121,7 @@ fun FolioLoadingState(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FolioEmptyState(
     icon: ImageVector,
@@ -132,12 +138,14 @@ fun FolioEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.72f),
-            modifier = Modifier.size(48.dp),
-        )
+        Surface(
+            shape = MaterialShapes.Cookie9Sided.toShape(),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+        ) {
+            Box(Modifier.size(88.dp), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
+        }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = title,

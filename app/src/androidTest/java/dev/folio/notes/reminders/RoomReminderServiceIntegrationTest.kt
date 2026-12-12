@@ -1,5 +1,9 @@
 package dev.folio.notes.reminders
 
+import dev.folio.notes.feature.reminders.domain.DefaultReminderService
+import dev.folio.notes.feature.reminders.data.RoomReminderStore
+import dev.folio.notes.feature.reminders.domain.NotificationController
+import dev.folio.notes.feature.reminders.domain.AlarmScheduler
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -42,7 +46,8 @@ class RoomReminderServiceIntegrationTest {
         scheduler = RecordingAlarmScheduler()
         notifications = RecordingNotificationController()
         service = DefaultReminderService(
-            database = database,
+            store = RoomReminderStore(database),
+            newScheduleVersion = { 1L },
             alarmScheduler = scheduler,
             notificationController = notifications,
             clock = clock,
@@ -106,7 +111,7 @@ class RoomReminderServiceIntegrationTest {
         val scheduled = mutableListOf<Triple<String, Long, Long>>()
         val cancelled = mutableListOf<Pair<String, Long>>()
 
-        override fun scheduleInexact(noteId: String, scheduleVersion: Long, triggerAtEpochMillis: Long) {
+        override fun scheduleInexact(noteId: String, scheduleVersion: Long, triggerAtEpochMillis: Long, early: Boolean) {
             scheduled += Triple(noteId, scheduleVersion, triggerAtEpochMillis)
         }
 
@@ -126,8 +131,10 @@ class RoomReminderServiceIntegrationTest {
             noteId: String,
             noteTitle: String,
             triggerAtEpochMillis: Long,
-        ) {
+            early: Boolean,
+        ): Boolean {
             postedTitles += noteTitle
+            return true
         }
 
         override fun cancelNotification(noteId: String) {

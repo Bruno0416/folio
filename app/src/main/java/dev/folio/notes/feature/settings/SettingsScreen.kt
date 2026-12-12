@@ -1,11 +1,7 @@
 package dev.folio.notes.feature.settings
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
+import dev.folio.notes.design.AppIcons
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,19 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ViewList
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.CheckBox
-import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -40,7 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
+import dev.folio.notes.design.FolioSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -56,12 +41,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -74,11 +56,7 @@ import dev.folio.notes.core.model.EditorTextSize
 import dev.folio.notes.core.model.LibraryLayoutMode
 import dev.folio.notes.core.model.ManualPalette
 import dev.folio.notes.core.model.ThemeMode
-import dev.folio.notes.design.ExpressiveSegmentedGroup
-import dev.folio.notes.design.FolioPalettes
 import dev.folio.notes.design.LocalFolioSpacing
-import dev.folio.notes.design.SegmentedOption
-import dev.folio.notes.design.isDarkThemeFor
 import dev.folio.notes.design.supportsDynamicColor
 import kotlinx.coroutines.launch
 
@@ -96,8 +74,6 @@ fun SettingsScreen(
 
     val resetDoneMessage = stringResource(R.string.settings_reset_done)
     val dynamicSupported = supportsDynamicColor()
-    val systemDark = isSystemInDarkTheme()
-    val darkTheme = isDarkThemeFor(settings.themeMode, systemDark)
 
     Scaffold(
         topBar = {
@@ -106,7 +82,7 @@ fun SettingsScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            imageVector = AppIcons.ArrowBack,
                             contentDescription = stringResource(R.string.cd_back),
                         )
                     }
@@ -116,7 +92,7 @@ fun SettingsScreen(
                 ),
             )
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { FolioSnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -140,7 +116,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Warning,
+                            imageVector = AppIcons.Warning,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onErrorContainer,
                         )
@@ -164,249 +140,69 @@ fun SettingsScreen(
             // Appearance section
             SettingsSectionHeader(title = stringResource(R.string.settings_appearance_section))
 
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_theme_label),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    ExpressiveSegmentedGroup(
-                        options = listOf(
-                            SegmentedOption(ThemeMode.SYSTEM, stringResource(R.string.settings_theme_system)),
-                            SegmentedOption(ThemeMode.LIGHT, stringResource(R.string.settings_theme_light)),
-                            SegmentedOption(ThemeMode.DARK, stringResource(R.string.settings_theme_dark)),
-                        ),
-                        selected = settings.themeMode,
-                        onSelect = { mode -> scope.launch { appearanceStore.setThemeMode(mode) } },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    // Material You row
-                    val manualPaletteName = paletteDisplayName(settings.manualPalette)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable(enabled = dynamicSupported) {
-                                scope.launch {
-                                    appearanceStore.setUseDynamicColor(!settings.useDynamicColor)
-                                }
-                            }
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.settings_dynamic_color_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = if (dynamicSupported) {
-                                    stringResource(
-                                        R.string.settings_dynamic_color_subtitle,
-                                        manualPaletteName,
-                                    )
-                                } else {
-                                    stringResource(R.string.settings_dynamic_color_unavailable)
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        if (dynamicSupported) {
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Switch(
-                                checked = settings.useDynamicColor,
-                                onCheckedChange = { enabled ->
-                                    scope.launch { appearanceStore.setUseDynamicColor(enabled) }
-                                },
-                            )
-                        }
-                    }
-
-                    // Manual palette selector
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = stringResource(R.string.settings_palette_label),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        if (dynamicSupported && settings.useDynamicColor) {
-                            Text(
-                                text = stringResource(R.string.settings_palette_preserved_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            ManualPalette.entries.forEach { palette ->
-                                val isSelected = settings.manualPalette == palette
-                                val label = paletteDisplayName(palette)
-                                val swatchColor = FolioPalettes.swatchColorFor(palette, darkTheme)
-                                Surface(
-                                    color = if (isSelected) {
-                                        MaterialTheme.colorScheme.secondaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceContainerHigh
-                                    },
-                                    shape = RoundedCornerShape(16.dp),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .heightIn(min = 64.dp)
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .clickable(role = Role.RadioButton) {
-                                            scope.launch {
-                                                appearanceStore.setManualPalette(palette)
-                                            }
-                                        }
-                                        .semantics {
-                                            selected = isSelected
-                                            contentDescription = label
-                                        },
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(28.dp)
-                                                .clip(CircleShape)
-                                                .background(swatchColor)
-                                                .then(
-                                                    if (isSelected) {
-                                                        Modifier.border(
-                                                            width = 2.dp,
-                                                            color = MaterialTheme.colorScheme.onSurface,
-                                                            shape = CircleShape,
-                                                        )
-                                                    } else {
-                                                        Modifier
-                                                    }
-                                                ),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            if (isSelected) {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.Check,
-                                                    contentDescription = null,
-                                                    tint = FolioPalettes.colorSchemeFor(palette, darkTheme).onPrimary,
-                                                    modifier = Modifier.size(16.dp),
-                                                )
-                                            }
-                                        }
-                                        Text(
-                                            text = label,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            color = if (isSelected) {
-                                                MaterialTheme.colorScheme.onSecondaryContainer
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurface
-                                            },
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                PreferenceChoice(
+                    title = stringResource(R.string.settings_theme_label),
+                    icon = AppIcons.Theme,
+                    selected = settings.themeMode,
+                    options = ThemeMode.entries,
+                    labels = listOf(R.string.settings_theme_system, R.string.settings_theme_light, R.string.settings_theme_dark),
+                    position = GroupPosition.First,
+                    onSelect = { scope.launch { appearanceStore.setThemeMode(it) } },
+                )
+                val dynamicActive = dynamicSupported && settings.useDynamicColor
+                PreferenceRow(
+                    title = stringResource(R.string.settings_dynamic_color_title),
+                    value = if (dynamicSupported) stringResource(
+                        R.string.settings_dynamic_color_subtitle, paletteDisplayName(settings.manualPalette),
+                    ) else stringResource(R.string.settings_dynamic_color_unavailable),
+                    icon = AppIcons.Palette,
+                    position = GroupPosition.Middle,
+                    enabled = dynamicSupported,
+                    onClick = { scope.launch { appearanceStore.setUseDynamicColor(!dynamicActive) } },
+                    trailing = { Switch(checked = dynamicActive, onCheckedChange = null, enabled = dynamicSupported) },
+                )
+                PreferenceChoice(
+                    title = stringResource(R.string.settings_palette_label),
+                    icon = AppIcons.Palette,
+                    selected = settings.manualPalette,
+                    options = ManualPalette.entries,
+                    labels = listOf(R.string.palette_indigo, R.string.palette_green, R.string.palette_rose, R.string.palette_amber),
+                    position = GroupPosition.Last,
+                    enabled = !dynamicActive,
+                    disabledValue = stringResource(R.string.settings_palette_preserved_hint),
+                    onSelect = { scope.launch { appearanceStore.setManualPalette(it) } },
+                )
             }
-
-            // Reading & Library section
             SettingsSectionHeader(title = stringResource(R.string.settings_reading_section))
-
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_layout_label),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    ExpressiveSegmentedGroup(
-                        options = listOf(
-                            SegmentedOption(
-                                value = LibraryLayoutMode.GRID,
-                                label = stringResource(R.string.view_grid),
-                                icon = Icons.Rounded.GridView,
-                            ),
-                            SegmentedOption(
-                                value = LibraryLayoutMode.LIST,
-                                label = stringResource(R.string.view_list),
-                                icon = Icons.AutoMirrored.Rounded.ViewList,
-                            ),
-                        ),
-                        selected = settings.layoutMode,
-                        onSelect = { mode -> scope.launch { appearanceStore.setLayoutMode(mode) } },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    Text(
-                        text = stringResource(R.string.settings_density_label),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    ExpressiveSegmentedGroup(
-                        options = listOf(
-                            SegmentedOption(
-                                value = ContentDensity.COMFORTABLE,
-                                label = stringResource(R.string.density_comfortable),
-                            ),
-                            SegmentedOption(
-                                value = ContentDensity.COMPACT,
-                                label = stringResource(R.string.density_compact),
-                            ),
-                        ),
-                        selected = settings.density,
-                        onSelect = { d -> scope.launch { appearanceStore.setDensity(d) } },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    Text(
-                        text = stringResource(R.string.settings_editor_text_size_label),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    ExpressiveSegmentedGroup(
-                        options = listOf(
-                            SegmentedOption(
-                                value = EditorTextSize.SMALL,
-                                label = stringResource(R.string.editor_text_small),
-                            ),
-                            SegmentedOption(
-                                value = EditorTextSize.NORMAL,
-                                label = stringResource(R.string.editor_text_normal),
-                            ),
-                            SegmentedOption(
-                                value = EditorTextSize.LARGE,
-                                label = stringResource(R.string.editor_text_large),
-                            ),
-                        ),
-                        selected = settings.editorTextSize,
-                        onSelect = { s -> scope.launch { appearanceStore.setEditorTextSize(s) } },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                PreferenceChoice(
+                    title = stringResource(R.string.settings_layout_label),
+                    icon = AppIcons.GridView,
+                    selected = settings.layoutMode,
+                    options = LibraryLayoutMode.entries,
+                    labels = listOf(R.string.view_grid, R.string.view_list),
+                    position = GroupPosition.First,
+                    onSelect = { scope.launch { appearanceStore.setLayoutMode(it) } },
+                )
+                PreferenceChoice(
+                    title = stringResource(R.string.settings_density_label),
+                    icon = AppIcons.ViewList,
+                    selected = settings.density,
+                    options = ContentDensity.entries,
+                    labels = listOf(R.string.density_comfortable, R.string.density_compact),
+                    position = GroupPosition.Middle,
+                    onSelect = { scope.launch { appearanceStore.setDensity(it) } },
+                )
+                PreferenceChoice(
+                    title = stringResource(R.string.settings_editor_text_size_label),
+                    icon = AppIcons.Title,
+                    selected = settings.editorTextSize,
+                    options = EditorTextSize.entries,
+                    labels = listOf(R.string.editor_text_small, R.string.editor_text_normal, R.string.editor_text_large),
+                    position = GroupPosition.Last,
+                    onSelect = { scope.launch { appearanceStore.setEditorTextSize(it) } },
+                )
             }
 
             // Reset appearance button
@@ -417,7 +213,7 @@ fun SettingsScreen(
                     .heightIn(min = 48.dp),
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.RestartAlt,
+                    imageVector = AppIcons.RestartAlt,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )
@@ -566,7 +362,7 @@ private fun PreviewNoteCard(
                 )
                 if (pinned) {
                     Icon(
-                        imageVector = Icons.Rounded.PushPin,
+                        imageVector = AppIcons.PushPin,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(14.dp),
@@ -574,7 +370,7 @@ private fun PreviewNoteCard(
                 }
                 if (favorite) {
                     Icon(
-                        imageVector = Icons.Rounded.Star,
+                        imageVector = AppIcons.Star,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(14.dp),
@@ -594,7 +390,7 @@ private fun PreviewNoteCard(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.CheckBox,
+                        imageVector = AppIcons.CheckBox,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(14.dp),

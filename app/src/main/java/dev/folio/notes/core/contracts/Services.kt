@@ -34,11 +34,12 @@ interface ReminderService {
         noteId: String,
         triggerAtEpochMillis: Long,
         createdZoneId: ZoneId,
+        earlyMinutes: Int? = null,
     ): ReminderScheduleResult
 
     suspend fun cancelReminder(noteId: String)
     suspend fun reconcileReminders(trigger: ReconcileTrigger)
-    suspend fun onAlarmFired(noteId: String, scheduleVersion: Long): AlarmFireOutcome
+    suspend fun onAlarmFired(noteId: String, scheduleVersion: Long, early: Boolean = false): AlarmFireOutcome
 }
 
 interface AppearanceStore {

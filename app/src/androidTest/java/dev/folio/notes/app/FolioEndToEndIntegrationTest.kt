@@ -20,9 +20,9 @@ import dev.folio.notes.core.model.LibraryLayoutMode
 import dev.folio.notes.core.model.ManualPalette
 import dev.folio.notes.core.model.NoteScope
 import dev.folio.notes.core.model.ThemeMode
-import dev.folio.notes.data.RoomNotesRepository
+import dev.folio.notes.feature.library.data.RoomNotesRepository
 import dev.folio.notes.data.db.FolioDatabase
-import dev.folio.notes.editor.DefaultMarkdownEngine
+import dev.folio.notes.feature.editor.domain.DefaultMarkdownEngine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -185,15 +185,25 @@ class FolioEndToEndIntegrationTest {
         composeRule.onNodeWithText(context.getString(R.string.drawer_settings)).performClick()
         composeRule.waitForIdle()
 
+        composeRule.onNodeWithText(context.getString(R.string.settings_theme_label)).performScrollTo().performClick()
         composeRule.onNodeWithText(context.getString(R.string.settings_theme_dark))
             .performScrollTo()
             .performClick()
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            composeRule.onNodeWithText(context.getString(R.string.settings_dynamic_color_title))
+                .performScrollTo()
+                .performClick()
+            composeRule.waitUntil(5_000L) { !container.appearanceStore.settings.value.useDynamicColor }
+        }
+        composeRule.onNodeWithText(context.getString(R.string.settings_palette_label)).performScrollTo().performClick()
         composeRule.onNodeWithText(context.getString(R.string.palette_amber))
             .performScrollTo()
             .performClick()
+        composeRule.onNodeWithText(context.getString(R.string.settings_density_label)).performScrollTo().performClick()
         composeRule.onNodeWithText(context.getString(R.string.density_compact))
             .performScrollTo()
             .performClick()
+        composeRule.onNodeWithText(context.getString(R.string.settings_editor_text_size_label)).performScrollTo().performClick()
         composeRule.onNodeWithText(context.getString(R.string.editor_text_large))
             .performScrollTo()
             .performClick()

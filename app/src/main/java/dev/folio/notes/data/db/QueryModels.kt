@@ -29,6 +29,8 @@ data class NoteSummaryRow(
     val reminderScheduleVersion: Long?,
     val reminderDeliveryState: ReminderDeliveryState?,
     val reminderScheduleState: ReminderScheduleState?,
+    val reminderEarlyMinutes: Int?,
+    val reminderEarlyDeliveryState: ReminderDeliveryState?,
 ) {
     fun toNoteSummary(): NoteSummary {
         val reminder = if (
@@ -46,6 +48,8 @@ data class NoteSummaryRow(
                 scheduleVersion = reminderScheduleVersion,
                 deliveryState = reminderDeliveryState,
                 scheduleState = reminderScheduleState,
+                earlyMinutes = reminderEarlyMinutes,
+                earlyDeliveryState = reminderEarlyDeliveryState,
             )
         } else {
             null
@@ -81,3 +85,8 @@ data class FolderWithCountRow(
         activeNoteCount = activeNoteCount,
     )
 }
+
+data class ReminderReconciliationRow(
+    @Embedded val reminder: ReminderEntity,
+    val hasLiveNote: Boolean,
+)

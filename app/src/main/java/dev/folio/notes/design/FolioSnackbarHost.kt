@@ -1,0 +1,85 @@
+package dev.folio.notes.design
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import dev.folio.notes.R
+import kotlinx.coroutines.delay
+import kotlin.math.abs
+
+@Composable
+internal fun FolioSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) {
+    val data = hostState.currentSnackbarData ?: return
+    key(data) {
+        val swipe = rememberSwipeToDismissBoxState()
+        var touched by remember { mutableStateOf(false) }
+        val accessibility = LocalAccessibilityManager.current
+        LaunchedEffect(touched, data, accessibility) {
+            if (touched || data.visuals.duration == SnackbarDuration.Indefinite) return@LaunchedEffect
+            val duration = if (data.visuals.duration == SnackbarDuration.Short) 4_000L else 10_000L
+            delay(accessibility?.calculateRecommendedTimeoutMillis(duration, true, true, true) ?: duration)
+            data.dismiss()
+        }
+        SwipeToDismissBox(
+            modifier = modifier.pointerInput(data) {
+                awaitPointerEventScope {
+                    while (true) touched = awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed }
+                }
+            }.semantics {
+                liveRegion = LiveRegionMode.Polite
+                dismiss { data.dismiss(); true }
+            },
+            state = swipe,
+            backgroundContent = {},
+            onDismiss = { data.dismiss() },
+        ) {
+            val colors = MaterialTheme.colorScheme
+            Snackbar(
+                modifier = Modifier.padding(12.dp).graphicsLayer {
+                    alpha = if (size.width > 0 && swipe.dismissDirection != SwipeToDismissBoxValue.Settled) {
+                        (1f - abs(swipe.requireOffset()) / size.width).coerceIn(0f, 1f)
+                    } else 1f
+                },
+                shape = RoundedCornerShape(14.dp),
+                containerColor = colors.surfaceContainerHighest,
+                contentColor = colors.onSurface,
+                action = data.visuals.actionLabel?.let { label ->
+                    { TextButton(onClick = data::performAction) { Text(label, color = colors.primary) } }
+                },
+                dismissAction = {
+                    IconButton(onClick = data::dismiss) {
+                        Icon(AppIcons.Close, stringResource(R.string.dismiss_message), tint = colors.onSurfaceVariant)
+                    }
+                },
+            ) { Text(data.visuals.message) }
+        }
+    }
+}

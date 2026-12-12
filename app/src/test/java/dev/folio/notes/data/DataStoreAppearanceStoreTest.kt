@@ -1,5 +1,6 @@
 package dev.folio.notes.data
 
+import dev.folio.notes.feature.settings.data.DataStoreAppearanceStore
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences

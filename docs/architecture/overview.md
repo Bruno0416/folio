@@ -1,0 +1,11 @@
+# Architecture and UI
+
+The application uses one Android module. AppContainer constructs the Room database, preferences store, Markdown engine, notification adapters and repositories. The navigation host passes contracts into screens and ViewModels. Shared models represent library summaries, full notes, reminders, appearance and UTF-16 editor selections.
+
+The library feature owns note persistence and list presentation. The folders feature owns organization writes. The settings feature owns its DataStore adapter. The editor domain owns Markdown operations and undo history. Shared database code projects note summaries for lists without reading every full body. Reminder scheduling coordinates persisted delivery state with Android alarms and notification capabilities.
+
+ViewModels publish state through StateFlow. Composables collect state with the lifecycle and retain transient interaction state locally. Keep persisted content updates distinct from organizational writes. The Room database class retains its original package and identity.
+
+FolioTheme resolves brightness separately from color source. Android supplies dynamic colors beginning at API 31. Manual colors come from FolioPalettes. AppIcons resolves Fluent vectors lazily. Expressive shapes, tonal surfaces and connected controls share Material roles. Private motion effects respect system motion settings. Screen-reader actions should describe the operation, decorative icons should be silent, and gesture-only actions need an accessible alternative.
+
+The editor receives the current Markdown and selection for structural commands. A selection ending at a line start excludes that line. Existing tasks retain their checked state during mixed conversions. History groups a toolbar command into one reversible change. See the editor runtime decision for measurements and remaining full-document costs.

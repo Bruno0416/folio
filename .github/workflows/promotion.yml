@@ -1,0 +1,33 @@
+name: promotion
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: promotion-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: ${{ vars.CI_ENABLED == 'true' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify candidate artifact and proposed merge tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ github.event.pull_request.head.sha }}
+          SOURCE: ${{ github.head_ref }}
+          SOURCE_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          test "$SOURCE" = candidate
+          test "$SOURCE_REPO" = "$GITHUB_REPOSITORY"
+          scripts/fetch-candidate.sh "$CANDIDATE"
+          scripts/verify-promotion.sh build/promote HEAD

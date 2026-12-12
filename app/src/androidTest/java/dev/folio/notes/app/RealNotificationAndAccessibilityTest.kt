@@ -19,6 +19,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -33,13 +35,15 @@ import dev.folio.notes.core.model.FolioClock
 import dev.folio.notes.core.model.NotificationAvailability
 import dev.folio.notes.core.model.ThemeMode
 import dev.folio.notes.design.FolioTheme
-import dev.folio.notes.editor.DefaultMarkdownEngine
+import dev.folio.notes.feature.editor.domain.DefaultMarkdownEngine
 import dev.folio.notes.feature.editor.EditorScreen
 import dev.folio.notes.feature.editor.EditorViewModel
 import dev.folio.notes.feature.library.LibraryScreen
 import dev.folio.notes.feature.library.LibraryViewModel
-import dev.folio.notes.reminders.AndroidNotificationController
+import dev.folio.notes.feature.reminders.data.AndroidNotificationController
+import dev.folio.notes.feature.reminders.ui.ReminderPickerSheet
 import dev.folio.notes.reminders.ReminderIntents
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -67,6 +71,36 @@ class RealNotificationAndAccessibilityTest {
         context = ApplicationProvider.getApplicationContext()
         container = (context.applicationContext as FolioApplication).container
         container.database.clearAllTables()
+    }
+
+    @Test
+    fun pickerSchedulesAdvanceNoticeThroughRoom() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(
+                context.packageName,
+                Manifest.permission.POST_NOTIFICATIONS,
+            )
+        }
+        val id = "advance-picker-test"
+        runBlocking { container.notesRepository.createNote(id, "Test note", "Synthetic body") }
+        composeRule.setContent {
+            FolioTheme {
+                ReminderPickerSheet(id, null, container.reminderService, container.clock, {}, {})
+            }
+        }
+        try {
+            composeRule.onNodeWithText(context.getString(R.string.reminder_early_none))
+                .performScrollTo().performClick()
+            composeRule.onNodeWithText(context.getString(R.string.reminder_early_minutes, 15))
+                .performClick()
+            composeRule.onNodeWithText(context.getString(R.string.reminder_action_schedule))
+                .performScrollTo().performClick()
+            composeRule.waitUntil(5_000L) {
+                runBlocking { container.reminderService.observeReminder(id).first()?.earlyMinutes == 15 }
+            }
+        } finally {
+            runBlocking { container.reminderService.cancelReminder(id) }
+        }
     }
 
     @Test

@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
+import dev.folio.notes.design.FolioSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
@@ -47,7 +47,7 @@ import dev.folio.notes.feature.editor.EditorViewModel
 import dev.folio.notes.feature.library.LibraryScreen
 import dev.folio.notes.feature.library.LibraryViewModel
 import dev.folio.notes.feature.library.MoveToFolderSheet
-import dev.folio.notes.feature.library.ReminderPickerSheet
+import dev.folio.notes.feature.reminders.ui.ReminderPickerSheet
 import dev.folio.notes.feature.settings.SettingsScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -307,7 +307,7 @@ fun FolioNavHost(
                     markdownEngine = container.markdownEngine,
                 )
 
-                SnackbarHost(
+                FolioSnackbarHost(
                     hostState = editorSnackbarHostState,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)

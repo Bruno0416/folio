@@ -23,6 +23,7 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
                 entryPoint.reminderService.onAlarmFired(
                     noteId = noteId,
                     scheduleVersion = scheduleVersion,
+                    early = intent.getBooleanExtra(ReminderIntents.EXTRA_EARLY, false),
                 )
             } finally {
                 pendingResult.finish()
