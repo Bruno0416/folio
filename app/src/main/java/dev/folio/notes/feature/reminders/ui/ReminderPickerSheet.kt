@@ -91,7 +91,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import androidx.compose.ui.platform.LocalConfiguration
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -202,11 +202,12 @@ fun ReminderPickerSheet(
     }
 
     val currentYear = Instant.ofEpochMilli(clock.nowEpochMillis()).atZone(zoneId).year
-    val shortDate = remember { DateTimeFormatter.ofPattern("EEE, d MMM", Locale.forLanguageTag("es")) }
-    val fullDate = remember { DateTimeFormatter.ofPattern("EEE, d MMM yyyy", Locale.forLanguageTag("es")) }
+    val locale = LocalConfiguration.current.locales[0]
+    val shortDate = remember(locale) { DateTimeFormatter.ofPattern("EEE, d MMM", locale) }
+    val fullDate = remember(locale) { DateTimeFormatter.ofPattern("EEE, d MMM yyyy", locale) }
     fun formatDate(date: LocalDate) = date.format(if (date.year == currentYear) shortDate else fullDate)
-    val timeFormatter = remember {
-        DateTimeFormatter.ofPattern("HH:mm", Locale.forLanguageTag("es"))
+    val timeFormatter = remember(locale) {
+        DateTimeFormatter.ofPattern("HH:mm", locale)
     }
 
     var now by remember { mutableLongStateOf(clock.nowEpochMillis()) }

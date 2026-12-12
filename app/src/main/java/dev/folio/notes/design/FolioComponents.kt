@@ -176,14 +176,12 @@ fun FolioEmptyState(
 }
 
 object FolioDateTimeFormatter {
-    private val spanishLocale = Locale.forLanguageTag("es")
-
     fun formatReminderInstant(
         epochMillis: Long,
         zoneId: ZoneId = ZoneId.systemDefault(),
     ): String {
         val zoned = Instant.ofEpochMilli(epochMillis).atZone(zoneId)
-        val formatter = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", spanishLocale)
+        val formatter = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.getDefault(Locale.Category.FORMAT))
         return formatter.format(zoned)
     }
 
@@ -192,7 +190,7 @@ object FolioDateTimeFormatter {
         zoneId: ZoneId = ZoneId.systemDefault(),
     ): String {
         val zoned = Instant.ofEpochMilli(epochMillis).atZone(zoneId)
-        val formatter = DateTimeFormatter.ofPattern("d MMM, HH:mm", spanishLocale)
+        val formatter = DateTimeFormatter.ofPattern("d MMM, HH:mm", Locale.getDefault(Locale.Category.FORMAT))
         return formatter.format(zoned)
     }
 }
