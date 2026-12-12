@@ -208,8 +208,9 @@ class VaultRepository(
         } catch (rejected: VaultAuthException) {
             val failures = (config.failures + 1).coerceIn(1, 20)
             val delay = if (failures < 5) 0L else (1_000L shl (failures - 5).coerceAtMost(10)).coerceAtMost(900_000L)
-            dao.updateConfig(config.copy(failures = failures, retryAt = now + delay))
-            if (delay > 0) throw VaultRetryException(now + delay)
+            val retryAt = if (delay > 0) clock.nowEpochMillis() + delay else 0L
+            dao.updateConfig(config.copy(failures = failures, retryAt = retryAt))
+            if (delay > 0) throw VaultRetryException(retryAt)
             throw rejected
         }
         val reset = config.copy(failures = 0, retryAt = 0)

@@ -24,7 +24,8 @@ class VaultPinTest {
     private val engine = DefaultMarkdownEngine()
     private val clock = object : FolioClock by SystemFolioClock {
         var now = 1234567890L
-        override fun nowEpochMillis() = now
+        var advancePerRead = 0L
+        override fun nowEpochMillis() = now.also { now += advancePerRead }
     }
 
     private fun fixture(test: suspend (FolioDatabase, VaultRepository) -> Unit) = runBlocking {
@@ -84,8 +85,13 @@ class VaultPinTest {
         repo.setupPin(pin)
         repo.lock()
         repeat(4) { assertTrue(runCatching { repo.unlockPin("9900".toCharArray()) }.exceptionOrNull() is VaultAuthException) }
+        val beforeDerivation = clock.now
+        clock.advancePerRead = 2_000L
         val fifth = runCatching { repo.unlockPin("9900".toCharArray()) }.exceptionOrNull()
+        clock.advancePerRead = 0L
         assertTrue(fifth is VaultRetryException)
+        assertEquals(beforeDerivation + 2_000L + 1_000L, (fifth as VaultRetryException).retryAtMillis)
+        clock.now = beforeDerivation + 2_000L
         val restarted = VaultRepository(db, engine, clock)
         assertTrue(runCatching { restarted.unlockPin(pin) }.exceptionOrNull() is VaultRetryException)
         clock.now = restarted.retryAt.first() + 1
