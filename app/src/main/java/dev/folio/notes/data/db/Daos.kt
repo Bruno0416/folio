@@ -1,11 +1,18 @@
 package dev.folio.notes.data.db
 
+import dev.folio.notes.core.model.Note
 import dev.folio.notes.core.model.LibraryCounts
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
+
+private const val NOTE_CONTENT_BY_ID = """
+    SELECT id, title, bodyMarkdown, folderId, createdAtEpochMillis, contentUpdatedAtEpochMillis,
+           isPinned, isFavorite, isArchived, isTrashed, trashedAtEpochMillis, wasArchivedBeforeTrash
+    FROM notes WHERE id = :noteId
+"""
 
 private const val NOTE_SUMMARY_SELECT = """
     SELECT
@@ -82,8 +89,11 @@ interface NoteDao {
     )
     fun observeLibraryCounts(): Flow<LibraryCounts>
 
-    @Query("SELECT * FROM notes WHERE id = :noteId")
-    fun observeNote(noteId: String): Flow<NoteEntity?>
+    @Query(NOTE_CONTENT_BY_ID)
+    fun observeNote(noteId: String): Flow<Note?>
+
+    @Query(NOTE_CONTENT_BY_ID)
+    suspend fun getNoteContent(noteId: String): Note?
 
     @Query("SELECT * FROM notes WHERE id = :noteId")
     suspend fun getNoteById(noteId: String): NoteEntity?

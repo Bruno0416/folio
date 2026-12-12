@@ -14,6 +14,8 @@ import dev.folio.notes.data.db.FolioDatabase
 import dev.folio.notes.data.db.NoteEntity
 import dev.folio.notes.data.db.ReminderEntity
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -47,10 +49,10 @@ class RoomNotesRepository(
     }
 
     override fun observeNote(noteId: String): Flow<Note?> =
-        noteDao.observeNote(noteId).map { it?.toDomain() }
+        noteDao.observeNote(noteId)
 
     override suspend fun getNote(noteId: String): Note? =
-        noteDao.getNoteById(noteId)?.toDomain()
+        noteDao.getNoteContent(noteId)
 
     override suspend fun createNote(
         id: String,
@@ -92,59 +94,44 @@ class RoomNotesRepository(
         initialFavorite: Boolean,
     ): SaveContentResult {
         return try {
+            val derived = deriveFields(title, bodyMarkdown)
             database.withTransaction {
-                val existing = noteDao.getNoteById(noteId)
-                if (existing == null) {
-                    if (!allowCreate) {
-                        return@withTransaction SaveContentResult.NoteNotFound
-                    }
-                    if (title.isBlank() && bodyMarkdown.isBlank()) {
-                        return@withTransaction SaveContentResult.IgnoredEmptyNewDraft
-                    }
-                    val derived = deriveFields(title, bodyMarkdown)
-                    val now = clock.nowEpochMillis()
-                    val newEntity = NoteEntity(
-                        id = noteId,
-                        title = title,
-                        bodyMarkdown = bodyMarkdown,
-                        previewText = derived.previewText,
-                        searchKey = derived.searchKey,
-                        folderId = initialFolderId,
-                        createdAtEpochMillis = now,
-                        contentUpdatedAtEpochMillis = now,
-                        isPinned = false,
-                        isFavorite = initialFavorite,
-                        isArchived = false,
-                        isTrashed = false,
-                        trashedAtEpochMillis = null,
-                        wasArchivedBeforeTrash = false,
-                        completedTasks = derived.completedTasks,
-                        totalTasks = derived.totalTasks,
-                    )
-                    noteDao.insertNote(newEntity)
-                    SaveContentResult.Saved(newEntity.toDomain())
-                } else {
-                    val derived = deriveFields(title, bodyMarkdown)
-                    val now = clock.nowEpochMillis()
-                    val affected = noteDao.updateNoteContent(
-                        noteId = noteId,
-                        title = title,
-                        bodyMarkdown = bodyMarkdown,
-                        previewText = derived.previewText,
-                        searchKey = derived.searchKey,
-                        completedTasks = derived.completedTasks,
-                        totalTasks = derived.totalTasks,
-                        contentUpdatedAtEpochMillis = now,
-                    )
-                    if (affected == 0) {
-                        SaveContentResult.NoteNotFound
-                    } else {
-                        val updated = noteDao.getNoteById(noteId)
-                        if (updated != null) {
-                            SaveContentResult.Saved(updated.toDomain())
-                        } else {
-                            SaveContentResult.NoteNotFound
-                        }
+                val now = clock.nowEpochMillis()
+                val affected = noteDao.updateNoteContent(
+                    noteId = noteId,
+                    title = title,
+                    bodyMarkdown = bodyMarkdown,
+                    previewText = derived.previewText,
+                    searchKey = derived.searchKey,
+                    completedTasks = derived.completedTasks,
+                    totalTasks = derived.totalTasks,
+                    contentUpdatedAtEpochMillis = now,
+                )
+                when {
+                    affected > 0 -> SaveContentResult.Saved(checkNotNull(noteDao.getNoteContent(noteId)))
+                    !allowCreate -> SaveContentResult.NoteNotFound
+                    title.isBlank() && bodyMarkdown.isBlank() -> SaveContentResult.IgnoredEmptyNewDraft
+                    else -> {
+                        val entity = NoteEntity(
+                            id = noteId,
+                            title = title,
+                            bodyMarkdown = bodyMarkdown,
+                            previewText = derived.previewText,
+                            searchKey = derived.searchKey,
+                            folderId = initialFolderId,
+                            createdAtEpochMillis = now,
+                            contentUpdatedAtEpochMillis = now,
+                            isPinned = false,
+                            isFavorite = initialFavorite,
+                            isArchived = false,
+                            isTrashed = false,
+                            trashedAtEpochMillis = null,
+                            wasArchivedBeforeTrash = false,
+                            completedTasks = derived.completedTasks,
+                            totalTasks = derived.totalTasks,
+                        )
+                        noteDao.insertNote(entity)
+                        SaveContentResult.Saved(entity.toDomain())
                     }
                 }
             }
@@ -256,10 +243,10 @@ class RoomNotesRepository(
         }
     }
 
-    private fun deriveFields(title: String, bodyMarkdown: String): DerivedNoteFields {
+    private suspend fun deriveFields(title: String, bodyMarkdown: String): DerivedNoteFields = withContext(Dispatchers.Default) {
         val preview = markdownEngine.extractPreview(bodyMarkdown)
         val searchKey = TextNormalizer.normalizeForSearch("$title\n${preview.searchText}")
-        return DerivedNoteFields(
+        DerivedNoteFields(
             previewText = preview.visibleText,
             searchKey = searchKey,
             completedTasks = preview.taskSummary.completed,
