@@ -4,7 +4,9 @@ cd "$(dirname "$0")/.."
 : "${ANDROID_SERIAL:?Point ANDROID_SERIAL at an isolated test emulator}"
 [[ "$ANDROID_SERIAL" == emulator-* ]]
 [[ "$(adb -s "$ANDROID_SERIAL" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
-[[ "$(git rev-parse HEAD)" == "$(git rev-parse refs/remotes/origin/candidate)" ]]
+candidate_ref=refs/heads/candidate
+if [[ ${GITHUB_ACTIONS:-false} == true ]]; then candidate_ref=refs/remotes/origin/candidate; fi
+[[ "$(git rev-parse HEAD)" == "$(git rev-parse "$candidate_ref")" ]]
 [[ -z "$(git status --porcelain)" ]]
 code=$(sed -nE 's/^ +versionCode = ([0-9]+).*/\1/p' app/build.gradle.kts)
 previous=$(git show refs/remotes/origin/main:app/build.gradle.kts | sed -nE 's/^ +versionCode = ([0-9]+).*/\1/p')

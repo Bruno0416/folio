@@ -131,6 +131,13 @@ fun EditorScreen(
         pendingDiscreteEdit = false
     }
 
+    // An explicit toolbar command accepts the visible IME candidate. Gboard
+    // also marks previously committed words as composing during selection.
+    fun applyEditorCommand(command: () -> Unit) {
+        captureVisibleEdits()
+        command()
+    }
+
     var isExitInFlight by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
     var showDeleteForeverDialog by remember { mutableStateOf(false) }
@@ -238,7 +245,7 @@ fun EditorScreen(
         snapshotFlow { titleState.text.toString() }
             .distinctUntilChanged()
             .collect { currentTitle ->
-                if (!isSyncingProgrammatically) {
+                if (!isSyncingProgrammatically && appliedTextSyncVersion == viewModel.uiState.value.textSyncVersion) {
                     viewModel.onTitleChanged(currentTitle)
                 }
             }
@@ -255,7 +262,7 @@ fun EditorScreen(
         }
             .distinctUntilChanged()
             .collect { (currentBody, currentSelection, isComposing) ->
-                if (isSyncingProgrammatically) return@collect
+                if (isSyncingProgrammatically || appliedTextSyncVersion != viewModel.uiState.value.textSyncVersion) return@collect
                 val range = TextSelectionRange(currentSelection.start, currentSelection.end)
                 if (!isComposing) {
                     val discrete = pendingDiscreteEdit
@@ -618,10 +625,10 @@ fun EditorScreen(
                     focusRequester = bodyFocusRequester,
                     onFocusChanged = { focused -> isBodyFocused = focused },
                     onDiscreteStructureEdit = { pendingDiscreteEdit = true },
-                    onToggleCheckbox = { lineIndex -> if (bodyState.composition == null) viewModel.onToggleTaskCheckbox(lineIndex) },
-                    onToggleInlineStyle = { style -> if (bodyState.composition == null) viewModel.onToggleInlineStyle(style) },
-                    onUndo = { if (bodyState.composition == null) viewModel.undo() },
-                    onRedo = { if (bodyState.composition == null) viewModel.redo() },
+                    onToggleCheckbox = { lineIndex -> applyEditorCommand { viewModel.onToggleTaskCheckbox(lineIndex) } },
+                    onToggleInlineStyle = { style -> applyEditorCommand { viewModel.onToggleInlineStyle(style) } },
+                    onUndo = { applyEditorCommand { viewModel.undo() } },
+                    onRedo = { applyEditorCommand { viewModel.redo() } },
                     onTextLayoutChanged = { layoutResult -> bodyTextLayout = layoutResult },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -638,10 +645,10 @@ fun EditorScreen(
                     activeFormatting = uiState.activeFormatting,
                     canUndo = uiState.canUndo,
                     canRedo = uiState.canRedo,
-                    onSetBlockType = { blockType -> if (bodyState.composition == null) viewModel.onSetBlockType(blockType) },
-                    onToggleInlineStyle = { style -> if (bodyState.composition == null) viewModel.onToggleInlineStyle(style) },
-                    onUndo = { if (bodyState.composition == null) viewModel.undo() },
-                    onRedo = { if (bodyState.composition == null) viewModel.redo() },
+                    onSetBlockType = { blockType -> applyEditorCommand { viewModel.onSetBlockType(blockType) } },
+                    onToggleInlineStyle = { style -> applyEditorCommand { viewModel.onToggleInlineStyle(style) } },
+                    onUndo = { applyEditorCommand { viewModel.undo() } },
+                    onRedo = { applyEditorCommand { viewModel.redo() } },
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .navigationBarsPadding()

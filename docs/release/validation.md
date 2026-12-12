@@ -31,3 +31,5 @@ gh variable get CI_ENABLED --repo Bruno0416/folio
 To reactivate under future authorization, review the runner budget, environment protections, private dependency access and branch protections. Test local checks first. Enable Actions while the variable is false, then set CI_ENABLED=true for subsequent eligible events. No workflow has a manual dispatch trigger.
 
 After separately authorizing production signing in a protected environment, verify final assets using scripts/verify-artifacts.sh with independently approved version, APK signer, AAB upload signer and both file digests. Keep private keys and passwords outside the workspace. Compare final bytes with the release manifest before attaching files to a release. Do not promote assets built from a changed tree.
+
+For offline branch validation, scripts/verify-candidate.sh accepts the local candidate ref. Run it at the exact candidate commit in a clean checkout with ANDROID_SERIAL naming a dedicated emulator. On GitHub the same entry point requires the fetched origin/candidate commit. The advisory query requires network access.

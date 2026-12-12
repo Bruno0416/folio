@@ -68,11 +68,10 @@ data class MarkdownTransformPlan(
             }
 
             val replacements = ArrayList<VisualReplacement>()
-            val linesByIndex = layout.lines.associateBy { it.lineIndex }
 
             for (span in layout.spans) {
                 val isLineActive = activeLineIndex != null && span.lineIndex == activeLineIndex
-                val line = linesByIndex[span.lineIndex]
+                val line = layout.lines.getOrNull(span.lineIndex)
 
                 when (span.kind) {
                     MarkdownSpanKind.CHECKBOX_TOKEN -> {

@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +48,8 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -144,7 +147,6 @@ private class MarkdownInputTransformation(
     private val onDiscreteStructureEdit: () -> Unit,
 ) : InputTransformation {
     override fun TextFieldBuffer.transformInput() {
-        if (isComposingProvider()) return
         if (changes.changeCount != 1) return
 
         val newRange = changes.getRange(0)
@@ -169,6 +171,9 @@ private class MarkdownInputTransformation(
             return
         }
 
+        // The provider exposes the composition *before* the edit. A newline
+        // commits that word; only destructive prefix deletion needs the guard.
+        if (isComposingProvider()) return
         if (insertedLength == 0 && deletedLength == 1 &&
             originalSelection.collapsed && originalSelection.start == oldRange.end
         ) {
@@ -380,7 +385,35 @@ fun MarkdownTextField(
     val bodyContentDescription = stringResource(R.string.editor_body_content_description)
     val placeholderText = stringResource(R.string.editor_body_placeholder)
 
-    Box(modifier = modifier.fillMaxWidth()) {
+    // Keep the text field continuous while limiting decoration nodes to visible lines.
+    var viewport by remember { mutableStateOf(IntRange.EMPTY) }
+    val visibleLines by remember(documentLayout, transformPlan) {
+        derivedStateOf {
+            val layout = textLayoutResult
+            val lines = documentLayout.lines
+            if (layout == null || viewport.isEmpty() || lines.isEmpty()) {
+                IntRange.EMPTY
+            } else {
+                fun sourceLineAt(y: Int): Int {
+                    val visualLine = layout.getLineForVerticalPosition(y.toFloat())
+                    val offset = layout.getLineStart(visualLine)
+                    val result = lines.binarySearchBy(offset) { transformPlan.mapOriginalToTransformed(it.end) }
+                    return (if (result >= 0) result else -result - 1).coerceIn(lines.indices)
+                }
+                val first = (sourceLineAt(viewport.first) - 1).coerceAtLeast(0)
+                val last = (sourceLineAt(viewport.last) + 1).coerceAtMost(lines.lastIndex)
+                first..last
+            }
+        }
+    }
+
+    Box(modifier = modifier.fillMaxWidth().onGloballyPositioned { coordinates ->
+        val clipped = coordinates.boundsInWindow()
+        val origin = coordinates.localToWindow(Offset.Zero).y
+        viewport = if (clipped.isEmpty) IntRange.EMPTY else {
+            (clipped.top - origin).roundToInt()..(clipped.bottom - origin).roundToInt()
+        }
+    }) {
         BasicTextField(
             state = state,
             readOnly = isReadOnly,
@@ -435,7 +468,8 @@ fun MarkdownTextField(
                     val insetPx = 3.dp.toPx()
                     val cornerPx = 2.dp.toPx()
 
-                    for (line in documentLayout.lines) {
+                    for (index in visibleLines) {
+                        val line = documentLayout.lines[index]
                         if (line.blockType != MarkdownBlockType.QUOTE) continue
                         val startOffset = transformPlan.mapOriginalToTransformed(line.start).coerceIn(0, textLen)
                         val endOffset = transformPlan.mapOriginalToTransformed(line.end).coerceIn(0, textLen)
@@ -480,7 +514,8 @@ fun MarkdownTextField(
             val touchSizePx = with(density) { 48.dp.toPx() }
             val horizontalOffsetPx = with(density) { (-14).dp.toPx().roundToInt() }
 
-            for (line in documentLayout.lines) {
+            for (index in visibleLines) {
+                val line = documentLayout.lines[index]
                 val isChecklist = line.blockType == MarkdownBlockType.CHECKLIST_UNCHECKED ||
                     line.blockType == MarkdownBlockType.CHECKLIST_CHECKED
                 if (!isChecklist) continue
