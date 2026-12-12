@@ -40,6 +40,12 @@ interface VaultDao {
     @Query("SELECT EXISTS(SELECT 1 FROM vault_config WHERE id=1 AND biometricEnvelope IS NOT NULL)")
     fun observeBiometric(): Flow<Boolean>
 
+    @Query("SELECT * FROM vault_config WHERE id=1")
+    fun observeConfig(): Flow<VaultConfigEntity?>
+
+    @Query("SELECT * FROM vault_notes ORDER BY id LIMIT 1")
+    suspend fun firstNote(): VaultNoteEntity?
+
     @Insert
     suspend fun configure(config: VaultConfigEntity)
 

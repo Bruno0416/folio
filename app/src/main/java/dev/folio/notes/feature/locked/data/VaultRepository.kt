@@ -16,12 +16,17 @@ import javax.crypto.Cipher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 class VaultAuthException : Exception()
-class VaultRetryException : Exception()
+class VaultRetryException(val retryAtMillis: Long) : Exception()
+
+internal enum class VaultAction { MOVE_IN, ENABLE_BIOMETRIC, DISABLE_BIOMETRIC }
+class VaultActionTicket internal constructor(internal val action: VaultAction, internal val noteId: String? = null)
 
 class StagedVaultContent internal constructor(
     internal val id: String,
@@ -42,10 +47,15 @@ class VaultRepository(
     private var generation = 0L
     private var lastStagedRevision = 0L
     private var master: ByteArray? = null
+    private var pendingTicket: VaultActionTicket? = null
+    private var primaryAuthenticated = false
+    private var enrollmentAfterSetup = false
     private data class Cursor(val incarnation: String, var revision: Long)
     private val cursors = mutableMapOf<String, Cursor>()
     private val open = MutableStateFlow(false)
     val unlocked = open.asStateFlow()
+    val credential = dao.observeConfig().map(VaultPinEnvelope::credential).distinctUntilChanged()
+    val retryAt = dao.observeConfig().map { it?.retryAt ?: 0L }.distinctUntilChanged()
     val configured = dao.observeConfigured()
     val biometricEnabled = dao.observeBiometric()
 
@@ -53,18 +63,50 @@ class VaultRepository(
 
     fun lock() = synchronized(monitor) {
         generation++
+        pendingTicket = null
+        primaryAuthenticated = false
+        enrollmentAfterSetup = false
         master?.fill(0)
         master = null
         cursors.clear()
         open.value = false
     }
 
-    private fun activate(key: ByteArray, expected: Long) = synchronized(monitor) {
+    private fun activate(key: ByteArray, expected: Long, primary: Boolean = true, newSetup: Boolean = false) = synchronized(monitor) {
         check(key.size == 32 && generation == expected)
         master?.fill(0)
         master = key.copyOf()
+        primaryAuthenticated = primary
+        enrollmentAfterSetup = newSetup
         cursors.clear()
         open.value = true
+    }
+
+    fun beginMoveIn(noteId: String): VaultActionTicket = beginAction(VaultActionTicket(VaultAction.MOVE_IN, noteId))
+
+    fun beginBiometricChange(enable: Boolean): VaultActionTicket = beginAction(
+        VaultActionTicket(if (enable) VaultAction.ENABLE_BIOMETRIC else VaultAction.DISABLE_BIOMETRIC),
+    )
+
+    private fun beginAction(ticket: VaultActionTicket) = synchronized(monitor) {
+        lock()
+        pendingTicket = ticket
+        ticket
+    }
+
+    fun beginEnrollmentAfterSetup(): VaultActionTicket = synchronized(monitor) {
+        check(enrollmentAfterSetup && primaryAuthenticated && master != null && pendingTicket == null)
+        enrollmentAfterSetup = false
+        VaultActionTicket(VaultAction.ENABLE_BIOMETRIC).also { pendingTicket = it }
+    }
+
+    fun finishSetupEnrollment() = synchronized(monitor) { enrollmentAfterSetup = false }
+
+    private fun consume(ticket: VaultActionTicket, action: VaultAction, expected: Long) = synchronized(monitor) {
+        requireFresh(expected)
+        check(ticket === pendingTicket && ticket.action == action)
+        check(action == VaultAction.MOVE_IN || primaryAuthenticated)
+        pendingTicket = null
     }
 
     private fun requireFresh(expected: Long) = synchronized(monitor) {
@@ -97,7 +139,7 @@ class VaultRepository(
         }
     }
 
-    suspend fun setup(password: CharArray) {
+    internal suspend fun setup(password: CharArray) {
         val expected = epoch()
         withContext(Dispatchers.IO) {
             auth.withLock {
@@ -113,42 +155,104 @@ class VaultRepository(
         }
     }
 
-    private suspend fun authenticate(password: CharArray): Pair<VaultConfigEntity, ByteArray> {
-        val config = checkNotNull(dao.config())
-        require(config.version == VaultCipher.VERSION)
-        val now = clock.nowEpochMillis()
-        if (config.retryAt > now) throw VaultRetryException()
-        val derived = VaultCipher.derive(password, config.salt, config.iterations)
-        return try {
-            val key = VaultCipher.open(derived, config.wrapped, VaultCipher.passwordContext)
-            val reset = config.copy(failures = 0, retryAt = 0)
-            if (config.failures != 0) dao.updateConfig(reset)
-            reset to key
-        } catch (_: AEADBadTagException) {
-            val failures = (config.failures + 1).coerceAtMost(16)
-            val delay = if (failures < 5) 0L else 1_000L shl (failures - 5).coerceAtMost(6)
-            dao.updateConfig(config.copy(failures = failures, retryAt = now + delay))
-            throw VaultAuthException()
-        } finally {
-            derived.fill(0)
-        }
-    }
-
-    suspend fun unlock(password: CharArray) {
+    suspend fun setupPin(pin: CharArray) {
         val expected = epoch()
         withContext(Dispatchers.IO) {
             auth.withLock {
-                val (_, key) = authenticate(password)
+                check(dao.config() == null)
+                val key = VaultCipher.bytes(32)
                 try {
-                    activate(key, expected)
-                } finally {
-                    key.fill(0)
-                }
+                    val wrapped = verifiedPinEnvelope(pin, key, true)
+                    db.withTransaction {
+                        check(epoch() == expected)
+                        dao.configure(wrapped)
+                    }
+                    activate(key, expected, newSetup = true)
+                } finally { key.fill(0) }
             }
         }
     }
 
-    suspend fun changePassword(current: CharArray, next: CharArray) = withKey { sessionKey, expected ->
+    private fun verifiedPinEnvelope(pin: CharArray, key: ByteArray, allowCreateKey: Boolean): VaultConfigEntity {
+        val replacement = VaultPinEnvelope.wrap(pin, key, allowCreateKey)
+        val recovered = VaultPinEnvelope.unwrap(pin, replacement)
+        try { check(MessageDigest.isEqual(key, recovered)) } finally { recovered.fill(0) }
+        return replacement
+    }
+
+    private fun openLegacy(password: CharArray, config: VaultConfigEntity): ByteArray {
+        if (config.iterations != VaultCipher.ITERATIONS || config.salt.size != 16 ||
+            config.wrapped.size != VaultCipher.IV_SIZE + 32 + 16) throw VaultCorruptException()
+        val derived = VaultCipher.derive(password, config.salt, config.iterations)
+        return try {
+            VaultCipher.open(derived, config.wrapped, VaultCipher.passwordContext)
+        } catch (_: AEADBadTagException) {
+            throw VaultAuthException()
+        } finally { derived.fill(0) }
+    }
+
+    private suspend fun authenticate(secret: CharArray, pin: Boolean = false): Pair<VaultConfigEntity, ByteArray> {
+        val config = checkNotNull(dao.config())
+        if (config.version != (if (pin) VaultPinEnvelope.VERSION else VaultCipher.VERSION)) throw VaultCorruptException()
+        val now = clock.nowEpochMillis()
+        if (config.retryAt > now) throw VaultRetryException(config.retryAt)
+        val key = try {
+            if (pin) VaultPinEnvelope.unwrap(secret, config) else openLegacy(secret, config)
+        } catch (rejected: VaultAuthException) {
+            val failures = (config.failures + 1).coerceIn(1, 20)
+            val delay = if (failures < 5) 0L else (1_000L shl (failures - 5).coerceAtMost(10)).coerceAtMost(900_000L)
+            dao.updateConfig(config.copy(failures = failures, retryAt = now + delay))
+            if (delay > 0) throw VaultRetryException(now + delay)
+            throw rejected
+        }
+        val reset = config.copy(failures = 0, retryAt = 0)
+        try {
+            if (config.failures != 0 || config.retryAt != 0L) dao.updateConfig(reset)
+            return reset to key
+        } catch (failure: Throwable) {
+            key.fill(0)
+            throw failure
+        }
+    }
+
+    suspend fun unlock(password: CharArray) = unlockCredential(password, false)
+
+    suspend fun unlockPin(pin: CharArray) = unlockCredential(pin, true)
+
+    private suspend fun unlockCredential(secret: CharArray, pin: Boolean) {
+        val expected = epoch()
+        withContext(Dispatchers.IO) {
+            auth.withLock {
+                val (_, key) = authenticate(secret, pin)
+                try { activate(key, expected) } finally { key.fill(0) }
+            }
+        }
+    }
+
+    suspend fun migrateToPin(password: CharArray, pin: CharArray) = replaceCredential(password, pin, legacy = true)
+
+    suspend fun changePin(current: CharArray, next: CharArray) = replaceCredential(current, next, legacy = false)
+
+    private suspend fun replaceCredential(current: CharArray, next: CharArray, legacy: Boolean) {
+        val expected = epoch()
+        withContext(Dispatchers.IO) {
+            auth.withLock {
+                val (old, masterKey) = authenticate(current, pin = !legacy)
+                try {
+                    val replacement = verifiedPinEnvelope(next, masterKey, allowCreateKey = legacy)
+                    db.withTransaction {
+                        enableSecureDelete()
+                        dao.firstNote()?.let { read(masterKey, it) }
+                        check(epoch() == expected)
+                        dao.updateConfig(replacement.copy(biometricEnvelope = old.biometricEnvelope))
+                    }
+                    truncateHistory()
+                } finally { masterKey.fill(0) }
+            }
+        }
+    }
+
+    internal suspend fun changePassword(current: CharArray, next: CharArray) = withKey { sessionKey, expected ->
         auth.withLock {
             val (config, checked) = authenticate(current)
             try {
@@ -162,10 +266,11 @@ class VaultRepository(
         }
     }
 
-    suspend fun enableBiometric(cipher: Cipher) = withKey { key, expected ->
+    suspend fun enableBiometric(cipher: Cipher, ticket: VaultActionTicket) = withKey { key, expected ->
         auth.withLock {
             val config = checkNotNull(dao.config())
             require(cipher.iv.size == VaultCipher.IV_SIZE)
+            consume(ticket, VaultAction.ENABLE_BIOMETRIC, expected)
             cipher.updateAAD(VaultCipher.biometricContext)
             val wrapped = cipher.iv + cipher.doFinal(key)
             requireFresh(expected)
@@ -173,10 +278,11 @@ class VaultRepository(
         }
     }
 
-    suspend fun disableBiometric() = withKey { _, expected ->
+    suspend fun disableBiometric(ticket: VaultActionTicket) = withKey { _, expected ->
         auth.withLock {
             val config = checkNotNull(dao.config())
             requireFresh(expected)
+            consume(ticket, VaultAction.DISABLE_BIOMETRIC, expected)
             dao.updateConfig(config.copy(biometricEnvelope = null))
         }
     }
@@ -187,13 +293,15 @@ class VaultRepository(
         val expected = epoch()
         withContext(Dispatchers.IO) {
             auth.withLock {
-                val envelope = checkNotNull(dao.config()?.biometricEnvelope)
+                val config = checkNotNull(dao.config())
+                val envelope = checkNotNull(config.biometricEnvelope)
                 val offset = VaultCipher.IV_SIZE
                 check(envelope.size == offset + 32 + 16 && cipher.iv.contentEquals(envelope.copyOfRange(0, offset)))
                 cipher.updateAAD(VaultCipher.biometricContext)
                 val key = cipher.doFinal(envelope, offset, envelope.size - offset)
                 try {
-                    activate(key, expected)
+                    if (config.failures != 0) dao.updateConfig(config.copy(failures = 0, retryAt = 0))
+                    activate(key, expected, primary = false)
                 } finally {
                     key.fill(0)
                 }
@@ -297,25 +405,36 @@ class VaultRepository(
         if (trashed) onHideNotification(id)
     }
 
-    suspend fun moveIn(id: String) = withKey { key, expected ->
+    suspend fun moveIn(ticket: VaultActionTicket) = withKey { key, expected ->
+        consume(ticket, VaultAction.MOVE_IN, expected)
+        val id = checkNotNull(ticket.noteId)
         db.withTransaction {
             val note = checkNotNull(db.noteDao().getNoteById(id)).toDomain()
             val protected = seal(key, note)
             check(read(key, protected) == note)
             requireFresh(expected)
             dao.insert(protected)
-            db.openHelper.writableDatabase.query("PRAGMA secure_delete=ON").use { check(it.moveToFirst() && it.getInt(0) == 1) }
+            enableSecureDelete()
             check(db.noteDao().deleteNoteById(id) == 1)
             // Do not commit the privacy transition while an old public notification is posted.
             onHideNotification(id)
+            requireFresh(expected)
         }
+        truncateHistory()
+        Unit
+    }
+
+    private fun enableSecureDelete() {
+        db.openHelper.writableDatabase.query("PRAGMA secure_delete=ON").use { check(it.moveToFirst() && it.getInt(0) == 1) }
+    }
+
+    private fun truncateHistory() {
         // Readers can temporarily pin WAL frames. The committed move remains authoritative.
         try {
             db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
         } catch (_: android.database.sqlite.SQLiteDatabaseLockedException) {
             // A pinned reader defers truncation until SQLite can recycle the WAL.
         }
-        Unit
     }
 
     suspend fun moveOut(id: String) = withKey { key, expected ->
