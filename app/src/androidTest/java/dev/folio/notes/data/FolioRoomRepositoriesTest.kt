@@ -23,7 +23,11 @@ import dev.folio.notes.core.model.TaskSummary
 import dev.folio.notes.core.model.TextSelectionRange
 import dev.folio.notes.data.db.FolioDatabase
 import dev.folio.notes.data.db.ReminderEntity
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -35,6 +39,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.ZoneId
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 class FolioRoomRepositoriesTest {
@@ -114,6 +120,34 @@ class FolioRoomRepositoriesTest {
         assertEquals(2, archivedSummary.completedTasks)
         assertEquals(2, archivedSummary.totalTasks)
         assertEquals("Trabajo", archivedSummary.folderName)
+    }
+
+    @Test
+    fun pendingContentAnalysisDoesNotBlockPermanentDeletionOrResurrectTheNote() = runBlocking {
+        notesRepository.createNote(id = "editing", title = "Original", bodyMarkdown = "Initial text")
+        val analysisEntered = CompletableDeferred<Unit>()
+        val resumeAnalysis = CountDownLatch(1)
+        val pausedEngine = object : MarkdownEngine by TestMarkdownEngine {
+            override fun extractPreview(markdown: String): MarkdownPreview {
+                analysisEntered.complete(Unit)
+                check(resumeAnalysis.await(15, TimeUnit.SECONDS))
+                return TestMarkdownEngine.extractPreview(markdown)
+            }
+        }
+        val editor = RoomNotesRepository(database, pausedEngine, clock)
+        val pendingSave = async {
+            editor.saveNoteContent("editing", "Updated", "New content", allowCreate = false)
+        }
+        try {
+            withTimeout(10_000) {
+                analysisEntered.await()
+                notesRepository.deletePermanently("editing")
+            }
+        } finally {
+            resumeAnalysis.countDown()
+        }
+        assertEquals(SaveContentResult.NoteNotFound, pendingSave.await())
+        assertNull(notesRepository.getNote("editing"))
     }
 
     @Test
