@@ -104,6 +104,32 @@ class RealNotificationAndAccessibilityTest {
     }
 
     @Test
+    fun lockedNotificationNeverPostsThePrivateTitle() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(
+                context.packageName, Manifest.permission.POST_NOTIFICATIONS,
+            )
+        }
+        val controller = AndroidNotificationController(context)
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val id = "synthetic-private-notification"
+        val privateTitle = "SYNTHETIC-HIDDEN-SUBJECT"
+        assertTrue(controller.showReminderNotification(id, privateTitle, System.currentTimeMillis(), true, true))
+        try {
+            composeRule.waitUntil(5_000L) {
+                manager.activeNotifications.any { it.id == ReminderIntents.notificationIdForNote(id) }
+            }
+            val notification = manager.activeNotifications.first { it.id == ReminderIntents.notificationIdForNote(id) }.notification
+            assertEquals(context.getString(R.string.private_reminder_title), notification.extras.getCharSequence(android.app.Notification.EXTRA_TITLE))
+            assertEquals(context.getString(R.string.private_reminder_body), notification.extras.getCharSequence(android.app.Notification.EXTRA_TEXT))
+            assertNotNull(notification.contentIntent)
+            assertTrue(!notification.publicVersion.extras.toString().contains(privateTitle))
+        } finally {
+            controller.cancelNotification(id)
+        }
+    }
+
+    @Test
     fun t42_realAndroidNotificationChannelAndPostingObserved() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(
