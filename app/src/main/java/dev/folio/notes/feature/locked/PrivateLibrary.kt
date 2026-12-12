@@ -69,7 +69,10 @@ internal fun PrivateLibrary(
                         Card {
                             Column(Modifier.fillMaxWidth().clickable(enabled = !trash) { onOpen(note.id) }.padding(12.dp)) {
                                 val (title, preview) = remember(note.title, note.bodyMarkdown) {
-                                    noteTitleAndExcerpt(note.title, engine.extractPreview(note.bodyMarkdown.take(1024)).visibleText)
+                                    val source = note.bodyMarkdown
+                                    val start = source.indexOfFirst { !it.isWhitespace() }.let { if (it < 0) source.length else it }
+                                    val previewSource = source.substring(start, (start + 1024).coerceAtMost(source.length))
+                                    noteTitleAndExcerpt(note.title, engine.extractPreview(previewSource).visibleText)
                                 }
                                 Text(title ?: stringResource(R.string.private_untitled), maxLines = 2, style = MaterialTheme.typography.titleMedium)
                                 if (preview.isNotBlank()) Text(preview, maxLines = 3)
