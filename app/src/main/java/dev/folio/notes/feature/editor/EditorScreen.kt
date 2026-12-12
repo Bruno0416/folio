@@ -305,6 +305,11 @@ fun EditorScreen(
         bringIntoViewRequester.bringIntoView(expandedRect)
     }
 
+    if (!uiState.isLoaded) {
+        dev.folio.notes.design.FolioLoadingState(modifier.fillMaxSize())
+        return
+    }
+
     val colorScheme = MaterialTheme.colorScheme
     val typographyScale = remember(editorTextSize) { editorTypographyScaleFor(editorTextSize) }
 

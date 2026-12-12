@@ -26,6 +26,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -347,11 +348,14 @@ fun MarkdownTextField(
         )
     }
 
-    val outputTransformation = remember(documentSource, documentLayout, markdownEngine, styleConfig, state, isFocused, isReadOnly) {
+    // Keep the input session stable as the ViewModel publishes each new revision.
+    val latestSource by rememberUpdatedState(documentSource)
+    val latestLayout by rememberUpdatedState(documentLayout)
+    val outputTransformation = remember(markdownEngine, styleConfig, state, isFocused, isReadOnly) {
         MarkdownOutputTransformation(
             layoutFor = { raw ->
-                if (raw == documentSource) documentLayout
-                else markdownEngine.analyzeEdit(documentSource, documentLayout, raw)
+                if (raw == latestSource) latestLayout
+                else markdownEngine.analyzeEdit(latestSource, latestLayout, raw)
             },
             isFocusedProvider = { isFocused },
             isReadOnlyProvider = { isReadOnly },

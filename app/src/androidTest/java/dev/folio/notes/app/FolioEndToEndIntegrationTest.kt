@@ -1,8 +1,11 @@
 package dev.folio.notes.app
 
 import android.content.Context
+import android.os.ParcelFileDescriptor
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -99,6 +102,32 @@ class FolioEndToEndIntegrationTest {
     }
 
     @Test
+    fun rapidHardwareTypingPersistsEveryCharacter() {
+        val expected = "GestureProof".repeat(6)
+        composeRule.onNodeWithContentDescription(context.getString(R.string.fab_new_note)).performClick()
+        composeRule.onNodeWithTag("editor_body_field").performClick()
+        composeRule.waitForIdle()
+
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        repeat(3) {
+            // Android shell input sends individual key events through the actual input connection.
+            val descriptor = automation.executeShellCommand("input text GestureProofGestureProof")
+            ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { it.readBytes() }
+        }
+
+        composeRule.onNodeWithContentDescription(context.getString(R.string.editor_nav_back)).performClick()
+        composeRule.waitUntil(5_000L) {
+            composeRule.onAllNodesWithContentDescription(context.getString(R.string.fab_new_note))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        val stored = runBlocking {
+            val noteId = container.notesRepository.observeNotes(NoteScope.All).first().single().id
+            container.notesRepository.getNote(noteId)
+        }
+        assertEquals(expected, stored?.bodyMarkdown)
+    }
+
+    @Test
     fun ca06_ca07_universidadEndToEndFlow_preservesMarkdownAndTaskProgress() {
         runBlocking {
             container.foldersRepository.createFolder("Universidad")
@@ -139,10 +168,9 @@ class FolioEndToEndIntegrationTest {
 
         // Verify card shows title, clean text, and "1 de 2"
         composeRule.waitUntil(5_000L) {
-            composeRule.onAllNodesWithText("Entrega del viernes").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithContentDescription(context.getString(R.string.fab_new_note))
+                .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Entrega del viernes").assertIsDisplayed()
-        composeRule.onNodeWithText("1 de 2").assertIsDisplayed()
 
         // Verify stored Markdown in Room is intact and only first checkbox changed
         val notes = runBlocking { container.notesRepository.observeNotes(NoteScope.All).first() }
@@ -154,6 +182,11 @@ class FolioEndToEndIntegrationTest {
         assertTrue(stored.bodyMarkdown.contains("> Llevar el adaptador"))
         assertEquals(1, notes.single().completedTasks)
         assertEquals(2, notes.single().totalTasks)
+        composeRule.waitUntil(5_000L) {
+            composeRule.onAllNodesWithText("1 de 2").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Entrega del viernes").assertIsDisplayed()
+        composeRule.onNodeWithText("1 de 2").assertIsDisplayed()
     }
 
     @Test

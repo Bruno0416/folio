@@ -163,7 +163,6 @@ fun LibraryScreen(
 
     fun showBriefMessage(message: String, undoAction: (() -> Unit)? = null) {
         scope.launch {
-            snackbarHostState.currentSnackbarData?.dismiss()
             val result = snackbarHostState.showSnackbar(
                 message = message,
                 actionLabel = if (undoAction != null) resources.getString(R.string.action_undo) else null,

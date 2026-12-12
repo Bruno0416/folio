@@ -1,5 +1,7 @@
 package dev.folio.notes.app
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -83,7 +85,7 @@ fun FolioNavHost(
     val context = LocalContext.current
     val resources = LocalResources.current
     val coroutineScope = rememberCoroutineScope()
-    val librarySnackbarHostState = remember { SnackbarHostState() }
+    val noteSnackbarHostState = remember { SnackbarHostState() }
 
     val libraryViewModel: LibraryViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
@@ -116,7 +118,7 @@ fun FolioNavHost(
             }
         } else {
             navController.popBackStack(FolioRoutes.LIBRARY, inclusive = false)
-            librarySnackbarHostState.showSnackbar(
+            noteSnackbarHostState.showSnackbar(
                 message = resources.getString(R.string.msg_note_not_found),
                 duration = SnackbarDuration.Short,
             )
@@ -154,7 +156,7 @@ fun FolioNavHost(
                 appearanceSettings = appearanceSettings,
                 reminderService = container.reminderService,
                 clock = container.clock,
-                snackbarHostState = librarySnackbarHostState,
+                snackbarHostState = noteSnackbarHostState,
                 onCreateNewNote = { folderId, isFavorite ->
                     val newId = UUID.randomUUID().toString()
                     navController.navigate(
@@ -225,7 +227,6 @@ fun FolioNavHost(
             val editorUiState by editorViewModel.uiState.collectAsStateWithLifecycle()
             var showFolderSheet by remember { mutableStateOf(false) }
             var showReminderSheet by remember { mutableStateOf(false) }
-            val editorSnackbarHostState = remember { SnackbarHostState() }
 
             val resolvedFolderName = remember(editorUiState.folderId, folders) {
                 editorUiState.folderId?.let { id ->
@@ -235,13 +236,7 @@ fun FolioNavHost(
 
             fun showEditorMessage(message: String, undoAction: (() -> Unit)? = null) {
                 coroutineScope.launch {
-                    val host = if (navController.currentDestination?.route == FolioRoutes.LIBRARY) {
-                        librarySnackbarHostState
-                    } else {
-                        editorSnackbarHostState
-                    }
-                    host.currentSnackbarData?.dismiss()
-                    val result = host.showSnackbar(
+                    val result = noteSnackbarHostState.showSnackbar(
                         message = message,
                         actionLabel = if (undoAction != null) {
                             resources.getString(R.string.action_undo)
@@ -282,37 +277,21 @@ fun FolioNavHost(
                             }
                         }
                     },
-                    onShowSnackbar = { message, undoAction ->
-                        coroutineScope.launch {
-                            librarySnackbarHostState.currentSnackbarData?.dismiss()
-                            val result = librarySnackbarHostState.showSnackbar(
-                                message = message,
-                                actionLabel = if (undoAction != null) {
-                                    resources.getString(R.string.action_undo)
-                                } else {
-                                    null
-                                },
-                                duration = SnackbarDuration.Short,
-                            )
-                            if (result == SnackbarResult.ActionPerformed) {
-                                undoAction?.invoke()
-                            }
-                        }
-                    },
+                    onShowSnackbar = ::showEditorMessage,
                     onCopyText = { text ->
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         clipboard.setPrimaryClip(ClipData.newPlainText("Folio", text))
-                        showEditorMessage(resources.getString(R.string.msg_copied_clipboard))
                     },
                     markdownEngine = container.markdownEngine,
                 )
 
                 FolioSnackbarHost(
-                    hostState = editorSnackbarHostState,
+                    hostState = noteSnackbarHostState,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .imePadding()
-                        .navigationBarsPadding(),
+                        .navigationBarsPadding()
+                        .padding(bottom = if (editorUiState.isReadOnly) 0.dp else 76.dp),
                 )
             }
 

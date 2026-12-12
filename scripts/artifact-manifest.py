@@ -13,9 +13,12 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+BUILD_INPUTS = ["app", "gradle", "gradlew", "*.kts", "scripts/setup-libraries.sh", "gradle.properties"]
+
+
 def source_digest():
     sources = sorted(Path(name.decode()) for name in subprocess.check_output(
-        ["git", "ls-files", "-co", "--exclude-standard", "-z", "--", "app", "gradle", "gradlew", "*.kts", "scripts/setup-libraries.sh", "gradle.properties"]
+        ["git", "ls-files", "-co", "--exclude-standard", "-z", "--", *BUILD_INPUTS]
     ).split(b"\0") if name)
     source_hash = hashlib.sha256()
     for path in sources:
@@ -48,5 +51,7 @@ for filename in ["Folio.apk", "Folio.aab"]:
 manifest = {"applicationId": "dev.folio.notes", "versionName": version, "versionCode": int(code),
             "buildType": "release", "debuggable": False, "signing": "local-validation",
             "certificateSha256": cert, "sourceCommit": (directory / "commit").read_text().strip(),
-            "sourceInputSha256": expected_source, "artifacts": artifacts}
+            "sourceInputSha256": expected_source,
+            "sourceMatchesCommit": not subprocess.check_output(["git", "status", "--porcelain", "--", *BUILD_INPUTS]),
+            "artifacts": artifacts}
 (directory / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

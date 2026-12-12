@@ -31,6 +31,6 @@ jobs:
         run: |
           gh auth setup-git
           scripts/setup-libraries.sh
-      - run: sdkmanager "platforms;android-37" "build-tools;37.0.0"
+      - run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
       - run: scripts/check.sh
       - run: python3 scripts/check-advisories.py
