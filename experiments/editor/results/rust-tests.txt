@@ -1,0 +1,17 @@
+   Compiling folio-editor-probe v0.1.0 (/home/bruno/Projects/folio/experiments/editor)
+    Finished `release` profile [optimized] target(s) in 3.30s
+     Running unittests src/lib.rs (build/rc21/editor/target/release/deps/folio_editor_probe-a2049925c9d8a30f)
+
+running 3 tests
+test tests::empty_task_and_trailing_line_are_separate ... ok
+test tests::edits_preserve_unicode_and_direction ... ok
+test bridge::tests::concurrent_edits_serialize_and_closed_handle_is_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests folio_editor_probe
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

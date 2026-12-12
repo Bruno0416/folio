@@ -1,0 +1,32 @@
+{
+  "aarch64-linux-android": {
+    "bytes": 507896,
+    "deflatedBytes": 241882,
+    "sha256": "eee26417bdd8843474c524f727ec210085046097dccbabdec009312a485ebe05",
+    "loadSegments": [
+      "LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x01b540 0x01b540 R   0x4000",
+      "LOAD           0x01b540 0x000000000001f540 0x000000000001f540 0x05c410 0x05c410 R E 0x4000",
+      "LOAD           0x077950 0x000000000007f950 0x000000000007f950 0x003458 0x0036b0 RW  0x4000",
+      "LOAD           0x07ada8 0x0000000000086da8 0x0000000000086da8 0x000a18 0x001308 RW  0x4000"
+    ],
+    "needed": [
+      "0x0000000000000001 (NEEDED)       Shared library: [libdl.so]",
+      "0x0000000000000001 (NEEDED)       Shared library: [libc.so]"
+    ]
+  },
+  "x86_64-linux-android": {
+    "bytes": 542056,
+    "deflatedBytes": 254017,
+    "sha256": "224bd78e08218242f1f1762256ce9d3e1e81a7875fef08c7e51cbccf850258e8",
+    "loadSegments": [
+      "LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x01c330 0x01c330 R   0x4000",
+      "LOAD           0x01c330 0x0000000000020330 0x0000000000020330 0x0632b0 0x0632b0 R E 0x4000",
+      "LOAD           0x07f5e0 0x00000000000875e0 0x00000000000875e0 0x003d38 0x004a20 RW  0x4000",
+      "LOAD           0x083318 0x000000000008f318 0x000000000008f318 0x000a18 0x0012e8 RW  0x4000"
+    ],
+    "needed": [
+      "0x0000000000000001 (NEEDED)       Shared library: [libdl.so]",
+      "0x0000000000000001 (NEEDED)       Shared library: [libc.so]"
+    ]
+  }
+}
