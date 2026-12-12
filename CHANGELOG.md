@@ -2,12 +2,38 @@
 
 ## 0.2.0 — Unreleased
 
-- Added optional early reminders and whole-selection Markdown block formatting.
-- Changed product icons to the independently versioned Fluent Compose catalog.
-- Fixed checklist continuation after splitting existing content and manual palette selection while system colors are active.
-- Performance measurements cover host editor operations and SQLite queries with synthetic data.
-- Security and release infrastructure now include local artifact checks and guarded workflow definitions.
-- Internal changes include feature-owned adapters, a Room schema migration and pinned private composite builds.
+### Added
+
+- Set an optional early alert for a reminder and choose a custom interval in minutes, hours or days.
+- Apply block formatting to all selected lines, preserve completed tasks in mixed selections and undo a toolbar action in one step.
+- Dismiss a themed snackbar by swiping or by using its close button.
+
+### Changed
+
+- Product icons use the independent Fluent Compose catalog. Appearance settings and library navigation use grouped controls.
+- Selected system colors update the interface while the last manual palette remains available.
+- Search includes literal partial matches in normalized folder names.
+
+### Fixed
+
+- Splitting an existing task continues it with an unchecked box.
+- Gboard composition and rapid physical keyboard input survive saving, navigating back and reopening the editor.
+- Trashing an edited note waits for its content save. Replaced early notifications cannot consume a pending primary reminder.
+
+### Performance
+
+- Markdown analysis reuses parsed ranges after edits. The library reads summary projections and uses an index for active note ordering.
+- Release shrinking removes unused code and resources. Device and host measurements are recorded in the engineering guides.
+
+### Security
+
+- Candidate archives have source and artifact manifests. APK and AAB verification covers signatures, version, identity and tampering.
+- Repository-level Actions suspension and job guards are in place.
+
+### Internal
+
+- Feature-owned adapters use shared Kotlin contracts. The Room migration preserves existing notes, identifiers, folders and reminders.
+- Private Compose dependencies use pinned revisions. Scripts implement local checks and the candidate promotion workflow.
 
 ## 0.1.0 — MVP baseline
 

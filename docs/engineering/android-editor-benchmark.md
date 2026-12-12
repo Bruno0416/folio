@@ -1,4 +1,6 @@
-# Android Runtime editor measurements
+# Android Runtime editor measurements before segmented layout indexing
+
+After these measurements, Folio adopted bounded layout segments. P95 typing plus analysis fell to 0.442, 1.293, 2.590 and 10.496 ms at 1k, 20k, 100k and 500k UTF-16 units. [Final benchmark and architecture decision](../decisions/0001-editor-runtime.md).
 
 The Kotlin engine as of source revision 59ec5ed ran in a standalone ART process on the disposable folio-api26 AVD, Android 8.0 API 26, x86_64, image OSR1.180418.004/4931640. The AVD had two virtual CPUs and 2 GiB RAM. Android reported JIT enabled. The host was a Ryzen 7 7700X running Linux. Other validation work shared the host. The benchmark compiled Kotlin to JVM 1.8 bytecode, then to DEX with Build Tools 37.0.0 D8 in release mode. The ART heap limit was 256 MiB. No app signing key or user database was used.
 

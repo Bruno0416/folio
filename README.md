@@ -41,3 +41,5 @@ The review APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Androi
 - [Editor measurements and runtime decision](docs/decisions/0001-editor-runtime.md)
 - [MVP baseline](docs/engineering/baseline.md)
 - [Security](SECURITY.md)
+- [Android validation and visual comparison](docs/testing/device-validation.md)
+- [Release verification](docs/release/validation.md)
