@@ -5,11 +5,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.Arrays
 
-internal enum class PinStep { Welcome, Create, Confirm, Unlock, Legacy, Migration, Biometrics, Working, Finished }
+internal enum class PinStep { Loading, Welcome, Create, Confirm, Unlock, Legacy, Migration, Biometrics, Working, Finished }
 internal enum class CredentialTask { Enter, Change, Migrate, EnableBiometrics, DisableBiometrics }
 
 internal data class PinPresentation(
-    val step: PinStep = PinStep.Welcome,
+    val step: PinStep = PinStep.Loading,
     val digits: Int = 0,
     val length: Int = 6,
     val mismatch: Boolean = false,
@@ -33,14 +33,13 @@ internal class PinEntryModel : ViewModel() {
 
     fun suppressAutomaticPrompt() { autoPromptUsed = true }
 
-    var initialized = false
+    val initialized: Boolean get() = mutable.value.step != PinStep.Loading
     var generation: Long? = null
     var ticket: dev.folio.notes.feature.locked.data.VaultActionTicket? = null
 
     fun begin(step: PinStep, length: Int = 6, purpose: CredentialTask = CredentialTask.Enter) {
         clear()
         task = purpose
-        initialized = true
         mutable.value = PinPresentation(step, length = length)
     }
 
@@ -106,7 +105,6 @@ internal class PinEntryModel : ViewModel() {
         ticket = null
         mutable.value = PinPresentation()
         task = CredentialTask.Enter
-        initialized = false
     }
 
     override fun onCleared() = clear()

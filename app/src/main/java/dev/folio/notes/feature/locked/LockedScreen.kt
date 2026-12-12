@@ -275,7 +275,7 @@ fun LockedScreen(
                                         },
                                         skip = { vault.finishSetupEnrollment(); model.takeCurrent().fill('\u0000'); finish() },
                                     )
-                                    PinStep.Working -> FolioLoadingState(Modifier.fillMaxSize())
+                                    PinStep.Loading, PinStep.Working -> FolioLoadingState(Modifier.fillMaxSize())
                                     PinStep.Finished -> Unit
                                 }
                             }
