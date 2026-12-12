@@ -20,4 +20,14 @@ version=$(git show "$candidate:app/build.gradle.kts" | sed -nE 's/^ +versionName
 code=$(git show "$candidate:app/build.gradle.kts" | sed -nE 's/^ +versionCode = ([0-9]+).*/\1/p')
 [[ -n "$version" && -n "$code" ]]
 [[ "${badging%%$'\n'*}" == "package: name='dev.folio.notes' versionCode='$code' versionName='$version' "* ]]
-scripts/bundletool.sh validate --bundle="$(realpath "$dir/Folio.aab")"
+jq -e --arg version "$version" --argjson code "$code" --arg tree "$(cat "$dir/tree")" '
+  .tree == $tree and .versionName == $version and .versionCode == $code and
+  .applicationId == "dev.folio.notes" and .buildType == "release" and .debuggable == false and .signing == "unsigned"
+' "$dir/manifest.json" >/dev/null
+for artifact in Folio.apk Folio.aab; do
+    digest=$(sha256sum "$dir/$artifact" | cut -d' ' -f1)
+    bytes=$(stat -c %s "$dir/$artifact")
+    jq -e --arg name "$artifact" --arg digest "$digest" --argjson bytes "$bytes" \
+        '.artifacts[$name] | .sha256 == $digest and .bytes == $bytes' "$dir/manifest.json" >/dev/null
+done
+scripts/verify-bundle-metadata.sh "$(realpath "$dir/Folio.aab")" "$version" "$code"

@@ -33,3 +33,18 @@ To reactivate under future authorization, review the runner budget, environment 
 After separately authorizing production signing in a protected environment, verify final assets using scripts/verify-artifacts.sh with independently approved version, APK signer, AAB upload signer and both file digests. Keep private keys and passwords outside the workspace. Compare final bytes with the release manifest before attaching files to a release. Do not promote assets built from a changed tree.
 
 For offline branch validation, scripts/verify-candidate.sh accepts the local candidate ref. Run it at the exact candidate commit in a clean checkout with ANDROID_SERIAL naming a dedicated emulator. On GitHub the same entry point requires the fetched origin/candidate commit. The advisory query requires network access.
+
+Local candidate validation compares versionCode with the local main branch, allowing first-time validation while the private remote is empty. In Actions both candidate and main resolve to fetched origin refs. Local promotion verification likewise uses the local candidate branch. Never create a remote-tracking ref to simulate a published candidate.
+
+## Preparing a GitHub Release
+
+Once publishing is expressly authorized, use the protected signing job's downloaded signed-release archive and the already reviewed production tag. Review RELEASE_NOTES.txt, preserve both manifests, and run sha256sum -c SHA256SUMS inside the signed directory. Verify the certificate against the separately recorded upload fingerprint. The CLI commands below prepare the draft on the private Folio repository and attach the approved bytes. They require an existing tag and an explicit maintainer-supplied tag name.
+
+```sh
+: "${FOLIO_RELEASE_TAG:?Set the already reviewed production tag name}"
+gh release create "$FOLIO_RELEASE_TAG" --repo Bruno0416/folio --verify-tag --draft \
+  --title "Folio $FOLIO_RELEASE_TAG" --notes-file RELEASE_NOTES.txt \
+  Folio.apk Folio.aab manifest.json unsigned-manifest.json SHA256SUMS
+```
+
+Publishing the draft is a separate maintainer action. This version was built locally and has no production tag or GitHub Release.

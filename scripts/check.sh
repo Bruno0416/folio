@@ -6,4 +6,4 @@ echo '497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7  gradle/w
 python3 scripts/source-check.py
 python scripts/check-workflows.py
 if command -v actionlint >/dev/null; then actionlint .github/workflows/*.yml; fi
-./gradlew --console=plain "$@" :app:checkDependencyPolicy :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease :app:bundleRelease
+./gradlew --console=plain "$@" --dependency-verification strict :app:checkDependencyPolicy :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease :app:bundleRelease
