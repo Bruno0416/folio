@@ -13,6 +13,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.Surface
 import androidx.compose.material3.toShape
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
 import io.github.bruno0416.motion.popOnChange
 import androidx.compose.material3.ButtonGroupDefaults
@@ -77,8 +79,9 @@ fun <T> ExpressiveSegmentedGroup(
                     if (checked) onSelect(option.value)
                 },
                 shapes = shapes,
+                contentPadding = if (iconOnly) PaddingValues(0.dp) else PaddingValues(horizontal = 16.dp),
                 modifier = Modifier
-                    .then(if (iconOnly) Modifier else Modifier.weight(1f))
+                    .then(if (iconOnly) Modifier.width(48.dp) else Modifier.weight(1f))
                     .heightIn(min = 48.dp)
                     .semantics {
                         role = Role.RadioButton

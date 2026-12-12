@@ -21,3 +21,17 @@ Work on feature/* or fix/* and integrate through candidate. Promote the validate
 Assign disjoint files to parallel agents and coordinate shared contracts before edits. The integrating engineer reviews diffs and repeats integrated checks. Preserve existing work and avoid destructive Git operations.
 
 When the user invokes /graphify, read ~/.Codex/skills/graphify/SKILL.md first. Follow the environment's RTK.md guidance when available.
+
+## Repository map and toolchain
+
+Use app/src/main/java/dev/folio/notes/app for the composition root, design for shared tokens and components, data/db for the Room schema, and feature for product logic and presentation. Keep receiver entry points stable across upgrades. The gradle directory owns the wrapper and version catalog. Scripts implement local CI, signing verification and benchmarks. Documentation under docs records architecture, migrations, decisions, testing and release evidence.
+
+Use JDK 21 to run Gradle. Android bytecode targets Java 17. The app supports API 26 and later. Fetch the private composite builds using scripts/setup-libraries.sh and the pinned revisions it specifies. Keep their source outside Folio history. Review dependency and byte-size changes when updating either library. Use localized experimental opt-ins for Material components and keep product glyphs behind the semantic AppIcons interface.
+
+## Before review
+
+Run scripts/check.sh from the root and inspect the dependency and lint reports. Use synthetic notes and a named disposable AVD for migration and Compose tests. Exercise forward and reverse selection, empty blocks, paste, hardware input and active composition when changing Markdown. Compare the same device, data and build type when assessing speed. Preserve baseline measurements alongside regression evidence.
+
+Regenerate Room schema JSON for a version increase. Upgrade a populated fixture via the real database builder. Verify identifiers, organization, reminder schedules and preferences. For UI work inspect the current Figma component and screen states and capture the app in light, dark and large-text configurations. Each change should preserve the Markdown text, accessibility semantics and current user preferences.
+
+Use scripts/build-release.sh for ephemeral local signing. Candidate verification binds the tree, hashes, version and source commit. Signs of completion are reproducible tests, reviewed differences, documented exceptions and traceable artifacts. Require a separate authorization for production signing and publishing. Preserve review receipts and report outstanding device or visual gaps explicitly.

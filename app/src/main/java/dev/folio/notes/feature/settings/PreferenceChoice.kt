@@ -1,6 +1,12 @@
 package dev.folio.notes.feature.settings
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -46,9 +52,16 @@ internal fun PreferenceRow(
     val bottom = if (position == GroupPosition.Last) 20.dp else 4.dp
     ListItem(
         modifier = Modifier.clip(RoundedCornerShape(top, top, bottom, bottom)).clickable(enabled, onClick = onClick),
-        headlineContent = { Text(title) },
-        supportingContent = { Text(value) },
-        leadingContent = { Icon(icon, null) },
+        headlineContent = { Text(title, style = MaterialTheme.typography.titleSmall) },
+        supportingContent = { Text(value, style = MaterialTheme.typography.bodySmall) },
+        leadingContent = {
+            Box(
+                Modifier.size(36.dp).background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
+        },
         trailingContent = trailing,
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     )
@@ -58,20 +71,29 @@ internal fun PreferenceRow(
 @Composable
 internal fun <T> PreferenceChoice(
     title: String,
+    description: String,
     icon: ImageVector,
     selected: T,
     options: List<T>,
     labels: List<Int>,
     position: GroupPosition,
     enabled: Boolean = true,
-    disabledValue: String = "",
     onSelect: (T) -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     PreferenceRow(
-        title, if (enabled) stringResource(labels[options.indexOf(selected)]) else disabledValue,
+        title, description,
         icon, position, enabled, onClick = { open = true },
-    ) { Icon(AppIcons.OpenChoice, null) }
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(labels[options.indexOf(selected)]),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (enabled) Icon(AppIcons.OpenChoice, null, Modifier.size(18.dp))
+        }
+    }
     if (open && enabled) {
         ModalBottomSheet(onDismissRequest = { open = false }) {
             Column(Modifier.verticalScroll(rememberScrollState())) {

@@ -5,11 +5,15 @@ cd "$(dirname "$0")/.."
 [[ "$ANDROID_SERIAL" == emulator-* ]]
 [[ "$(adb -s "$ANDROID_SERIAL" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
 candidate_ref=refs/heads/candidate
-if [[ ${GITHUB_ACTIONS:-false} == true ]]; then candidate_ref=refs/remotes/origin/candidate; fi
+stable_ref=refs/heads/main
+if [[ ${GITHUB_ACTIONS:-false} == true ]]; then
+    candidate_ref=refs/remotes/origin/candidate
+    stable_ref=refs/remotes/origin/main
+fi
 [[ "$(git rev-parse HEAD)" == "$(git rev-parse "$candidate_ref")" ]]
 [[ -z "$(git status --porcelain)" ]]
 code=$(sed -nE 's/^ +versionCode = ([0-9]+).*/\1/p' app/build.gradle.kts)
-previous=$(git show refs/remotes/origin/main:app/build.gradle.kts | sed -nE 's/^ +versionCode = ([0-9]+).*/\1/p')
+previous=$(git show "$stable_ref:app/build.gradle.kts" | sed -nE 's/^ +versionCode = ([0-9]+).*/\1/p')
 [[ "$code" =~ ^[0-9]+$ && "$previous" =~ ^[0-9]+$ ]]
 (( code > previous ))
 scripts/check.sh

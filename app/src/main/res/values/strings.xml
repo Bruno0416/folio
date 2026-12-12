@@ -143,7 +143,7 @@
     <string name="settings_preview_note_body">Revisar el informe y subir el PDF antes de salir.</string>
     <string name="settings_preview_note_tasks">1 de 2</string>
     <string name="settings_appearance_section">Apariencia</string>
-    <string name="settings_reading_section">Lectura y biblioteca</string>
+    <string name="settings_reading_section">Biblioteca</string>
     <string name="settings_theme_label">Tema</string>
     <string name="settings_theme_system">Sistema</string>
     <string name="settings_theme_light">Claro</string>
@@ -161,7 +161,7 @@
     <string name="settings_density_label">Densidad</string>
     <string name="density_comfortable">Cómoda</string>
     <string name="density_compact">Compacta</string>
-    <string name="settings_editor_text_size_label">Texto del editor</string>
+    <string name="settings_editor_text_size_label">Tamaño del texto</string>
     <string name="editor_text_small">Pequeño</string>
     <string name="editor_text_normal">Normal</string>
     <string name="editor_text_large">Grande</string>
@@ -179,4 +179,12 @@
     <string name="dismiss_message">Cerrar mensaje</string>
     <string name="drawer_library">Biblioteca</string>
     <string name="drawer_application">Aplicación</string>
+    <string name="settings_editor_section">Editor y preferencias</string>
+    <string name="settings_theme_description">Claro, oscuro o sistema</string>
+    <string name="settings_dynamic_color_description">Usar los colores del dispositivo</string>
+    <string name="settings_palette_description">Color manual de la app</string>
+    <string name="settings_layout_description">Vista principal de notas</string>
+    <string name="settings_density_description">Espaciado de tarjetas</string>
+    <string name="settings_editor_text_size_description">Cuerpo y títulos del editor</string>
+    <string name="settings_reset_description">Volver a valores iniciales</string>
 </resources>

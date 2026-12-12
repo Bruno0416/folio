@@ -8,7 +8,9 @@ candidate=$(cat "$dir/commit")
 [[ "$candidate" == "$expected" ]]
 [[ "$(jq -er .commit "$dir/manifest.json")" == "$expected" ]]
 [[ "$candidate" =~ ^[0-9a-f]{40}$ ]]
-git merge-base --is-ancestor "$candidate" refs/remotes/origin/candidate
+candidate_ref=refs/heads/candidate
+if [[ ${GITHUB_ACTIONS:-false} == true ]]; then candidate_ref=refs/remotes/origin/candidate; fi
+git merge-base --is-ancestor "$candidate" "$candidate_ref"
 [[ "$(git rev-parse "$target^{tree}")" == "$(git rev-parse "$candidate^{tree}")" ]]
 [[ "$(cat "$dir/tree")" == "$(git rev-parse "$candidate^{tree}")" ]]
 (cd "$dir" && sha256sum -c SHA256SUMS)

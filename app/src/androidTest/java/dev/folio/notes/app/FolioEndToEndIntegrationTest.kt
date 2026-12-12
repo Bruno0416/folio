@@ -1,5 +1,6 @@
 package dev.folio.notes.app
 
+import androidx.activity.BackEventCompat
 import android.content.Context
 import android.os.ParcelFileDescriptor
 import androidx.test.platform.app.InstrumentationRegistry
@@ -99,6 +100,37 @@ class FolioEndToEndIntegrationTest {
         val (derivedTitle, remainingBody) = summaries.single().displayTitleAndPreview()
         assertEquals("Primera línea visible", derivedTitle)
         assertEquals("Segunda línea de detalle", remainingBody)
+    }
+
+    @Test
+    fun predictiveBackPreviewMovesThenRestoresEditorAndOnlyCommitsOnCompletion() {
+        composeRule.onNodeWithContentDescription(context.getString(R.string.fab_new_note)).performClick()
+        val body = composeRule.onNodeWithTag("editor_body_field")
+        body.performTextInput("Keep this draft")
+        val toolbarBack = composeRule.onNodeWithContentDescription(context.getString(R.string.editor_nav_back))
+        val original = toolbarBack.fetchSemanticsNode().boundsInRoot
+        val dispatcher = composeRule.activity.onBackPressedDispatcher
+        fun backEvent(progress: Float) = BackEventCompat(1f, 200f, progress, BackEventCompat.EDGE_LEFT)
+
+        composeRule.runOnIdle { dispatcher.dispatchOnBackStarted(backEvent(0f)) }
+        composeRule.runOnIdle { dispatcher.dispatchOnBackProgressed(backEvent(0.75f)) }
+        composeRule.waitUntil(5_000) { toolbarBack.fetchSemanticsNode().boundsInRoot.left > original.left + 1f }
+        composeRule.runOnIdle { dispatcher.dispatchOnBackCancelled() }
+        composeRule.waitUntil(5_000) { toolbarBack.fetchSemanticsNode().boundsInRoot == original }
+        composeRule.onNodeWithText("Keep this draft").assertIsDisplayed()
+
+        composeRule.runOnIdle { dispatcher.dispatchOnBackStarted(backEvent(0f)) }
+        composeRule.runOnIdle { dispatcher.dispatchOnBackProgressed(backEvent(1f)) }
+        composeRule.runOnIdle { dispatcher.onBackPressed() }
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithContentDescription(context.getString(R.string.fab_new_note))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        val note = runBlocking {
+            val id = container.notesRepository.observeNotes(NoteScope.All).first().single().id
+            container.notesRepository.getNote(id)
+        }
+        assertEquals("Keep this draft", note?.bodyMarkdown)
     }
 
     @Test
