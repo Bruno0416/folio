@@ -10,6 +10,13 @@ import dev.folio.notes.core.model.TextSelectionRange
 
 interface MarkdownEngine {
     fun analyze(markdown: String): MarkdownDocumentLayout
+    /** Reuse the layout produced for previousText when updating a document revision. */
+    fun analyzeEdit(
+        previousText: String,
+        previousLayout: MarkdownDocumentLayout,
+        text: String,
+    ): MarkdownDocumentLayout = analyze(text)
+
     fun extractPreview(markdown: String): MarkdownPreview
     fun activeFormattingAt(
         markdown: String,

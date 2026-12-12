@@ -117,6 +117,20 @@ fun EditorScreen(
     var bodyTextLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     var pendingDiscreteEdit by remember { mutableStateOf(false) }
     var isSyncingProgrammatically by remember { mutableStateOf(false) }
+    var appliedTextSyncVersion by remember { mutableStateOf(uiState.textSyncVersion) }
+
+    fun captureVisibleEdits() {
+        val current = viewModel.uiState.value
+        if (!current.isLoaded || current.isReadOnly || appliedTextSyncVersion != current.textSyncVersion) return
+        viewModel.onTitleChanged(titleState.text.toString())
+        viewModel.onBodyChanged(
+            bodyState.text.toString(),
+            TextSelectionRange(bodyState.selection.start, bodyState.selection.end),
+            isDiscreteEdit = pendingDiscreteEdit,
+        )
+        pendingDiscreteEdit = false
+    }
+
     var isExitInFlight by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
     var showDeleteForeverDialog by remember { mutableStateOf(false) }
@@ -129,6 +143,7 @@ fun EditorScreen(
 
     val requestExit: () -> Unit = {
         if (!isExitInFlight) {
+            captureVisibleEdits()
             isExitInFlight = true
             viewModel.flushAndExit(
                 onComplete = {
@@ -167,6 +182,7 @@ fun EditorScreen(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
+                captureVisibleEdits()
                 viewModel.flushInBackground()
             }
         }
@@ -211,6 +227,7 @@ fun EditorScreen(
                     selection = desiredSelection
                 }
             }
+            appliedTextSyncVersion = uiState.textSyncVersion
         } finally {
             isSyncingProgrammatically = false
         }
@@ -453,6 +470,7 @@ fun EditorScreen(
                                     },
                                     onClick = {
                                         showOverflowMenu = false
+                                        captureVisibleEdits()
                                         viewModel.moveToTrash { result ->
                                             if (result.trashed) {
                                                 onShowSnackbar(movedToTrashMessage) {
@@ -591,6 +609,7 @@ fun EditorScreen(
                 // Continuous inline Markdown body editor
                 MarkdownTextField(
                     state = bodyState,
+                    documentSource = uiState.bodyMarkdown,
                     documentLayout = uiState.documentLayout,
                     markdownEngine = markdownEngine,
                     editorTextSize = editorTextSize,

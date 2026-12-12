@@ -3,8 +3,6 @@ package dev.folio.notes.app
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
-import android.view.View
-import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -32,26 +30,12 @@ class MainActivity : ComponentActivity() {
 
         val container = (application as FolioApplication).container
 
-        // Hold initial draw briefly until DataStore appearance settings finish loading
-        // to avoid a wrong-theme flash on startup (with 500ms safety timeout).
-        val contentView: View = findViewById(android.R.id.content)
-        val startElapsed = System.nanoTime()
-        contentView.viewTreeObserver.addOnPreDrawListener(
-            object : ViewTreeObserver.OnPreDrawListener {
-                override fun onPreDraw(): Boolean {
-                    val elapsedMs = (System.nanoTime() - startElapsed) / 1_000_000L
-                    return if (container.appearanceStore.isLoaded.value || elapsedMs >= 500L) {
-                        contentView.viewTreeObserver.removeOnPreDrawListener(this)
-                        true
-                    } else {
-                        false
-                    }
-                }
-            },
-        )
-
         setContent {
             val appearanceSettings by container.appearanceStore.settings.collectAsStateWithLifecycle()
+            val appearanceLoaded by container.appearanceStore.isLoaded.collectAsStateWithLifecycle()
+            val appearanceError by container.appearanceStore.loadError.collectAsStateWithLifecycle()
+            if (!appearanceLoaded && appearanceError == null) return@setContent
+
             val openNoteId by pendingOpenNoteId.collectAsStateWithLifecycle()
             val systemDark = isSystemInDarkTheme()
             val darkTheme = isDarkThemeFor(appearanceSettings.themeMode, systemDark)

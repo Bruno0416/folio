@@ -1,5 +1,6 @@
 package dev.folio.notes.core.contracts
 
+import dev.folio.notes.core.model.LibraryCounts
 import dev.folio.notes.core.model.Folder
 import dev.folio.notes.core.model.FolderWithCount
 import dev.folio.notes.core.model.Note
@@ -21,6 +22,7 @@ data class TrashNoteResult(
 )
 
 interface NotesRepository {
+    fun observeLibraryCounts(): Flow<LibraryCounts>
     fun observeNotes(scope: NoteScope, query: String = ""): Flow<List<NoteSummary>>
     fun observeNote(noteId: String): Flow<Note?>
     suspend fun getNote(noteId: String): Note?

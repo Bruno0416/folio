@@ -1,5 +1,6 @@
 package dev.folio.notes.data.db
 
+import dev.folio.notes.core.model.LibraryCounts
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -68,6 +69,19 @@ private const val REMINDER_NOTE_SUMMARY_SELECT = """
 
 @Dao
 interface NoteDao {
+    @Query(
+        """
+        SELECT COUNT(CASE WHEN NOT isTrashed AND NOT isArchived THEN 1 END) AS active,
+               COUNT(CASE WHEN NOT isTrashed AND NOT isArchived AND isFavorite THEN 1 END) AS favorites,
+               COUNT(CASE WHEN NOT isTrashed AND NOT isArchived AND r.noteId IS NOT NULL THEN 1 END) AS reminders,
+               COUNT(CASE WHEN NOT isTrashed AND isArchived THEN 1 END) AS archived,
+               COUNT(CASE WHEN isTrashed THEN 1 END) AS trashed,
+               COUNT(CASE WHEN NOT isTrashed AND NOT isArchived AND folderId IS NULL THEN 1 END) AS unfiled
+        FROM notes n LEFT JOIN reminders r ON n.id = r.noteId
+        """,
+    )
+    fun observeLibraryCounts(): Flow<LibraryCounts>
+
     @Query("SELECT * FROM notes WHERE id = :noteId")
     fun observeNote(noteId: String): Flow<NoteEntity?>
 

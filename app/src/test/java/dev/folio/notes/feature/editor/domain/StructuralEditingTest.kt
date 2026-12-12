@@ -10,6 +10,23 @@ class StructuralEditingTest {
     private val task = MarkdownBlockType.CHECKLIST_UNCHECKED
 
     @Test
+    fun incrementalAnalysisMatchesFullParserAcrossSuccessiveEdits() {
+        val random = kotlin.random.Random(1039)
+        val fragments = listOf("👩🏽‍💻", "e\u0301", "\n", "\n\n", "*café*", "- [x] ", "## título\n", "> ", "")
+        var document = ("- [x] café\n**bold** 👩🏽‍💻\n> cita\n").repeat(6)
+        var layout = engine.analyze(document)
+        repeat(1500) {
+            val start = random.nextInt(document.length + 1)
+            val end = minOf(document.length, start + random.nextInt(9))
+            val revised = document.replaceRange(start, end, fragments.random(random))
+            val updated = engine.analyzeEdit(document, layout, revised)
+            assertEquals("edit $it at $start..$end", engine.analyze(revised), updated)
+            layout = updated
+            document = revised
+        }
+    }
+
+    @Test
     fun partialReversedSelectionPreservesCompletedTasksAndBlankLines() {
         val source = "- [x] café\n\n  * pan\n👩🏽‍💻\nafter"
         val selection = TextSelectionRange(source.indexOf("after"), 8)

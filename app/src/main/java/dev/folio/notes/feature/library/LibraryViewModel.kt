@@ -50,6 +50,9 @@ class LibraryViewModel(
     private val _anchorNoteId = MutableStateFlow<String?>(null)
     val anchorNoteId: StateFlow<String?> = _anchorNoteId.asStateFlow()
 
+    val counts = notesRepository.observeLibraryCounts()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     val folders: StateFlow<List<FolderWithCount>> = foldersRepository
         .observeFoldersWithCounts()
         .catch { emit(emptyList()) }

@@ -1,5 +1,6 @@
 package dev.folio.notes.feature.library
 
+import dev.folio.notes.core.model.LibraryCounts
 import dev.folio.notes.feature.reminders.ui.earlyIntervalLabel
 import dev.folio.notes.feature.reminders.ui.ReminderPickerSheet
 import dev.folio.notes.design.AppIcons
@@ -194,6 +195,7 @@ fun LibraryScreen(
         drawerContent = {
             FolioNavigationDrawerContent(
                 currentScope = currentScope,
+                counts = viewModel.counts.collectAsStateWithLifecycle().value,
                 folders = folders,
                 onSelectScope = { selected ->
                     viewModel.selectScope(selected)
@@ -224,7 +226,7 @@ fun LibraryScreen(
                         title = {
                             Text(
                                 text = scopeTitle,
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -1119,6 +1121,7 @@ private fun LibrarySearchTopBar(
 
 @Composable
 private fun FolioNavigationDrawerContent(
+    counts: LibraryCounts?,
     currentScope: NoteScope,
     folders: List<FolderWithCount>,
     onSelectScope: (NoteScope) -> Unit,
@@ -1143,45 +1146,45 @@ private fun FolioNavigationDrawerContent(
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
             )
 
-            // Fixed destinations always present on frame 1
+            DrawerHeading(stringResource(R.string.drawer_library))
             DrawerScopeItem(
                 first = true,
+                count = counts?.active,
                 label = stringResource(R.string.scope_all),
                 icon = AppIcons.Description,
                 selected = currentScope is NoteScope.All,
                 onClick = { onSelectScope(NoteScope.All) },
             )
             DrawerScopeItem(
+                count = counts?.favorites,
                 label = stringResource(R.string.scope_favorites),
                 icon = AppIcons.Star,
                 selected = currentScope is NoteScope.Favorites,
                 onClick = { onSelectScope(NoteScope.Favorites) },
             )
             DrawerScopeItem(
+                count = counts?.reminders,
                 label = stringResource(R.string.scope_reminders),
                 icon = AppIcons.NotificationsActive,
                 selected = currentScope is NoteScope.Reminders,
                 onClick = { onSelectScope(NoteScope.Reminders) },
             )
             DrawerScopeItem(
+                count = counts?.archived,
                 label = stringResource(R.string.scope_archive),
                 icon = AppIcons.Archive,
                 selected = currentScope is NoteScope.Archive,
                 onClick = { onSelectScope(NoteScope.Archive) },
             )
             DrawerScopeItem(
+                last = true,
+                count = counts?.trashed,
                 label = stringResource(R.string.scope_trash),
                 icon = AppIcons.Delete,
                 selected = currentScope is NoteScope.Trash,
                 onClick = { onSelectScope(NoteScope.Trash) },
             )
-            DrawerScopeItem(
-                last = true,
-                label = stringResource(R.string.scope_unfiled),
-                icon = AppIcons.FolderOff,
-                selected = currentScope is NoteScope.Unfiled,
-                onClick = { onSelectScope(NoteScope.Unfiled) },
-            )
+
 
             HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
 
@@ -1209,6 +1212,15 @@ private fun FolioNavigationDrawerContent(
                 }
             }
 
+            DrawerScopeItem(
+                first = true,
+                last = folders.isEmpty(),
+                count = counts?.unfiled,
+                label = stringResource(R.string.scope_unfiled),
+                icon = AppIcons.FolderOff,
+                selected = currentScope is NoteScope.Unfiled,
+                onClick = { onSelectScope(NoteScope.Unfiled) },
+            )
             folders.forEachIndexed { index, folderWithCount ->
                 val folder = folderWithCount.folder
                 val isSelected = currentScope is NoteScope.Folder && currentScope.folderId == folder.id
@@ -1283,7 +1295,7 @@ private fun FolioNavigationDrawerContent(
                             }
                         }
                     },
-                    shape = drawerItemShape(index == 0, index == folders.lastIndex),
+                    shape = drawerItemShape(false, index == folders.lastIndex),
                     colors = drawerItemColors(),
                     selected = isSelected,
                     onClick = { onSelectScope(NoteScope.Folder(folder.id)) },
@@ -1293,6 +1305,7 @@ private fun FolioNavigationDrawerContent(
 
             HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
 
+            DrawerHeading(stringResource(R.string.drawer_application))
             DrawerScopeItem(
                 first = true,
                 last = true,
@@ -1305,6 +1318,12 @@ private fun FolioNavigationDrawerContent(
             Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
     }
+}
+
+@Composable
+private fun DrawerHeading(title: String) {
+    Text(title, Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 private fun drawerItemShape(first: Boolean, last: Boolean): RoundedCornerShape {
@@ -1321,6 +1340,7 @@ private fun drawerItemColors() = NavigationDrawerItemDefaults.colors(
 
 @Composable
 private fun DrawerScopeItem(
+    count: Int? = null,
     first: Boolean = false,
     last: Boolean = false,
     label: String,
@@ -1333,6 +1353,7 @@ private fun DrawerScopeItem(
         colors = drawerItemColors(),
         label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         icon = { Icon(imageVector = icon, contentDescription = null) },
+        badge = count?.let { { Text(it.toString()) } },
         selected = selected,
         onClick = onClick,
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 1.dp),

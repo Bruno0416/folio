@@ -184,7 +184,7 @@ private class MarkdownInputTransformation(
 }
 
 private class MarkdownOutputTransformation(
-    private val markdownEngine: MarkdownEngine,
+    private val layoutFor: (String) -> MarkdownDocumentLayout,
     private val isFocusedProvider: () -> Boolean,
     private val isReadOnlyProvider: () -> Boolean,
     private val selectionProvider: () -> TextRange,
@@ -194,7 +194,7 @@ private class MarkdownOutputTransformation(
         val rawText = toString()
         if (rawText.isEmpty()) return
 
-        val layout = markdownEngine.analyze(rawText)
+        val layout = layoutFor(rawText)
         val showActiveSyntax = isFocusedProvider() && !isReadOnlyProvider()
         val cursorOffset = if (showActiveSyntax) selectionProvider().min.coerceIn(0, rawText.length) else null
         val activeLineIndex = if (cursorOffset != null) {
@@ -266,6 +266,7 @@ private class MarkdownOutputTransformation(
 @Composable
 fun MarkdownTextField(
     state: TextFieldState,
+    documentSource: String,
     documentLayout: MarkdownDocumentLayout,
     markdownEngine: MarkdownEngine,
     editorTextSize: EditorTextSize,
@@ -341,9 +342,12 @@ fun MarkdownTextField(
         )
     }
 
-    val outputTransformation = remember(markdownEngine, styleConfig, state, isFocused, isReadOnly) {
+    val outputTransformation = remember(documentSource, documentLayout, markdownEngine, styleConfig, state, isFocused, isReadOnly) {
         MarkdownOutputTransformation(
-            markdownEngine = markdownEngine,
+            layoutFor = { raw ->
+                if (raw == documentSource) documentLayout
+                else markdownEngine.analyzeEdit(documentSource, documentLayout, raw)
+            },
             isFocusedProvider = { isFocused },
             isReadOnlyProvider = { isReadOnly },
             selectionProvider = { state.selection },

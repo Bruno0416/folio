@@ -283,41 +283,15 @@ private fun AppearanceLivePreview(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(spacing.noteItemGap),
         ) {
-            if (settings.layoutMode == LibraryLayoutMode.GRID) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.noteItemGap),
-                ) {
-                    PreviewNoteCard(
-                        title = stringResource(R.string.settings_preview_note_title),
-                        body = stringResource(R.string.settings_preview_note_body),
-                        tasksLabel = stringResource(R.string.settings_preview_note_tasks),
-                        pinned = true,
-                        favorite = true,
-                        bodyFontSize = previewFontSize,
-                        modifier = Modifier.weight(1f),
-                    )
-                    PreviewNoteCard(
-                        title = stringResource(R.string.scope_unfiled),
-                        body = stringResource(R.string.empty_all_title),
-                        tasksLabel = null,
-                        pinned = false,
-                        favorite = false,
-                        bodyFontSize = previewFontSize,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            } else {
-                PreviewNoteCard(
-                    title = stringResource(R.string.settings_preview_note_title),
-                    body = stringResource(R.string.settings_preview_note_body),
-                    tasksLabel = stringResource(R.string.settings_preview_note_tasks),
-                    pinned = true,
-                    favorite = true,
-                    bodyFontSize = previewFontSize,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            PreviewNoteCard(
+                title = stringResource(R.string.settings_preview_note_title),
+                body = stringResource(R.string.settings_preview_note_body),
+                tasksLabel = stringResource(R.string.settings_preview_note_tasks),
+                pinned = true,
+                favorite = true,
+                bodyFontSize = previewFontSize,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

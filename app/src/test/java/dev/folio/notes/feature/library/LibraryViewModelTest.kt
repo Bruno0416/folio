@@ -205,6 +205,8 @@ class LibraryViewModelTest {
     private class FakeNotesRepo(
         private val flow: MutableStateFlow<List<NoteSummary>>,
     ) : NotesRepository {
+    override fun observeLibraryCounts() = kotlinx.coroutines.flow.flowOf(dev.folio.notes.core.model.LibraryCounts())
+
         override fun observeNotes(scope: NoteScope, query: String): Flow<List<NoteSummary>> = flow
         override fun observeNote(noteId: String): Flow<Note?> = MutableStateFlow(null)
         override suspend fun getNote(noteId: String): Note? = null

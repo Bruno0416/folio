@@ -101,6 +101,66 @@ class DefaultMarkdownEngine : MarkdownEngine {
         )
     }
 
+    override fun analyzeEdit(
+        previousText: String,
+        previousLayout: MarkdownDocumentLayout,
+        text: String,
+    ): MarkdownDocumentLayout {
+        if (previousText == text) return previousLayout
+        if (previousLayout.lines.isEmpty()) return analyze(text)
+        val commonLength = minOf(previousText.length, text.length)
+        var start = 0
+        while (start < commonLength && previousText[start] == text[start]) start++
+        var suffixLength = 0
+        while (suffixLength < commonLength - start &&
+            previousText[previousText.lastIndex - suffixLength] == text[text.lastIndex - suffixLength]
+        ) suffixLength++
+
+        // Inline markup and block prefixes are line-local. A newline edit may join
+        // two old lines or split one, so parse through the end of the last touched line.
+        val oldLines = previousLayout.lines
+        val first = findLineAt(oldLines, start)
+        val last = findLineAt(oldLines, previousText.length - suffixLength)
+        if (first.lineIndex == 0 && last.lineIndex == oldLines.lastIndex) return analyze(text)
+        val offsetDelta = text.length - previousText.length
+        val replacement = analyze(text.substring(first.start, last.end + offsetDelta))
+        val lineDelta = replacement.lines.size - (last.lineIndex - first.lineIndex + 1)
+
+        val lines = buildList(oldLines.size + lineDelta) {
+            addAll(oldLines.subList(0, first.lineIndex))
+            for (line in replacement.lines) add(line.shift(first.start, first.lineIndex))
+            for (index in last.lineIndex + 1 until oldLines.size) {
+                add(oldLines[index].shift(offsetDelta, lineDelta))
+            }
+        }
+        val spans = buildList {
+            for (span in previousLayout.spans) {
+                if (span.lineIndex >= first.lineIndex) break
+                add(span)
+            }
+            for (span in replacement.spans) add(span.shift(first.start, first.lineIndex))
+            for (span in previousLayout.spans) {
+                if (span.lineIndex > last.lineIndex) add(span.shift(offsetDelta, lineDelta))
+            }
+        }
+        val removed = oldLines.subList(first.lineIndex, last.lineIndex + 1)
+        val counts = TaskSummary(
+            completed = previousLayout.taskSummary.completed + replacement.taskSummary.completed -
+                removed.count { it.isChecked == true },
+            total = previousLayout.taskSummary.total + replacement.taskSummary.total -
+                removed.count { it.isChecked != null },
+        )
+        return MarkdownDocumentLayout(lines, spans, counts)
+    }
+
+    private fun MarkdownLineInfo.shift(offset: Int, index: Int): MarkdownLineInfo =
+        if (offset == 0 && index == 0) this
+        else copy(start = start + offset, end = end + offset, lineIndex = lineIndex + index)
+
+    private fun MarkdownSpan.shift(offset: Int, index: Int): MarkdownSpan =
+        if (offset == 0 && index == 0) this
+        else copy(start = start + offset, end = end + offset, lineIndex = lineIndex + index)
+
     override fun extractPreview(markdown: String): MarkdownPreview {
         val layout = analyze(markdown)
         if (markdown.isEmpty()) {
@@ -789,10 +849,13 @@ class DefaultMarkdownEngine : MarkdownEngine {
     }
 
     private fun findLineAt(lines: List<MarkdownLineInfo>, offset: Int): MarkdownLineInfo {
-        for (line in lines) {
-            if (offset <= line.end) return line
+        var low = 0
+        var high = lines.lastIndex
+        while (low < high) {
+            val middle = low + (high - low) / 2
+            if (lines[middle].end < offset) low = middle + 1 else high = middle
         }
-        return lines.last()
+        return lines[low]
     }
 
     private fun isInlineStyleActive(

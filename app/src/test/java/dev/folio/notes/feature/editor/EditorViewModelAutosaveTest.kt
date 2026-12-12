@@ -185,6 +185,25 @@ class EditorViewModelAutosaveTest {
     }
 
     @Test
+    fun trashWaitsForSuccessfulContentSave() = runTest(testDispatcher) {
+        val repo = FakeNotesRepository(failNextSaves = 1)
+        val vm = createViewModel("trash-dirty", true, repo)
+        vm.onBodyChanged("Pending edit", TextSelectionRange(12, 12))
+        var completed = false
+        vm.moveToTrash { completed = true }
+        runCurrent()
+        assertFalse(completed)
+        assertEquals(SaveStatus.ERROR, vm.uiState.value.saveStatus)
+        assertEquals("Pending edit", vm.uiState.value.bodyMarkdown)
+        vm.moveToTrash { completed = it.trashed }
+        runCurrent()
+        assertTrue(completed)
+        val note = requireNotNull(repo.getNote("trash-dirty"))
+        assertEquals("Pending edit", note.bodyMarkdown)
+        assertTrue(note.isTrashed)
+    }
+
+    @Test
     fun immediateExitBefore300ms_flushesCleanlyOnApplicationScope() = runTest(testDispatcher) {
         val repo = FakeNotesRepository()
         val vm = createViewModel(noteId = "n5", isNewDraft = true, repo = repo)
@@ -382,6 +401,8 @@ private class FakeNotesRepository(
     private var failNextSaves: Int = 0,
     private val saveGate: ((callIndex: Int) -> CompletableDeferred<Unit>?)? = null,
 ) : NotesRepository {
+    override fun observeLibraryCounts() = kotlinx.coroutines.flow.flowOf(dev.folio.notes.core.model.LibraryCounts())
+
     private val notesFlow = MutableStateFlow(initialNotes.associateBy { it.id })
     val saveCalls = mutableListOf<SaveCall>()
     var discardEmptyDraftCalls: Int = 0

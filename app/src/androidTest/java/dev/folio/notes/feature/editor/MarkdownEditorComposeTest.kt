@@ -1,5 +1,12 @@
 package dev.folio.notes.feature.editor
 
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.folio.notes.R
+import kotlinx.coroutines.runBlocking
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -154,6 +161,39 @@ class MarkdownEditorComposeTest {
     }
 
     @Test
+    fun leavingWithComposingWordPersistsVisibleText() {
+        val repo = InMemoryEditorNotesRepository()
+        val vm = createViewModel("composing", true, repo)
+        lateinit var host: View
+        var navigated = false
+        composeRule.setContent {
+            host = LocalView.current
+            MaterialTheme {
+                EditorScreen(
+                    viewModel = vm,
+                    editorTextSize = EditorTextSize.NORMAL,
+                    folderName = null,
+                    onNavigateBack = { navigated = true },
+                    onOpenFolderPicker = {},
+                    onOpenReminderSheet = {},
+                    onShowSnackbar = { _, _ -> },
+                    onCopyText = {},
+                    markdownEngine = engine,
+                )
+            }
+        }
+        composeRule.onNodeWithTag(EDITOR_BODY_FIELD_TAG).performClick()
+        composeRule.runOnIdle {
+            val connection = requireNotNull(host.onCreateInputConnection(EditorInfo()))
+            assertTrue(connection.setComposingText("canción", 1))
+        }
+        val back = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.editor_nav_back)
+        composeRule.onNodeWithContentDescription(back).performClick()
+        composeRule.waitUntil(5_000) { navigated }
+        assertEquals("canción", runBlocking { repo.getNote("composing") }?.bodyMarkdown)
+    }
+
+    @Test
     fun universidadReferenceNote_checkboxTogglePreservesOtherStateAndUpdatesTaskSummary() {
         val universidadMarkdown = """
             ## Antes de salir
@@ -301,6 +341,8 @@ private class FixedComposeClock(private var now: Long) : FolioClock {
 private class InMemoryEditorNotesRepository(
     initialNotes: List<Note> = emptyList(),
 ) : NotesRepository {
+    override fun observeLibraryCounts() = kotlinx.coroutines.flow.flowOf(dev.folio.notes.core.model.LibraryCounts())
+
     private val notesFlow = MutableStateFlow(initialNotes.associateBy { it.id })
 
     override fun observeNotes(scope: NoteScope, query: String): Flow<List<NoteSummary>> =

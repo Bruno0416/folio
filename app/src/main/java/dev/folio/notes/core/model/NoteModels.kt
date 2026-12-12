@@ -106,3 +106,12 @@ sealed interface LibraryContentState {
         val previousContent: Content? = null,
     ) : LibraryContentState
 }
+
+data class LibraryCounts(
+    val active: Int = 0,
+    val favorites: Int = 0,
+    val reminders: Int = 0,
+    val archived: Int = 0,
+    val trashed: Int = 0,
+    val unfiled: Int = 0,
+)

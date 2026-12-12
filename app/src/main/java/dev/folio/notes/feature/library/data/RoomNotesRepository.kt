@@ -27,6 +27,8 @@ class RoomNotesRepository(
     private val noteDao = database.noteDao()
     private val reminderDao = database.reminderDao()
 
+    override fun observeLibraryCounts() = noteDao.observeLibraryCounts()
+
     override fun observeNotes(scope: NoteScope, query: String): Flow<List<NoteSummary>> {
         val normalizedQuery = TextNormalizer.normalizeForSearch(query.trim())
         val hasQuery = if (normalizedQuery.isEmpty()) 0 else 1

@@ -177,4 +177,6 @@
         <item quantity="other">%1$d notas</item>
     </plurals>
     <string name="dismiss_message">Cerrar mensaje</string>
+    <string name="drawer_library">Biblioteca</string>
+    <string name="drawer_application">Aplicación</string>
 </resources>

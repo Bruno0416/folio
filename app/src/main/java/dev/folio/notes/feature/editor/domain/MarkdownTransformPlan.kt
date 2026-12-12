@@ -21,20 +21,26 @@ data class MarkdownTransformPlan(
     val activeLineIndex: Int?,
     val replacements: List<VisualReplacement>,
 ) {
-    fun mapOriginalToTransformed(origOffset: Int): Int {
-        val clamped = origOffset.coerceIn(0, originalLength)
-        var shift = 0
-        for (rep in replacements) {
-            when {
-                clamped >= rep.origEnd -> shift += rep.replacement.length - (rep.origEnd - rep.origStart)
-                clamped > rep.origStart -> {
-                    val within = (clamped - rep.origStart).coerceAtMost(rep.replacement.length)
-                    return (rep.origStart + shift + within).coerceIn(0, transformedLength)
-                }
-                else -> break
-            }
+    private val shifts = IntArray(replacements.size + 1).also { result ->
+        for ((index, edit) in replacements.withIndex()) {
+            result[index + 1] = result[index] + edit.replacement.length - (edit.origEnd - edit.origStart)
         }
-        return (clamped + shift).coerceIn(0, transformedLength)
+    }
+
+    fun mapOriginalToTransformed(origOffset: Int): Int {
+        val position = origOffset.coerceIn(0, originalLength)
+        var low = 0
+        var high = replacements.size
+        while (low < high) {
+            val middle = low + (high - low) / 2
+            if (replacements[middle].origEnd <= position) low = middle + 1 else high = middle
+        }
+        val next = replacements.getOrNull(low)
+        if (next != null && position > next.origStart) {
+            val within = minOf(position - next.origStart, next.replacement.length)
+            return next.origStart + shifts[low] + within
+        }
+        return position + shifts[low]
     }
 
     companion object {

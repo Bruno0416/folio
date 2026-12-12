@@ -1,5 +1,7 @@
 package dev.folio.notes.feature.reminders.ui
 
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItem
 import dev.folio.notes.design.AppIcons
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -333,9 +335,15 @@ fun ReminderPickerSheet(
             }
 
             var showIntervals by remember { mutableStateOf(false) }
-            Text(stringResource(R.string.reminder_early_label), style = MaterialTheme.typography.labelLarge)
             Box {
-                OutlinedButton(onClick = { showIntervals = true }) { Text(earlyIntervalLabel(interval)) }
+                ListItem(
+                    modifier = Modifier.clip(RoundedCornerShape(16.dp)).clickable { showIntervals = true },
+                    headlineContent = { Text(stringResource(R.string.reminder_early_label)) },
+                    supportingContent = { Text(earlyIntervalLabel(interval)) },
+                    leadingContent = { Icon(AppIcons.Schedule, null) },
+                    trailingContent = { Icon(AppIcons.OpenChoice, null) },
+                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                )
                 DropdownMenu(expanded = showIntervals, onDismissRequest = { showIntervals = false }) {
                     for (option in presets + -1) {
                         DropdownMenuItem(text = { Text(earlyIntervalLabel(option)) }, onClick = {

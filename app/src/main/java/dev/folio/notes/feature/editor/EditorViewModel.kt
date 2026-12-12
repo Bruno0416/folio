@@ -224,7 +224,7 @@ class EditorViewModel(
             undoManager.recordTyping(snapshot)
         }
 
-        val layout = markdownEngine.analyze(newBody)
+        val layout = markdownEngine.analyzeEdit(current.bodyMarkdown, current.documentLayout, newBody)
         val activeFormatting = markdownEngine.activeFormattingAt(newBody, coercedSelection, layout)
 
         _uiState.update {
@@ -534,12 +534,7 @@ class EditorViewModel(
                 onResult(TrashNoteResult(trashed = false, hadReminder = false, wasArchived = false))
                 return@launch
             }
-            if (!hasPersistedInRepository) {
-                ensurePersistedForMetadataAction()
-            } else if (localRevision > confirmedRevision) {
-                requestedSaveRevision = maxOf(requestedSaveRevision, localRevision)
-                drainPendingSaves()
-            }
+            if (!ensurePersistedForMetadataAction()) return@launch
             val result = notesRepository.moveToTrash(noteId)
             onResult(result)
         }
@@ -577,7 +572,7 @@ class EditorViewModel(
             ),
         )
 
-        val layout = markdownEngine.analyze(newBody)
+        val layout = markdownEngine.analyzeEdit(current.bodyMarkdown, current.documentLayout, newBody)
         val activeFormatting = markdownEngine.activeFormattingAt(newBody, coercedSelection, layout)
 
         _uiState.update {
