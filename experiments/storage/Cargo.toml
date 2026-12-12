@@ -1,0 +1,16 @@
+[package]
+name = "folio-storage-bench"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+bundled-engine = ["rusqlite/bundled"]
+
+[dependencies]
+rusqlite = { version = "=0.43.0", default-features = false }
+
+[profile.release]
+lto = "thin"
+strip = true
+codegen-units = 1
