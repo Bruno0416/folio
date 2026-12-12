@@ -1,4 +1,5 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
+    <string name="reminder_time_24h">Elegir hora (24 h)</string>
     <string name="reminder_edit_title">Editar recordatorio</string>
     <string name="reminder_overdue_title">Recordatorio vencido</string>
     <string name="reminder_overdue_detail">Este recordatorio venció el %1$s.</string>

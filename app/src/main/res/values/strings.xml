@@ -123,7 +123,6 @@
     <string name="reminder_no_notification_badge">Sin notificación</string>
     <string name="reminder_overdue_badge">Vencido</string>
     <string name="reminder_open_settings">Abrir ajustes</string>
-    <string name="reminder_permission_blocked_body">Las notificaciones o el canal «Recordatorios» están bloqueados. Folio guarda la fecha, pero el sistema no mostrará el aviso hasta que los habilites.</string>
     <string name="reminder_error_empty_note">Escribe un título o texto antes de programar un aviso.</string>
     <string name="reminder_error_past">Elige una fecha y hora futuras.</string>
     <string name="reminder_error_dst_gap">Esa hora no existe por el cambio de horario de verano. La siguiente hora válida es %1$s.</string>
@@ -131,9 +130,7 @@
     <string name="reminder_dst_overlap_earlier">Primera ocurrencia (%1$s)</string>
     <string name="reminder_dst_overlap_later">Segunda ocurrencia (%1$s)</string>
     <string name="reminder_action_schedule">Programar aviso</string>
-    <string name="reminder_action_update">Actualizar aviso</string>
     <string name="reminder_action_remove">Quitar aviso</string>
-    <string name="reminder_confirm_preview">Se avisará el %1$s</string>
     <string name="reminder_saved_scheduled">Recordatorio programado para el %1$s</string>
     <string name="reminder_saved_no_notif">Fecha guardada sin notificación del sistema</string>
     <string name="reminder_removed">Recordatorio quitado</string>

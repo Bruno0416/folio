@@ -11,7 +11,6 @@
     <string name="reminder_early_custom">Personalizado</string>
     <string name="reminder_early_amount">Cantidad</string>
     <string name="reminder_early_past">La hora del aviso anticipado ya pasó.</string>
-    <string name="reminder_early_summary">Aviso anticipado · %1$s</string>
     <string name="reminder_early_hours">%1$d h antes</string>
     <string name="reminder_early_day">1 día antes</string>
     <string name="reminder_early_minutes">%1$d min antes</string>
