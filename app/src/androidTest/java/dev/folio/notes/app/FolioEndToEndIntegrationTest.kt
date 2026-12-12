@@ -2,6 +2,8 @@ package dev.folio.notes.app
 
 import androidx.activity.BackEventCompat
 import android.content.Context
+import android.os.Bundle
+import android.os.Parcel
 import android.os.ParcelFileDescriptor
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.compose.ui.test.assertIsDisplayed
@@ -351,6 +353,41 @@ class FolioEndToEndIntegrationTest {
                 assertTrue("Stored Markdown differs for $length characters", expected == saved)
             }
             android.util.Log.i("FolioUiTiming", "chars=$length openMs=$openMs inputMs=$inputMs midMs=$midMs endMs=$endMs saveMs=$saveMs")
+        }
+    }
+
+    @Test
+    fun largeDocumentRecreationKeepsSourceAndCursorWithoutBundlingTheDocument() {
+        val title = "Lifecycle fixture"
+        val source = "Leyendo café.\n".repeat(36_000)
+        runBlocking { container.notesRepository.createNote("lifecycle", title, source) }
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(title).performClick()
+        val field = composeRule.onNodeWithTag("editor_body_field")
+        field.performTextInputSelection(TextRange(12))
+        field.performTextInput("!")
+        composeRule.waitForIdle()
+        val scenario = composeRule.activityRule.scenario
+        scenario.onActivity { activity ->
+            val bundle = Bundle()
+            InstrumentationRegistry.getInstrumentation().callActivityOnSaveInstanceState(activity, bundle)
+            val parcel = Parcel.obtain()
+            try {
+                parcel.writeBundle(bundle)
+                assertTrue("Editor saved state was ${parcel.dataSize()} bytes", parcel.dataSize() < 128 * 1024)
+            } finally {
+                parcel.recycle()
+            }
+        }
+        scenario.recreate()
+        composeRule.waitForIdle()
+        field.performTextInput("?")
+        composeRule.onNodeWithContentDescription(context.getString(R.string.editor_nav_back)).performClick()
+        val expected = source.replaceRange(12, 12, "!?")
+        composeRule.waitUntil(10_000) {
+            runBlocking { container.notesRepository.getNote("lifecycle")?.bodyMarkdown } == expected
         }
     }
 

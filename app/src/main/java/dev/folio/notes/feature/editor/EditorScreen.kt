@@ -29,7 +29,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -111,8 +113,19 @@ fun EditorScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     val density = LocalDensity.current
 
-    val titleState = rememberTextFieldState(initialText = uiState.title)
-    val bodyState = rememberTextFieldState(initialText = uiState.bodyMarkdown)
+    // Room and the retained ViewModel own the document. Android's saved-instance
+    // bundle travels over Binder and must never contain the body or its edit history.
+    val titleState = rememberSaveable(uiState.noteId, saver = listSaver(
+        save = { listOf(it.selection.start, it.selection.end) },
+        restore = { offsets ->
+            val title = uiState.title
+            val selection = TextRange(offsets[0].coerceIn(0, title.length), offsets[1].coerceIn(0, title.length))
+            TextFieldState(title, selection)
+        },
+    )) { TextFieldState(uiState.title) }
+    val bodyState = remember(viewModel) {
+        TextFieldState(uiState.bodyMarkdown, TextRange(uiState.bodySelection.start, uiState.bodySelection.end))
+    }
 
     val bodyFocusRequester = remember { FocusRequester() }
     val scrollState = rememberScrollState()
