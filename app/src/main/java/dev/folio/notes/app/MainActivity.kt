@@ -3,7 +3,11 @@ package dev.folio.notes.app
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -19,12 +23,39 @@ import dev.folio.notes.design.isDarkThemeFor
 import dev.folio.notes.reminders.ReminderIntents
 import kotlinx.coroutines.flow.MutableStateFlow
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
     private val pendingOpenNoteId = MutableStateFlow<String?>(null)
 
+    private val privacyGeneration = MutableStateFlow(0L)
+    val privateSurfaceGeneration: kotlinx.coroutines.flow.StateFlow<Long> get() = privacyGeneration
+
+    private val screenOff = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_SCREEN_OFF) lockPrivateNotes()
+        }
+    }
+
+    private fun lockPrivateNotes() {
+        val container = (application as FolioApplication).container
+        privacyGeneration.value++
+        container.vault.lock()
+        container.privateWrites.retry()
+    }
+
+    override fun onStop() {
+        if (!isChangingConfigurations) lockPrivateNotes()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        unregisterReceiver(screenOff)
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ContextCompat.registerReceiver(this, screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
         enableEdgeToEdge()
         handleIntent(intent)
 
