@@ -153,6 +153,7 @@ fun SettingsScreen(
                     icon = AppIcons.Palette,
                     position = GroupPosition.Middle,
                     enabled = dynamicSupported,
+                    checked = dynamicActive,
                     onClick = { scope.launch { appearanceStore.setUseDynamicColor(!dynamicActive) } },
                     trailing = { Switch(checked = dynamicActive, onCheckedChange = null, enabled = dynamicSupported) },
                 )

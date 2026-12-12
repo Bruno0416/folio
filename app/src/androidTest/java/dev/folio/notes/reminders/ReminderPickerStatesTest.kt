@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -118,10 +120,15 @@ class ReminderPickerStatesTest {
         node(R.string.reminder_action_schedule).assertIsEnabled()
         capture("01-create")
         open(R.string.reminder_early_none)
+        node(R.string.reminder_early_none).assertIsSelected()
+        ui.onNodeWithContentDescription(context.getString(R.string.cd_back)).performClick()
+        node(R.string.reminder_action_schedule).assertExists()
+        open(R.string.reminder_early_none)
         capture("04-intervals")
         open(R.string.reminder_early_custom)
         node(R.string.reminder_amount_error).assertIsDisplayed()
         node(R.string.action_confirm).assertIsNotEnabled()
+        node(R.string.reminder_action_schedule).assertDoesNotExist()
         capture("05-custom")
         ui.onNode(hasSetTextAction()).performTextReplacement("30")
         click(R.string.action_confirm)
@@ -174,6 +181,7 @@ class ReminderPickerStatesTest {
         capture("13-overdue")
         open(R.string.reminder_action_remove)
         node(R.string.reminder_remove_title).assertIsDisplayed()
+        node(R.string.reminder_reschedule).assertDoesNotExist()
         capture("14-remove")
         click(R.string.action_cancel)
         ui.runOnIdle { assertEquals(0, cancellations) }

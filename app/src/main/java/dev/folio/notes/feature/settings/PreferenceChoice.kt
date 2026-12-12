@@ -12,13 +12,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Surface
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
@@ -46,25 +54,33 @@ internal fun PreferenceRow(
     position: GroupPosition,
     enabled: Boolean,
     onClick: () -> Unit,
+    checked: Boolean? = null,
     trailing: @Composable () -> Unit,
 ) {
-    val top = if (position == GroupPosition.First) 20.dp else 4.dp
-    val bottom = if (position == GroupPosition.Last) 20.dp else 4.dp
-    ListItem(
-        modifier = Modifier.clip(RoundedCornerShape(top, top, bottom, bottom)).clickable(enabled, onClick = onClick),
-        headlineContent = { Text(title, style = MaterialTheme.typography.titleSmall) },
-        supportingContent = { Text(value, style = MaterialTheme.typography.bodySmall) },
-        leadingContent = {
+    val top = if (position == GroupPosition.First) 24.dp else 4.dp
+    val bottom = if (position == GroupPosition.Last) 24.dp else 4.dp
+    val shape = RoundedCornerShape(top, top, bottom, bottom)
+    val action = if (checked == null) Modifier.clickable(enabled, onClick = onClick)
+        else Modifier.toggleable(checked, enabled = enabled, role = Role.Switch) { onClick() }
+    val largeText = LocalDensity.current.fontScale >= 1.5f
+    Surface(modifier = Modifier.clip(shape).then(action), shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainer) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(36.dp).background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
             }
-        },
-        trailingContent = trailing,
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-    )
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (largeText) trailing()
+            }
+            if (!largeText) trailing()
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,14 +111,19 @@ internal fun <T> PreferenceChoice(
         }
     }
     if (open && enabled) {
-        ModalBottomSheet(onDismissRequest = { open = false }) {
+        val sheet = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+        val scope = rememberCoroutineScope()
+        ModalBottomSheet(sheetState = sheet, onDismissRequest = { open = false }) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(title, Modifier.padding(horizontal = 24.dp), style = MaterialTheme.typography.titleLarge)
                 options.forEachIndexed { index, option ->
                     ListItem(
                         modifier = Modifier.selectable(selected == option, role = Role.RadioButton) {
-                            open = false
                             onSelect(option)
+                            scope.launch {
+                                sheet.hide()
+                                open = false
+                            }
                         },
                         headlineContent = { Text(stringResource(labels[index])) },
                         trailingContent = { RadioButton(selected == option, onClick = null) },

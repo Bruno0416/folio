@@ -1,14 +1,31 @@
 package dev.folio.notes.feature.reminders.ui
 
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.ListItem
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import dev.folio.notes.design.AppIcons
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.material3.TimeInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
 import dev.folio.notes.core.model.ReminderDeliveryState
 import dev.folio.notes.reminders.ReminderIntents
 import kotlinx.coroutines.delay
@@ -34,14 +51,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -139,6 +156,14 @@ fun ReminderPickerSheet(
     val errorEmptyMsg = stringResource(R.string.reminder_error_empty_note)
     val errorPastMsg = stringResource(R.string.reminder_error_past)
 
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+
+    suspend fun finishSchedule(message: String) {
+        onResultMessage(message)
+        sheetState.hide()
+        onDismiss()
+    }
+
     suspend fun performSchedule(triggerMillis: Long) {
         if (saving) return
         saving = true
@@ -147,12 +172,10 @@ fun ReminderPickerSheet(
             when (val result = reminderService.scheduleReminder(noteId, triggerMillis, zoneId, earlyMinutes)) {
                 is ReminderScheduleResult.Scheduled -> {
                     val formatted = FolioDateTimeFormatter.formatReminderInstant(result.reminder.triggerAtEpochMillis, zoneId)
-                    onResultMessage(resources.getString(R.string.reminder_saved_scheduled, formatted))
-                    onDismiss()
+                    finishSchedule(resources.getString(R.string.reminder_saved_scheduled, formatted))
                 }
                 is ReminderScheduleResult.SavedWithoutNotification -> {
-                    onResultMessage(savedNoNotifMsg)
-                    onDismiss()
+                    finishSchedule(savedNoNotifMsg)
                 }
                 ReminderScheduleResult.NoteMissingOrEmpty -> {
                     errorMessage = errorEmptyMsg
@@ -178,14 +201,15 @@ fun ReminderPickerSheet(
         }
     }
 
-    val dateFormatter = remember {
-        DateTimeFormatter.ofPattern("EEE, d MMM yyyy", Locale.forLanguageTag("es"))
-    }
+    val currentYear = Instant.ofEpochMilli(clock.nowEpochMillis()).atZone(zoneId).year
+    val shortDate = remember { DateTimeFormatter.ofPattern("EEE, d MMM", Locale.forLanguageTag("es")) }
+    val fullDate = remember { DateTimeFormatter.ofPattern("EEE, d MMM yyyy", Locale.forLanguageTag("es")) }
+    fun formatDate(date: LocalDate) = date.format(if (date.year == currentYear) shortDate else fullDate)
     val timeFormatter = remember {
         DateTimeFormatter.ofPattern("HH:mm", Locale.forLanguageTag("es"))
     }
 
-    var now by remember { mutableStateOf(clock.nowEpochMillis()) }
+    var now by remember { mutableLongStateOf(clock.nowEpochMillis()) }
     val earlyAt = earlyMinutes?.let { minutes -> resolvedInstantMillis?.minus(minutes * 60_000L) }
     LaunchedEffect(resolvedInstantMillis, earlyAt, existingReminder?.triggerAtEpochMillis) {
         now = clock.nowEpochMillis()
@@ -201,7 +225,10 @@ fun ReminderPickerSheet(
     val alreadySent = existingReminder?.earlyDeliveryState == ReminderDeliveryState.NOTIFICATION_POSTED &&
         existingReminder.triggerAtEpochMillis == resolvedInstantMillis && existingReminder.earlyMinutes == earlyMinutes
     val earlyPast = earlyAt != null && earlyAt <= now && !alreadySent && !mainPast
-    fun format(instant: Long) = FolioDateTimeFormatter.formatReminderInstant(instant, zoneId)
+    fun format(instant: Long): String {
+        val local = Instant.ofEpochMilli(instant).atZone(zoneId)
+        return "${formatDate(local.toLocalDate())} · ${local.format(timeFormatter)}"
+    }
     val canSchedule = !saving && resolvedInstantMillis != null && !mainPast && !earlyPast
     val schedule = {
         if (canSchedule) {
@@ -209,33 +236,74 @@ fun ReminderPickerSheet(
         }
         Unit
     }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = { if (showIntervals) showIntervals = false else onDismiss() },
+    val colors = MaterialTheme.colorScheme
+    val largeText = LocalDensity.current.fontScale >= 1.5f
+    val dialogVisible = showRemoval || showCustom || showDatePicker || showTimePicker
+    if (!dialogVisible) ModalBottomSheet(
+        onDismissRequest = {
+            if (showIntervals) {
+                showIntervals = false
+                scope.launch { sheetState.show() }
+            } else onDismiss()
+        },
         sheetState = sheetState,
+        containerColor = colors.surfaceContainerLow,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        dragHandle = {
+            Box(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 14.dp), contentAlignment = Alignment.Center) {
+                Surface(Modifier.width(36.dp).height(4.dp), shape = RoundedCornerShape(2.dp), color = colors.outlineVariant) {}
+            }
+        },
     ) {
         if (showIntervals) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-                Text(stringResource(R.string.reminder_early_label), style = MaterialTheme.typography.titleLarge)
-                for (option in presets + -1) {
-                    val selected = option == interval || (option == -1 && interval !in presets)
-                    ListItem(
-                        headlineContent = { Text(earlyIntervalLabel(option)) },
-                        trailingContent = { RadioButton(selected, onClick = null) },
-                        modifier = Modifier.clickable {
-                            if (option == -1) showCustom = true else interval = option
-                            showIntervals = false
-                        },
-                    )
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp).padding(bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { showIntervals = false }) {
+                        Icon(AppIcons.ArrowBack, stringResource(R.string.cd_back))
+                    }
+                    Text(stringResource(R.string.reminder_early_label), style = MaterialTheme.typography.titleLarge)
+                }
+                Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    for (option in presets + -1) {
+                        val selected = option == interval || (option == -1 && interval !in presets)
+                        val top = if (option == 0) 20.dp else 4.dp
+                        val bottom = if (option == -1) 20.dp else 4.dp
+                        val shape = RoundedCornerShape(top, top, bottom, bottom)
+                        Surface(
+                            color = if (selected) colors.primaryContainer else colors.surfaceVariant,
+                            contentColor = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                            shape = shape,
+                            modifier = Modifier.clip(shape).selectable(selected, role = Role.RadioButton) {
+                                if (option == -1) showCustom = true else interval = option
+                                showIntervals = false
+                            },
+                        ) {
+                            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Text(earlyIntervalLabel(option), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                                if (selected) Icon(AppIcons.Check, null, Modifier.size(20.dp))
+                                if (option == -1) Icon(AppIcons.OpenChoice, null, Modifier.size(20.dp))
+                            }
+                        }
+                    }
                 }
             }
         } else Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp).padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = 20.dp).padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(AppIcons.Schedule, null, tint = MaterialTheme.colorScheme.primary)
+                Surface(Modifier.size(36.dp), shape = RoundedCornerShape(12.dp),
+                    color = colors.primaryContainer) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(AppIcons.Schedule, null, Modifier.size(20.dp))
+                    }
+                }
                 Text(stringResource(when {
                     overdue -> R.string.reminder_overdue_title
                     existingReminder != null -> R.string.reminder_edit_title
@@ -252,7 +320,7 @@ fun ReminderPickerSheet(
                     }),
                     stringResource(if (channel) R.string.reminder_channel_detail else R.string.reminder_permission_detail),
                 ) {
-                    TextButton(onClick = {
+                    Button(colors = ButtonDefaults.buttonColors(containerColor = colors.error), onClick = {
                         val action = if (channel) Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS else Settings.ACTION_APP_NOTIFICATION_SETTINGS
                         context.startActivity(Intent(action).apply {
                             putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
@@ -269,108 +337,48 @@ fun ReminderPickerSheet(
                 )
             }
             if (earlyPast) {
-                ReminderPanel(stringResource(R.string.reminder_invalid_early), stringResource(R.string.reminder_invalid_early_detail, format(earlyAt))) {
-                    TextButton(onClick = { showIntervals = true }) { Text(stringResource(R.string.reminder_change_advance)) }
+                ReminderPanel(stringResource(R.string.reminder_invalid_early), stringResource(R.string.reminder_invalid_early_detail, format(earlyAt)), advanceWarning = true) {
+                    Button(onClick = { showIntervals = true }) { Text(stringResource(R.string.reminder_change_advance)) }
                     TextButton(onClick = { interval = 0 }) { Text(stringResource(R.string.reminder_main_only)) }
                 }
             }
             if (schedulingError) {
                 ReminderPanel(stringResource(R.string.reminder_failed_title), stringResource(R.string.reminder_failed_detail)) {
-                    TextButton(onClick = schedule, enabled = canSchedule) { Text(stringResource(R.string.reminder_retry)) }
+                    Button(colors = ButtonDefaults.buttonColors(containerColor = colors.error), onClick = schedule, enabled = canSchedule) { Text(stringResource(R.string.reminder_retry)) }
                 }
             }
 
-            // Date & Time picker rows
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable {
-                            errorMessage = null
-                            showDatePicker = true
-                        },
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.CalendarToday,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Column {
-                            Text(
-                                text = stringResource(R.string.reminder_pick_date),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = selectedDate.format(dateFormatter),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
-                    }
-                }
-
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable {
-                            errorMessage = null
-                            showTimePicker = true
-                        },
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.AccessTime,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Column {
-                            Text(
-                                text = stringResource(R.string.reminder_pick_time),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = selectedTime.format(timeFormatter),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
-                    }
-                }
+            FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (largeText) 1 else 2,
+                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ReminderTile(
+                    stringResource(R.string.reminder_pick_date), formatDate(selectedDate), mainPast,
+                    Modifier.weight(1.35f), { Icon(AppIcons.CalendarToday, null, Modifier.size(22.dp)) },
+                ) { errorMessage = null; showDatePicker = true }
+                ReminderTile(
+                    stringResource(R.string.reminder_pick_time), selectedTime.format(timeFormatter), mainPast,
+                    Modifier.weight(1f), { Icon(AppIcons.AccessTime, null, Modifier.size(22.dp)) },
+                ) { errorMessage = null; showTimePicker = true }
             }
-
-            ListItem(
-                modifier = Modifier.clip(RoundedCornerShape(16.dp)).clickable { showIntervals = true },
-                headlineContent = { Text(stringResource(R.string.reminder_early_label)) },
-                supportingContent = {
-                    val label = earlyIntervalLabel(interval)
-                    Text(if (alreadySent) stringResource(R.string.reminder_sent_value, label) else label)
+            Surface(
+                onClick = { showIntervals = true },
+                shape = RoundedCornerShape(20.dp),
+                color = when {
+                    interval > 0 && !mainPast && !alreadySent -> colors.primaryContainer
+                    else -> colors.surfaceContainerHigh
                 },
-                leadingContent = { Icon(AppIcons.Schedule, null) },
-                trailingContent = { Icon(AppIcons.OpenChoice, null) },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-            )
+            ) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(AppIcons.Schedule, null, Modifier.size(20.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.reminder_early_label), style = MaterialTheme.typography.titleSmall)
+                        val label = earlyIntervalLabel(interval)
+                        Text(if (alreadySent) stringResource(R.string.reminder_sent_value, label) else label,
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                    Icon(AppIcons.OpenChoice, null, Modifier.size(18.dp))
+                }
+            }
 
             // DST gap or overlap clarification
             when (resolution) {
@@ -445,7 +453,7 @@ fun ReminderPickerSheet(
 
             if (!mainPast && !earlyPast && resolvedInstantMillis != null && (existingReminder != null ||
                     earlyAt != null || selectedDate != initialZoned.toLocalDate() || selectedTime != initialZoned.toLocalTime().withSecond(0).withNano(0))) {
-                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainer) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         ReminderSummary(stringResource(R.string.reminder_main_label),
                             if (alreadySent) stringResource(R.string.reminder_main_pending, format(resolvedInstantMillis)) else format(resolvedInstantMillis))
@@ -476,18 +484,20 @@ fun ReminderPickerSheet(
                 )
             }
 
-            // Actions
-            Row(
+            // Keep both actions readable when accessibility text needs the full row.
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
+                maxItemsInEachRow = if (largeText) 1 else 2,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (existingReminder != null) {
-                    OutlinedButton(
+                    Button(
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.errorContainer, contentColor = colors.onErrorContainer),
                         onClick = { showRemoval = true },
                         enabled = !saving,
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp),
+                        modifier = (if (largeText) Modifier.fillMaxWidth() else Modifier).heightIn(min = 48.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),
                     ) {
                         Icon(
                             imageVector = AppIcons.DeleteOutline,
@@ -530,12 +540,18 @@ fun ReminderPickerSheet(
                 else stringResource(R.string.reminder_remove_both_detail, main, earlyIntervalLabel(minutes))) },
             dismissButton = { TextButton(onClick = { showRemoval = false }) { Text(stringResource(R.string.action_cancel)) } },
             confirmButton = {
-                TextButton(onClick = {
-                    showRemoval = false
-                    scope.launch {
-                        reminderService.cancelReminder(noteId)
-                        onResultMessage(removedMsg)
-                        onDismiss()
+                Button(enabled = !saving, colors = ButtonDefaults.buttonColors(containerColor = colors.error, contentColor = colors.onError), onClick = {
+                    if (!saving) {
+                        saving = true
+                        scope.launch {
+                            try {
+                                reminderService.cancelReminder(noteId)
+                                onResultMessage(removedMsg)
+                                onDismiss()
+                            } finally {
+                                saving = false
+                            }
+                        }
                     }
                 }) { Text(stringResource(R.string.reminder_remove_confirm)) }
             },
@@ -554,7 +570,7 @@ fun ReminderPickerSheet(
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
-                TextButton(
+                Button(
                     onClick = {
                         datePickerState.selectedDateMillis?.let { millis ->
                             selectedDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
@@ -576,6 +592,11 @@ fun ReminderPickerSheet(
     }
 
     if (showTimePicker) {
+        val window = LocalWindowInfo.current.containerSize
+        val density = LocalDensity.current
+        val safeInsets = WindowInsets.safeDrawing
+        val safeHeight = window.height - safeInsets.getTop(density) - safeInsets.getBottom(density)
+        val compactClock = with(density) { safeHeight.toDp() < 500.dp || window.width.toDp() < 350.dp || fontScale > 1.3f }
         val timePickerState = rememberTimePickerState(
             initialHour = selectedTime.hour,
             initialMinute = selectedTime.minute,
@@ -583,10 +604,16 @@ fun ReminderPickerSheet(
         )
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
-            title = { Text(text = stringResource(R.string.reminder_pick_time)) },
-            text = { TimePicker(state = timePickerState) },
+            title = { Text(text = stringResource(R.string.reminder_time_24h)) },
+            text = {
+                if (compactClock) {
+                    TimeInput(state = timePickerState)
+                } else {
+                    TimePicker(state = timePickerState)
+                }
+            },
             confirmButton = {
-                TextButton(
+                Button(
                     onClick = {
                         selectedTime = LocalTime.of(timePickerState.hour, timePickerState.minute)
                         showTimePicker = false
@@ -605,12 +632,31 @@ fun ReminderPickerSheet(
 }
 
 @Composable
-private fun ReminderPanel(title: String, message: String, actions: @Composable () -> Unit = {}) {
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.errorContainer) {
+private fun ReminderTile(label: String, value: String, error: Boolean, modifier: Modifier,
+    icon: @Composable () -> Unit, onClick: () -> Unit) {
+    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(16.dp),
+        color = if (error) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Row(Modifier.heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            icon()
+            Column {
+                Text(label, style = MaterialTheme.typography.labelSmall)
+                Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReminderPanel(title: String, message: String, advanceWarning: Boolean = false, actions: @Composable () -> Unit = {}) {
+    Surface(shape = RoundedCornerShape(16.dp), color = if (advanceWarning) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.errorContainer) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(AppIcons.Warning, null, Modifier.size(20.dp))
+                Text(title, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleSmall)
+            }
             Text(message, style = MaterialTheme.typography.bodySmall)
-            Row { actions() }
+            FlowRow { actions() }
         }
     }
 }
@@ -619,7 +665,7 @@ private fun ReminderPanel(title: String, message: String, actions: @Composable (
 private fun ReminderSummary(label: String, value: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
-        Text(value, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+        Text(value, Modifier.weight(1.2f), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.End, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -644,18 +690,32 @@ private fun CustomIntervalDialog(initial: Int, trigger: Long?, now: Long, onCanc
                         if (minutes == null) Text(stringResource(R.string.reminder_amount_error))
                         else if (trigger != null && trigger - minutes * 60_000L <= now) Text(stringResource(R.string.reminder_early_past))
                     },
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for (value in listOf(1, 60, 1440)) {
-                        FilterChip(selected = unit == value, onClick = { unit = value }, label = { Text(stringResource(unitLabel(value))) })
+                val colors = MaterialTheme.colorScheme
+                Surface(color = colors.surfaceContainer, shape = RoundedCornerShape(16.dp)) {
+                    FlowRow(Modifier.fillMaxWidth().selectableGroup().padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        for (value in listOf(1, 60, 1440)) {
+                            val selected = unit == value
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (selected) colors.primaryContainer else colors.surfaceContainer,
+                                modifier = Modifier.clip(RoundedCornerShape(12.dp)).selectable(
+                                    selected, role = Role.RadioButton, onClick = { unit = value }),
+                            ) {
+                                Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp),
+                                    contentAlignment = Alignment.Center) {
+                                    Text(stringResource(unitLabel(value)), style = MaterialTheme.typography.labelLarge)
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) } },
-        confirmButton = { TextButton(onClick = { minutes?.let(onConfirm) }, enabled = minutes != null) {
+        confirmButton = { Button(onClick = { minutes?.let(onConfirm) }, enabled = minutes != null) {
             Text(stringResource(R.string.action_confirm))
         } },
     )

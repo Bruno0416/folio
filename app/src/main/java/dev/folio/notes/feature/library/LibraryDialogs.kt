@@ -18,6 +18,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -42,6 +46,30 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+private fun LibraryActionSheet(onDismiss: () -> Unit, content: @Composable (finish: (() -> Unit) -> Unit) -> Unit) {
+    val state = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val scope = rememberCoroutineScope()
+    var closing by remember { mutableStateOf(false) }
+    ModalBottomSheet(sheetState = state, onDismissRequest = onDismiss) {
+        content { action ->
+            if (!closing) {
+                closing = true
+                scope.launch {
+                    try {
+                        state.hide()
+                        onDismiss()
+                        action()
+                    } finally {
+                        closing = false
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
 fun NoteActionsBottomSheet(
     note: NoteSummary,
     onDismiss: () -> Unit,
@@ -54,10 +82,11 @@ fun NoteActionsBottomSheet(
     onRestore: () -> Unit,
     onDeletePermanently: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    LibraryActionSheet(onDismiss) { finish ->
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp),
         ) {
             val (displayTitle, _) = note.displayTitleAndPreview()
@@ -71,45 +100,30 @@ fun NoteActionsBottomSheet(
                 SheetActionItem(
                     icon = AppIcons.RestoreFromTrash,
                     label = stringResource(R.string.action_restore),
-                    onClick = {
-                        onDismiss()
-                        onRestore()
-                    },
+                    onClick = { finish(onRestore) },
                 )
                 SheetActionItem(
                     icon = AppIcons.DeleteForever,
                     label = stringResource(R.string.action_delete_permanently),
                     isDestructive = true,
-                    onClick = {
-                        onDismiss()
-                        onDeletePermanently()
-                    },
+                    onClick = { finish(onDeletePermanently) },
                 )
             } else if (note.isArchived) {
                 SheetActionItem(
                     icon = AppIcons.Unarchive,
                     label = stringResource(R.string.action_unarchive),
-                    onClick = {
-                        onDismiss()
-                        onToggleArchive()
-                    },
+                    onClick = { finish(onToggleArchive) },
                 )
                 SheetActionItem(
                     icon = AppIcons.NotificationsActive,
                     label = stringResource(R.string.action_reminder),
-                    onClick = {
-                        onDismiss()
-                        onReminder()
-                    },
+                    onClick = { finish(onReminder) },
                 )
                 SheetActionItem(
                     icon = AppIcons.Delete,
                     label = stringResource(R.string.action_move_to_trash),
                     isDestructive = true,
-                    onClick = {
-                        onDismiss()
-                        onMoveToTrash()
-                    },
+                    onClick = { finish(onMoveToTrash) },
                 )
             } else {
                 SheetActionItem(
@@ -119,10 +133,7 @@ fun NoteActionsBottomSheet(
                     } else {
                         stringResource(R.string.action_pin)
                     },
-                    onClick = {
-                        onDismiss()
-                        onTogglePin()
-                    },
+                    onClick = { finish(onTogglePin) },
                 )
                 SheetActionItem(
                     icon = if (note.isFavorite) AppIcons.Star else AppIcons.StarOutline,
@@ -131,43 +142,28 @@ fun NoteActionsBottomSheet(
                     } else {
                         stringResource(R.string.action_favorite)
                     },
-                    onClick = {
-                        onDismiss()
-                        onToggleFavorite()
-                    },
+                    onClick = { finish(onToggleFavorite) },
                 )
                 SheetActionItem(
                     icon = AppIcons.DriveFileMove,
                     label = stringResource(R.string.action_move_folder),
-                    onClick = {
-                        onDismiss()
-                        onMoveFolder()
-                    },
+                    onClick = { finish(onMoveFolder) },
                 )
                 SheetActionItem(
                     icon = AppIcons.NotificationsActive,
                     label = stringResource(R.string.action_reminder),
-                    onClick = {
-                        onDismiss()
-                        onReminder()
-                    },
+                    onClick = { finish(onReminder) },
                 )
                 SheetActionItem(
                     icon = AppIcons.Archive,
                     label = stringResource(R.string.action_archive),
-                    onClick = {
-                        onDismiss()
-                        onToggleArchive()
-                    },
+                    onClick = { finish(onToggleArchive) },
                 )
                 SheetActionItem(
                     icon = AppIcons.Delete,
                     label = stringResource(R.string.action_move_to_trash),
                     isDestructive = true,
-                    onClick = {
-                        onDismiss()
-                        onMoveToTrash()
-                    },
+                    onClick = { finish(onMoveToTrash) },
                 )
             }
         }
@@ -218,7 +214,7 @@ fun MoveToFolderSheet(
     onDismiss: () -> Unit,
 ) {
     val unfiledName = stringResource(R.string.scope_unfiled)
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    LibraryActionSheet(onDismiss) { finish ->
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -235,10 +231,7 @@ fun MoveToFolderSheet(
                         icon = AppIcons.FolderOff,
                         label = unfiledName,
                         selected = currentFolderId == null,
-                        onClick = {
-                            onSelectFolder(null, unfiledName)
-                            onDismiss()
-                        },
+                        onClick = { finish { onSelectFolder(null, unfiledName) } },
                     )
                 }
                 items(folders, key = { it.folder.id }) { item ->
@@ -246,10 +239,7 @@ fun MoveToFolderSheet(
                         icon = AppIcons.Folder,
                         label = item.folder.name,
                         selected = currentFolderId == item.folder.id,
-                        onClick = {
-                            onSelectFolder(item.folder.id, item.folder.name)
-                            onDismiss()
-                        },
+                        onClick = { finish { onSelectFolder(item.folder.id, item.folder.name) } },
                     )
                 }
             }

@@ -41,7 +41,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -1132,7 +1131,8 @@ private fun FolioNavigationDrawerContent(
     onOpenSettings: () -> Unit,
 ) {
     ModalDrawerSheet(
-        modifier = Modifier.width(304.dp),
+        modifier = Modifier.width(308.dp),
+        drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
             modifier = Modifier
@@ -1187,7 +1187,7 @@ private fun FolioNavigationDrawerContent(
             )
 
 
-            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+            Spacer(Modifier.height(16.dp))
 
             // Personal folders header + inline create button
             Row(
@@ -1199,7 +1199,7 @@ private fun FolioNavigationDrawerContent(
                 Text(
                     text = stringResource(R.string.drawer_folders_header),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(
@@ -1304,7 +1304,7 @@ private fun FolioNavigationDrawerContent(
                 )
             }
 
-            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+            Spacer(Modifier.height(16.dp))
 
             DrawerHeading(stringResource(R.string.drawer_application))
             DrawerScopeItem(
@@ -1324,19 +1324,21 @@ private fun FolioNavigationDrawerContent(
 @Composable
 private fun DrawerHeading(title: String) {
     Text(title, Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 }
 
 private fun drawerItemShape(first: Boolean, last: Boolean): RoundedCornerShape {
-    val top = if (first) 20.dp else 4.dp
-    val bottom = if (last) 20.dp else 4.dp
+    val top = if (first) 24.dp else 4.dp
+    val bottom = if (last) 24.dp else 4.dp
     return RoundedCornerShape(top, top, bottom, bottom)
 }
 
 @Composable
 private fun drawerItemColors() = NavigationDrawerItemDefaults.colors(
-    unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+    unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+    selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
 )
 
 @Composable
