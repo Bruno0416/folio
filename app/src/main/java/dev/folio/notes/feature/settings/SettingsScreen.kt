@@ -53,6 +53,8 @@ import dev.folio.notes.core.model.ManualPalette
 import dev.folio.notes.core.model.ThemeMode
 import dev.folio.notes.design.LocalFolioSpacing
 import dev.folio.notes.design.supportsDynamicColor
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,6 +62,7 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     appearanceStore: AppearanceStore,
     onNavigateBack: () -> Unit,
+    onOpenSecurity: (() -> Unit)? = null,
 ) {
     val settings by appearanceStore.settings.collectAsStateWithLifecycle()
     val loadError by appearanceStore.loadError.collectAsStateWithLifecycle()
@@ -95,7 +98,7 @@ fun SettingsScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(LocalFolioSpacing.current.sectionHeaderToContent),
         ) {
             if (loadError != null) {
                 Surface(
@@ -129,7 +132,7 @@ fun SettingsScreen(
             }
 
             // Live miniature preview
-            SettingsSectionHeader(title = stringResource(R.string.settings_preview_section))
+            SettingsSectionHeader(title = stringResource(R.string.settings_preview_section), first = true)
             AppearanceLivePreview(settings = settings)
 
             // Appearance section
@@ -215,6 +218,19 @@ fun SettingsScreen(
                 )
             }
 
+            if (onOpenSecurity != null) {
+                SettingsSectionHeader(title = stringResource(R.string.settings_security_title))
+                PreferenceRow(
+                    title = stringResource(R.string.drawer_locked),
+                    value = stringResource(R.string.settings_security_summary),
+                    icon = AppIcons.Lock,
+                    position = GroupPosition.Single,
+                    enabled = true,
+                    onClick = onOpenSecurity,
+                    trailing = { Icon(AppIcons.OpenChoice, null) },
+                )
+            }
+
             Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -248,12 +264,12 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SettingsSectionHeader(title: String) {
+private fun SettingsSectionHeader(title: String, first: Boolean = false) {
     Text(
         text = title,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 4.dp),
+        modifier = Modifier.padding(start = 4.dp, top = if (first) 0.dp else LocalFolioSpacing.current.sectionToNextHeader - LocalFolioSpacing.current.sectionHeaderToContent).semantics { heading() },
     )
 }
 

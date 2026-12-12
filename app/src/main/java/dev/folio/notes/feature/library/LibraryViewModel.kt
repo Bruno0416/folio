@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -62,50 +62,31 @@ class LibraryViewModel(
             initialValue = emptyList(),
         )
 
-    private var lastValidContent: LibraryContentState.Content? = null
+    // Keep the visible library observed during search so Back can display its current
+    // contents immediately, including changes made in the editor or the vault.
+    val contentState: StateFlow<LibraryContentState> = combine(_currentScope, _retryTrigger) { scope, _ -> scope }
+        .flatMapLatest { scope -> observeContent(scope, "") }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryContentState.InitialLoading)
 
-    val contentState: StateFlow<LibraryContentState> = combine(
-        _currentScope,
-        _searchQuery,
-        _isSearchActive,
-        _retryTrigger,
-    ) { scope, query, searchActive, _ ->
-        Triple(scope, if (searchActive) query else "", searchActive)
-    }.flatMapLatest { (scope, effectiveQuery, searchActive) ->
-        notesRepository.observeNotes(scope, effectiveQuery)
-            .map<List<NoteSummary>, LibraryContentState> { notes ->
-                if (notes.isEmpty()) {
-                    lastValidContent = null
-                    if (searchActive && effectiveQuery.isNotBlank()) {
-                        LibraryContentState.EmptySearch(effectiveQuery)
-                    } else {
-                        LibraryContentState.Empty
-                    }
-                } else {
-                    val content = buildContent(scope, notes)
-                    lastValidContent = content
-                    content
-                }
+    internal data class SearchResult(val scope: NoteScope, val query: String, val state: LibraryContentState)
+
+    internal val searchResult = combine(_currentScope, _searchQuery, _isSearchActive, _retryTrigger) {
+            scope, query, active, _ -> scope to if (active) query else ""
+        }
+        .flatMapLatest { (scope, query) ->
+            if (query.isBlank()) flowOf(null)
+            else observeContent(scope, query).map { state -> SearchResult(scope, query, state) }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private fun observeContent(scope: NoteScope, query: String) =
+        notesRepository.observeNotes(scope, query).map<List<NoteSummary>, LibraryContentState> { notes ->
+            when {
+                notes.isNotEmpty() -> buildContent(scope, notes)
+                query.isNotBlank() -> LibraryContentState.EmptySearch(query)
+                else -> LibraryContentState.Empty
             }
-            .onStart {
-                val prev = lastValidContent
-                if (prev != null) {
-                    emit(prev.copy(isRefreshing = true))
-                }
-            }
-            .catch { throwable ->
-                emit(
-                    LibraryContentState.Error(
-                        message = throwable.message ?: "Error",
-                        previousContent = lastValidContent,
-                    )
-                )
-            }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = LibraryContentState.InitialLoading,
-    )
+        }.catch { failure -> emit(LibraryContentState.Error(failure.message.orEmpty())) }
 
     private fun buildContent(
         scope: NoteScope,
@@ -142,7 +123,6 @@ class LibraryViewModel(
 
     fun selectScope(scope: NoteScope) {
         if (_currentScope.value != scope) {
-            lastValidContent = null
             _anchorNoteId.value = null
             _currentScope.value = scope
         }
@@ -174,7 +154,7 @@ class LibraryViewModel(
     }
 
     fun updateAnchorNoteId(noteId: String?) {
-        _anchorNoteId.value = noteId
+        if (!_isSearchActive.value) _anchorNoteId.value = noteId
     }
 
     fun setLayoutMode(mode: LibraryLayoutMode) {

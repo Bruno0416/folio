@@ -44,7 +44,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.folio.notes.design.AppIcons
 
-internal enum class GroupPosition { First, Middle, Last }
+internal enum class GroupPosition { Single, First, Middle, Last }
 
 @Composable
 internal fun PreferenceRow(
@@ -57,8 +57,8 @@ internal fun PreferenceRow(
     checked: Boolean? = null,
     trailing: @Composable () -> Unit,
 ) {
-    val top = if (position == GroupPosition.First) 24.dp else 4.dp
-    val bottom = if (position == GroupPosition.Last) 24.dp else 4.dp
+    val top = if (position == GroupPosition.First || position == GroupPosition.Single) 24.dp else 4.dp
+    val bottom = if (position == GroupPosition.Last || position == GroupPosition.Single) 24.dp else 4.dp
     val shape = RoundedCornerShape(top, top, bottom, bottom)
     val action = if (checked == null) Modifier.clickable(enabled, onClick = onClick)
         else Modifier.toggleable(checked, enabled = enabled, role = Role.Switch) { onClick() }

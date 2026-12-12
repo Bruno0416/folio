@@ -172,6 +172,42 @@ class LibraryViewModelTest {
         job.cancel()
     }
 
+    @Test
+    fun changingSearchQueryKeepsOriginalAnchorAndCancelsOldResults() = runTest {
+        val library = MutableStateFlow(listOf(fakeSummary(id = "a", title = "Alpha")))
+        val firstQuery = MutableStateFlow<List<NoteSummary>>(emptyList())
+        val secondQuery = MutableStateFlow(listOf(fakeSummary(id = "b", title = "Beta")))
+        val repo = object : NotesRepository by FakeNotesRepo(library) {
+            override fun observeNotes(scope: NoteScope, query: String): Flow<List<NoteSummary>> = when (query) {
+                "alpha" -> firstQuery
+                "beta" -> secondQuery
+                else -> library
+            }
+        }
+        val vm = LibraryViewModel(repo, FakeFoldersRepo(), FakeReminderService(), FakeAppearanceStore(), FakeClock(0))
+        val job = backgroundScope.launch { vm.searchResult.collect { } }
+        val browsing = backgroundScope.launch { vm.contentState.collect { } }
+        vm.updateAnchorNoteId("anchor")
+        vm.openSearch()
+        vm.updateSearchQuery("alpha")
+        advanceUntilIdle()
+        vm.updateSearchQuery("beta")
+        vm.updateAnchorNoteId("b")
+        advanceUntilIdle()
+        firstQuery.value = listOf(fakeSummary(id = "stale", title = "Old result"))
+        advanceUntilIdle()
+        val result = requireNotNull(vm.searchResult.value)
+        assertEquals("beta", result.query)
+        assertEquals("b", (result.state as LibraryContentState.Content).otherNotes.single().id)
+        vm.closeSearch()
+        advanceUntilIdle()
+        assertNull(vm.searchResult.value)
+        assertEquals("anchor", vm.anchorNoteId.value)
+        assertEquals("a", (vm.contentState.value as LibraryContentState.Content).otherNotes.single().id)
+        job.cancel()
+        browsing.cancel()
+    }
+
     private fun fakeSummary(
         id: String,
         title: String,

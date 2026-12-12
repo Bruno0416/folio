@@ -4,8 +4,8 @@ import dev.folio.notes.design.AppIcons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import dev.folio.notes.design.FolioMenu
+import dev.folio.notes.design.FolioMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
@@ -66,60 +66,62 @@ fun EditorFormattingToolbar(
                 onClick = { showBlockMenu = true },
                 testTag = EDITOR_TOOLBAR_BLOCK_TAG,
             )
-            DropdownMenu(
+            FolioMenu(
                 expanded = showBlockMenu,
                 onDismissRequest = { showBlockMenu = false },
             ) {
-                BlockMenuItem(
-                    label = stringResource(R.string.editor_format_paragraph),
+                FolioMenuItem(
+                    first = true,
+                    text = { Text(stringResource(R.string.editor_format_paragraph)) },
                     selected = activeFormatting.blockType == MarkdownBlockType.PARAGRAPH,
                     onClick = {
                         showBlockMenu = false
                         onSetBlockType(MarkdownBlockType.PARAGRAPH)
                     },
                 )
-                BlockMenuItem(
-                    label = stringResource(R.string.editor_format_heading_1),
+                FolioMenuItem(
+                    text = { Text(stringResource(R.string.editor_format_heading_1)) },
                     selected = activeFormatting.blockType == MarkdownBlockType.HEADING_1,
                     onClick = {
                         showBlockMenu = false
                         onSetBlockType(MarkdownBlockType.HEADING_1)
                     },
                 )
-                BlockMenuItem(
-                    label = stringResource(R.string.editor_format_heading_2),
+                FolioMenuItem(
+                    text = { Text(stringResource(R.string.editor_format_heading_2)) },
                     selected = activeFormatting.blockType == MarkdownBlockType.HEADING_2,
                     onClick = {
                         showBlockMenu = false
                         onSetBlockType(MarkdownBlockType.HEADING_2)
                     },
                 )
-                BlockMenuItem(
-                    label = stringResource(R.string.editor_format_heading_3),
+                FolioMenuItem(
+                    text = { Text(stringResource(R.string.editor_format_heading_3)) },
                     selected = activeFormatting.blockType == MarkdownBlockType.HEADING_3,
                     onClick = {
                         showBlockMenu = false
                         onSetBlockType(MarkdownBlockType.HEADING_3)
                     },
                 )
-                BlockMenuItem(
-                    label = stringResource(R.string.editor_format_bullet_list),
+                FolioMenuItem(
+                    text = { Text(stringResource(R.string.editor_format_bullet_list)) },
                     selected = activeFormatting.blockType == MarkdownBlockType.BULLET_LIST,
                     onClick = {
                         showBlockMenu = false
                         onSetBlockType(MarkdownBlockType.BULLET_LIST)
                     },
                 )
-                BlockMenuItem(
-                    label = stringResource(R.string.editor_format_ordered_list),
+                FolioMenuItem(
+                    text = { Text(stringResource(R.string.editor_format_ordered_list)) },
                     selected = activeFormatting.blockType == MarkdownBlockType.ORDERED_LIST,
                     onClick = {
                         showBlockMenu = false
                         onSetBlockType(MarkdownBlockType.ORDERED_LIST)
                     },
                 )
-                BlockMenuItem(
-                    label = stringResource(R.string.editor_format_quote),
+                FolioMenuItem(
+                    last = true,
+                    text = { Text(stringResource(R.string.editor_format_quote)) },
                     selected = activeFormatting.blockType == MarkdownBlockType.QUOTE,
                     onClick = {
                         showBlockMenu = false
@@ -175,83 +177,85 @@ fun EditorFormattingToolbar(
                 onClick = { showMoreMenu = true },
                 testTag = EDITOR_TOOLBAR_MORE_TAG,
             )
-            DropdownMenu(
+            FolioMenu(
                 expanded = showMoreMenu,
                 onDismissRequest = { showMoreMenu = false },
             ) {
-                DropdownMenuItem(
+                FolioMenuItem(
+                    first = true,
                     text = { Text(stringResource(R.string.editor_format_heading_1)) },
                     leadingIcon = { Icon(AppIcons.Title, contentDescription = null) },
-                    trailingIcon = activeCheckIcon(activeFormatting.blockType == MarkdownBlockType.HEADING_1),
+                    selected = activeFormatting.blockType == MarkdownBlockType.HEADING_1,
                     onClick = {
                         showMoreMenu = false
                         onSetBlockType(MarkdownBlockType.HEADING_1)
                     },
                 )
-                DropdownMenuItem(
+                FolioMenuItem(
                     text = { Text(stringResource(R.string.editor_format_heading_2)) },
                     leadingIcon = { Icon(AppIcons.Title, contentDescription = null) },
-                    trailingIcon = activeCheckIcon(activeFormatting.blockType == MarkdownBlockType.HEADING_2),
+                    selected = activeFormatting.blockType == MarkdownBlockType.HEADING_2,
                     onClick = {
                         showMoreMenu = false
                         onSetBlockType(MarkdownBlockType.HEADING_2)
                     },
                 )
-                DropdownMenuItem(
+                FolioMenuItem(
                     text = { Text(stringResource(R.string.editor_format_heading_3)) },
                     leadingIcon = { Icon(AppIcons.Title, contentDescription = null) },
-                    trailingIcon = activeCheckIcon(activeFormatting.blockType == MarkdownBlockType.HEADING_3),
+                    selected = activeFormatting.blockType == MarkdownBlockType.HEADING_3,
                     onClick = {
                         showMoreMenu = false
                         onSetBlockType(MarkdownBlockType.HEADING_3)
                     },
                 )
-                DropdownMenuItem(
+                FolioMenuItem(
                     text = { Text(stringResource(R.string.editor_format_bullet_list)) },
                     leadingIcon = { Icon(AppIcons.FormatListBulleted, contentDescription = null) },
-                    trailingIcon = activeCheckIcon(activeFormatting.blockType == MarkdownBlockType.BULLET_LIST),
+                    selected = activeFormatting.blockType == MarkdownBlockType.BULLET_LIST,
                     onClick = {
                         showMoreMenu = false
                         onSetBlockType(MarkdownBlockType.BULLET_LIST)
                     },
                 )
-                DropdownMenuItem(
+                FolioMenuItem(
                     text = { Text(stringResource(R.string.editor_format_ordered_list)) },
                     leadingIcon = { Icon(AppIcons.FormatListNumbered, contentDescription = null) },
-                    trailingIcon = activeCheckIcon(activeFormatting.blockType == MarkdownBlockType.ORDERED_LIST),
+                    selected = activeFormatting.blockType == MarkdownBlockType.ORDERED_LIST,
                     onClick = {
                         showMoreMenu = false
                         onSetBlockType(MarkdownBlockType.ORDERED_LIST)
                     },
                 )
-                DropdownMenuItem(
+                FolioMenuItem(
                     text = { Text(stringResource(R.string.editor_format_quote)) },
                     leadingIcon = { Icon(AppIcons.FormatQuote, contentDescription = null) },
-                    trailingIcon = activeCheckIcon(activeFormatting.blockType == MarkdownBlockType.QUOTE),
+                    selected = activeFormatting.blockType == MarkdownBlockType.QUOTE,
                     onClick = {
                         showMoreMenu = false
                         onSetBlockType(MarkdownBlockType.QUOTE)
                     },
                 )
-                DropdownMenuItem(
+                FolioMenuItem(
                     text = { Text(stringResource(R.string.editor_format_strikethrough)) },
                     leadingIcon = { Icon(AppIcons.FormatStrikethrough, contentDescription = null) },
-                    trailingIcon = activeCheckIcon(activeFormatting.isStrikethrough),
+                    selected = activeFormatting.isStrikethrough,
                     onClick = {
                         showMoreMenu = false
                         onToggleInlineStyle(MarkdownInlineStyle.STRIKETHROUGH)
                     },
                 )
-                DropdownMenuItem(
+                FolioMenuItem(
                     text = { Text(stringResource(R.string.editor_format_inline_code)) },
                     leadingIcon = { Icon(AppIcons.Code, contentDescription = null) },
-                    trailingIcon = activeCheckIcon(activeFormatting.isInlineCode),
+                    selected = activeFormatting.isInlineCode,
                     onClick = {
                         showMoreMenu = false
                         onToggleInlineStyle(MarkdownInlineStyle.INLINE_CODE)
                     },
                 )
-                DropdownMenuItem(
+                FolioMenuItem(
+                    last = true,
                     text = { Text(stringResource(R.string.editor_format_redo)) },
                     leadingIcon = { Icon(AppIcons.Redo, contentDescription = null) },
                     enabled = canRedo,
@@ -298,25 +302,6 @@ private fun ToolbarFormatButton(
             modifier = Modifier.size(22.dp),
         )
     }
-}
-
-@Composable
-private fun BlockMenuItem(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    DropdownMenuItem(
-        text = { Text(label) },
-        trailingIcon = activeCheckIcon(selected),
-        onClick = onClick,
-    )
-}
-
-private fun activeCheckIcon(selected: Boolean): (@Composable () -> Unit)? = if (selected) {
-    { Icon(AppIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
-} else {
-    null
 }
 
 const val EDITOR_TOOLBAR_TAG = "editor_formatting_toolbar"

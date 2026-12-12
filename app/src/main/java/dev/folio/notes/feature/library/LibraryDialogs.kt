@@ -81,6 +81,7 @@ fun NoteActionsBottomSheet(
     onMoveToTrash: () -> Unit,
     onRestore: () -> Unit,
     onDeletePermanently: () -> Unit,
+    onLockNote: () -> Unit,
 ) {
     LibraryActionSheet(onDismiss) { finish ->
         Column(
@@ -96,6 +97,13 @@ fun NoteActionsBottomSheet(
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
 
+            if (!note.isTrashed) {
+                SheetActionItem(
+                    icon = AppIcons.Lock,
+                    label = stringResource(R.string.action_lock_note),
+                    onClick = { finish(onLockNote) },
+                )
+            }
             if (note.isTrashed) {
                 SheetActionItem(
                     icon = AppIcons.RestoreFromTrash,

@@ -5,6 +5,24 @@ import dev.folio.notes.feature.reminders.ui.earlyIntervalLabel
 import dev.folio.notes.feature.reminders.ui.ReminderPickerSheet
 import dev.folio.notes.design.AppIcons
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.bruno0416.motion.MotionNavigation
+import io.github.bruno0416.motion.MotionPreset
+import io.github.bruno0416.motion.rememberMotionSpec
+import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,8 +55,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import dev.folio.notes.design.FolioMenu
+import dev.folio.notes.design.FolioMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -76,7 +94,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -119,7 +136,7 @@ private sealed interface LibraryRowItem {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun LibraryScreen(
     viewModel: LibraryViewModel,
@@ -130,6 +147,8 @@ fun LibraryScreen(
     onCreateNewNote: (folderId: String?, isFavorite: Boolean) -> Unit,
     onOpenNote: (noteId: String) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenLocked: () -> Unit = {},
+    onLockNote: (String) -> Unit = {},
 ) {
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
@@ -138,7 +157,41 @@ fun LibraryScreen(
     val currentScope by viewModel.currentScope.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val isSearchActive by viewModel.isSearchActive.collectAsStateWithLifecycle()
-    val contentState by viewModel.contentState.collectAsStateWithLifecycle()
+    val libraryContent by viewModel.contentState.collectAsStateWithLifecycle()
+    val searchResult by viewModel.searchResult.collectAsStateWithLifecycle()
+    val filtered = isSearchActive && searchQuery.isNotBlank()
+    val contentState = if (filtered) {
+        searchResult?.takeIf { it.scope == currentScope && it.query == searchQuery }?.state
+            ?: LibraryContentState.InitialLoading
+    } else libraryContent
+    val libraryGrid = rememberLazyGridState()
+    val libraryList = rememberLazyListState()
+    val searchGrid = rememberLazyGridState()
+    val searchList = rememberLazyListState()
+    val motion = rememberMotionSpec(MotionPreset.Snappy)
+    val searchBackProgress = remember { Animatable(0f) }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val imeVisible = WindowInsets.isImeVisible
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var hadSearchKeyboard by remember(isSearchActive) { mutableStateOf(false) }
+    var openingNote by remember { mutableStateOf(false) }
+    val openNote: (String) -> Unit = { id ->
+        openingNote = true
+        onOpenNote(id)
+    }
+    LaunchedEffect(imeVisible, isSearchActive) {
+        if (isSearchActive && imeVisible) {
+            hadSearchKeyboard = true
+            openingNote = false
+        } else if (isSearchActive && hadSearchKeyboard && !openingNote &&
+            lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            viewModel.closeSearch()
+        }
+    }
+    fun closeSearch() {
+        viewModel.closeSearch()
+        keyboard?.hide()
+    }
     val folders by viewModel.folders.collectAsStateWithLifecycle()
     val anchorNoteId by viewModel.anchorNoteId.collectAsStateWithLifecycle()
 
@@ -152,13 +205,36 @@ fun LibraryScreen(
     var renameFolderTarget by remember { mutableStateOf<Folder?>(null) }
     var deleteFolderTarget by remember { mutableStateOf<Folder?>(null) }
 
+    var destinationPending by remember { mutableStateOf(false) }
+    var openingLocked by remember { mutableStateOf(false) }
+    fun openSecondaryDestination(navigate: () -> Unit) {
+        if (destinationPending) return
+        destinationPending = true
+        scope.launch {
+            try {
+                drawerState.close()
+                navigate()
+            } finally {
+                destinationPending = false
+                openingLocked = false
+            }
+        }
+    }
+
     val scopeTitle = resolveScopeTitle(currentScope, folders)
 
     BackHandler(enabled = drawerState.isOpen) {
         scope.launch { drawerState.close() }
     }
-    BackHandler(enabled = !drawerState.isOpen && isSearchActive) {
-        viewModel.closeSearch()
+    PredictiveBackHandler(enabled = !drawerState.isOpen && isSearchActive) { events ->
+        try {
+            events.collect { event -> searchBackProgress.snapTo(event.progress) }
+            closeSearch()
+            searchBackProgress.snapTo(0f)
+        } catch (cancelled: CancellationException) {
+            scope.launch { searchBackProgress.animateTo(0f, motion.spatial()) }
+            throw cancelled
+        }
     }
 
     fun showBriefMessage(message: String, undoAction: (() -> Unit)? = null) {
@@ -193,7 +269,8 @@ fun LibraryScreen(
         drawerState = drawerState,
         drawerContent = {
             FolioNavigationDrawerContent(
-                currentScope = currentScope,
+                currentScope = currentScope.takeUnless { openingLocked },
+                lockedSelected = openingLocked,
                 counts = viewModel.counts.collectAsStateWithLifecycle().value,
                 folders = folders,
                 onSelectScope = { selected ->
@@ -203,10 +280,11 @@ fun LibraryScreen(
                 onCreateFolderClick = { showCreateFolderDialog = true },
                 onRenameFolderClick = { folder -> renameFolderTarget = folder },
                 onDeleteFolderClick = { folder -> deleteFolderTarget = folder },
-                onOpenSettings = {
-                    scope.launch {
-                        drawerState.close()
-                        onOpenSettings()
+                onOpenSettings = { openSecondaryDestination(onOpenSettings) },
+                onOpenLocked = {
+                    if (!destinationPending) {
+                        openingLocked = true
+                        openSecondaryDestination(onOpenLocked)
                     }
                 },
             )
@@ -214,77 +292,86 @@ fun LibraryScreen(
     ) {
         Scaffold(
             topBar = {
-                if (isSearchActive) {
-                    LibrarySearchTopBar(
-                        scopeTitle = scopeTitle,
-                        query = searchQuery,
-                        onQueryChange = viewModel::updateSearchQuery,
-                        onClear = viewModel::clearSearchQuery,
-                        onClose = viewModel::closeSearch,
-                    )
-                } else {
-                    val stackTitle = LocalDensity.current.fontScale >= 1.5f
-                    Column {
-                        TopAppBar(
-                            title = {
-                                if (!stackTitle) Text(
+                AnimatedContent(
+                    targetState = isSearchActive,
+                    transitionSpec = { MotionNavigation.fadeThrough(motion.reducedMotion) },
+                    label = "Library search toolbar",
+                    modifier = Modifier.graphicsLayer {
+                        if (!motion.reducedMotion) translationX = 16.dp.toPx() * searchBackProgress.value
+                    },
+                ) { searching ->
+                    if (searching) {
+                        LibrarySearchTopBar(
+                            scopeTitle = scopeTitle,
+                            query = searchQuery,
+                            onQueryChange = viewModel::updateSearchQuery,
+                            onClear = viewModel::clearSearchQuery,
+                            onClose = ::closeSearch,
+                        )
+                    } else {
+                        val stackTitle = LocalDensity.current.fontScale >= 1.5f
+                        Column {
+                            TopAppBar(
+                                title = {
+                                    if (!stackTitle) Text(
+                                        text = scopeTitle,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
+                                navigationIcon = {
+                                    IconButton(
+                                        onClick = { scope.launch { drawerState.open() } },
+                                    ) {
+                                        Icon(
+                                            imageVector = AppIcons.Menu,
+                                            contentDescription = stringResource(R.string.cd_open_menu),
+                                        )
+                                    }
+                                },
+                                actions = {
+                                    IconButton(onClick = viewModel::openSearch) {
+                                        Icon(
+                                            imageVector = AppIcons.Search,
+                                            contentDescription = stringResource(R.string.cd_search_notes),
+                                        )
+                                    }
+                                    ExpressiveSegmentedGroup(
+                                        options = listOf(
+                                            SegmentedOption(
+                                                value = LibraryLayoutMode.GRID,
+                                                label = stringResource(R.string.view_grid),
+                                                icon = AppIcons.GridView,
+                                                contentDescription = stringResource(R.string.cd_view_grid),
+                                            ),
+                                            SegmentedOption(
+                                                value = LibraryLayoutMode.LIST,
+                                                label = stringResource(R.string.view_list),
+                                                icon = AppIcons.ViewList,
+                                                contentDescription = stringResource(R.string.cd_view_list),
+                                            ),
+                                        ),
+                                        selected = appearanceSettings.layoutMode,
+                                        onSelect = viewModel::setLayoutMode,
+                                        iconOnly = true,
+                                        modifier = Modifier.padding(end = 8.dp),
+                                    )
+                                },
+                                colors = TopAppBarDefaults.topAppBarColors(
+                                    containerColor = MaterialTheme.colorScheme.surface,
+                                ),
+                            )
+                            if (stackTitle) {
+                                Text(
                                     text = scopeTitle,
                                     style = MaterialTheme.typography.titleMedium,
-                                    maxLines = 1,
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                                        .semantics { heading() },
+                                    maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                            },
-                            navigationIcon = {
-                                IconButton(
-                                    onClick = { scope.launch { drawerState.open() } },
-                                ) {
-                                    Icon(
-                                        imageVector = AppIcons.Menu,
-                                        contentDescription = stringResource(R.string.cd_open_menu),
-                                    )
-                                }
-                            },
-                            actions = {
-                                IconButton(onClick = viewModel::openSearch) {
-                                    Icon(
-                                        imageVector = AppIcons.Search,
-                                        contentDescription = stringResource(R.string.cd_search_notes),
-                                    )
-                                }
-                                ExpressiveSegmentedGroup(
-                                    options = listOf(
-                                        SegmentedOption(
-                                            value = LibraryLayoutMode.GRID,
-                                            label = stringResource(R.string.view_grid),
-                                            icon = AppIcons.GridView,
-                                            contentDescription = stringResource(R.string.cd_view_grid),
-                                        ),
-                                        SegmentedOption(
-                                            value = LibraryLayoutMode.LIST,
-                                            label = stringResource(R.string.view_list),
-                                            icon = AppIcons.ViewList,
-                                            contentDescription = stringResource(R.string.cd_view_list),
-                                        ),
-                                    ),
-                                    selected = appearanceSettings.layoutMode,
-                                    onSelect = viewModel::setLayoutMode,
-                                    iconOnly = true,
-                                    modifier = Modifier.padding(end = 8.dp),
-                                )
-                            },
-                            colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                            ),
-                        )
-                        if (stackTitle) {
-                            Text(
-                                text = scopeTitle,
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
-                                    .semantics { heading() },
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            }
                         }
                     }
                 }
@@ -320,7 +407,10 @@ fun LibraryScreen(
                     .fillMaxSize()
                     .padding(innerPadding),
             ) {
-                if (isSearchActive) {
+                AnimatedVisibility(
+                    visible = isSearchActive,
+                    enter = fadeIn(motion.effects()), exit = fadeOut(motion.effects()),
+                ) {
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         shape = RoundedCornerShape(12.dp),
@@ -354,14 +444,19 @@ fun LibraryScreen(
                     }
 
                     is LibraryContentState.EmptySearch -> {
-                        FolioEmptyState(
-                            icon = AppIcons.Search,
-                            title = stringResource(R.string.empty_search_title),
-                            subtitle = stringResource(R.string.empty_search_subtitle, state.query, scopeTitle),
-                            actionLabel = stringResource(R.string.action_clear_search),
-                            onAction = viewModel::clearSearchQuery,
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                        AnimatedVisibility(
+                            visibleState = remember { MutableTransitionState(false).apply { targetState = true } },
+                            enter = fadeIn(motion.effects()),
+                        ) {
+                            FolioEmptyState(
+                                icon = AppIcons.Search,
+                                title = stringResource(R.string.empty_search_title),
+                                subtitle = stringResource(R.string.empty_search_subtitle, state.query, scopeTitle),
+                                actionLabel = stringResource(R.string.action_clear_search),
+                                onAction = viewModel::clearSearchQuery,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
                     }
 
                     is LibraryContentState.Error -> {
@@ -399,10 +494,12 @@ fun LibraryScreen(
                                     content = state.previousContent,
                                     currentScope = currentScope,
                                     layoutMode = appearanceSettings.layoutMode,
-                                    anchorNoteId = anchorNoteId,
+                                    anchorNoteId = if (filtered) null else anchorNoteId,
+                                    gridState = if (filtered) searchGrid else libraryGrid,
+                                    listState = if (filtered) searchList else libraryList,
                                     clock = clock,
                                     onAnchorChanged = viewModel::updateAnchorNoteId,
-                                    onOpenNote = onOpenNote,
+                                    onOpenNote = openNote,
                                     onOpenActions = { actionSheetNote = it },
                                     modifier = Modifier.weight(1f),
                                 )
@@ -415,10 +512,12 @@ fun LibraryScreen(
                             content = state,
                             currentScope = currentScope,
                             layoutMode = appearanceSettings.layoutMode,
-                            anchorNoteId = anchorNoteId,
+                            anchorNoteId = if (filtered) null else anchorNoteId,
+                            gridState = if (filtered) searchGrid else libraryGrid,
+                            listState = if (filtered) searchList else libraryList,
                             clock = clock,
                             onAnchorChanged = viewModel::updateAnchorNoteId,
-                            onOpenNote = onOpenNote,
+                            onOpenNote = openNote,
                             onOpenActions = { actionSheetNote = it },
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -483,6 +582,7 @@ fun LibraryScreen(
                 showBriefMessage(msg)
             },
             onDeletePermanently = { permanentDeleteNote = note },
+            onLockNote = { onLockNote(note.id) },
         )
     }
 
@@ -570,6 +670,8 @@ private fun LibraryNotesCollection(
     currentScope: NoteScope,
     layoutMode: LibraryLayoutMode,
     anchorNoteId: String?,
+    gridState: androidx.compose.foundation.lazy.grid.LazyGridState,
+    listState: androidx.compose.foundation.lazy.LazyListState,
     clock: FolioClock,
     onAnchorChanged: (String?) -> Unit,
     onOpenNote: (String) -> Unit,
@@ -608,11 +710,10 @@ private fun LibraryNotesCollection(
         }
     }
 
-    val gridState = rememberLazyGridState()
-    val listState = rememberLazyListState()
-
-    // Preserve first visible note ID when switching between Grid and List
+    var previousLayout by rememberSaveable { mutableStateOf(layoutMode) }
     LaunchedEffect(layoutMode) {
+        if (previousLayout == layoutMode) return@LaunchedEffect
+        previousLayout = layoutMode
         val targetId = anchorNoteId ?: return@LaunchedEffect
         val targetIndex = renderItems.indexOfFirst { it is LibraryRowItem.NoteItem && it.note.id == targetId }
         if (targetIndex >= 0) {
@@ -623,7 +724,7 @@ private fun LibraryNotesCollection(
         }
     }
 
-    val currentFirstVisibleNoteId by remember(layoutMode, renderItems) {
+    val currentFirstVisibleNoteId by remember(layoutMode, renderItems, gridState, listState) {
         derivedStateOf {
             val firstIndex = when (layoutMode) {
                 LibraryLayoutMode.GRID -> gridState.firstVisibleItemIndex
@@ -684,7 +785,7 @@ private fun LibraryNotesCollection(
                                 title = item.title,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 4.dp),
+                                    .padding(top = if (item == renderItems.firstOrNull()) 0.dp else spacing.noteItemGap),
                             )
                         }
                         is LibraryRowItem.NoteItem -> {
@@ -722,7 +823,7 @@ private fun LibraryNotesCollection(
                                 title = item.title,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 4.dp),
+                                    .padding(top = if (item == renderItems.firstOrNull()) 0.dp else spacing.noteItemGap),
                             )
                         }
                         is LibraryRowItem.NoteItem -> {
@@ -752,7 +853,7 @@ private fun LibrarySectionHeader(
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
         modifier = modifier
-            .padding(horizontal = 4.dp, vertical = 2.dp)
+            .padding(horizontal = 4.dp)
             .semantics { heading() },
     )
 }
@@ -1130,7 +1231,11 @@ private fun LibrarySearchTopBar(
             }
         },
         actions = {
-            if (query.isNotEmpty()) {
+            val motion = rememberMotionSpec(MotionPreset.Snappy)
+            AnimatedVisibility(
+                visible = query.isNotEmpty(),
+                enter = fadeIn(motion.effects()), exit = fadeOut(motion.effects()),
+            ) {
                 IconButton(onClick = onClear) {
                     Icon(
                         imageVector = AppIcons.Close,
@@ -1148,13 +1253,15 @@ private fun LibrarySearchTopBar(
 @Composable
 private fun FolioNavigationDrawerContent(
     counts: LibraryCounts?,
-    currentScope: NoteScope,
+    currentScope: NoteScope?,
+    lockedSelected: Boolean,
     folders: List<FolderWithCount>,
     onSelectScope: (NoteScope) -> Unit,
     onCreateFolderClick: () -> Unit,
     onRenameFolderClick: (Folder) -> Unit,
     onDeleteFolderClick: (Folder) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenLocked: () -> Unit,
 ) {
     ModalDrawerSheet(
         modifier = Modifier.width(308.dp),
@@ -1178,28 +1285,34 @@ private fun FolioNavigationDrawerContent(
                 first = true,
                 count = counts?.active,
                 label = stringResource(R.string.scope_all),
-                icon = AppIcons.Description,
+                icon = if (currentScope is NoteScope.All) AppIcons.Description else AppIcons.NoteRegular,
                 selected = currentScope is NoteScope.All,
                 onClick = { onSelectScope(NoteScope.All) },
             )
             DrawerScopeItem(
                 count = counts?.favorites,
                 label = stringResource(R.string.scope_favorites),
-                icon = AppIcons.Star,
+                icon = if (currentScope is NoteScope.Favorites) AppIcons.Star else AppIcons.StarOutline,
                 selected = currentScope is NoteScope.Favorites,
                 onClick = { onSelectScope(NoteScope.Favorites) },
             )
             DrawerScopeItem(
                 count = counts?.reminders,
                 label = stringResource(R.string.scope_reminders),
-                icon = AppIcons.NotificationsActive,
+                icon = if (currentScope is NoteScope.Reminders) AppIcons.NotificationsActive else AppIcons.ReminderInactive,
                 selected = currentScope is NoteScope.Reminders,
                 onClick = { onSelectScope(NoteScope.Reminders) },
             )
             DrawerScopeItem(
+                label = stringResource(R.string.drawer_locked),
+                icon = if (lockedSelected) AppIcons.Lock else AppIcons.LockRegular,
+                selected = lockedSelected,
+                onClick = onOpenLocked,
+            )
+            DrawerScopeItem(
                 count = counts?.archived,
                 label = stringResource(R.string.scope_archive),
-                icon = AppIcons.Archive,
+                icon = if (currentScope is NoteScope.Archive) AppIcons.Archive else AppIcons.ArchiveRegular,
                 selected = currentScope is NoteScope.Archive,
                 onClick = { onSelectScope(NoteScope.Archive) },
             )
@@ -1207,13 +1320,13 @@ private fun FolioNavigationDrawerContent(
                 last = true,
                 count = counts?.trashed,
                 label = stringResource(R.string.scope_trash),
-                icon = AppIcons.Delete,
+                icon = if (currentScope is NoteScope.Trash) AppIcons.Delete else AppIcons.TrashRegular,
                 selected = currentScope is NoteScope.Trash,
                 onClick = { onSelectScope(NoteScope.Trash) },
             )
 
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(LocalFolioSpacing.current.sectionToNextHeader))
 
             // Personal folders header + inline create button
             Row(
@@ -1239,12 +1352,13 @@ private fun FolioNavigationDrawerContent(
                 }
             }
 
+            Spacer(Modifier.height(LocalFolioSpacing.current.sectionHeaderToContent))
             DrawerScopeItem(
                 first = true,
                 last = folders.isEmpty(),
                 count = counts?.unfiled,
                 label = stringResource(R.string.scope_unfiled),
-                icon = AppIcons.FolderOff,
+                icon = if (currentScope is NoteScope.Unfiled) AppIcons.Folder else AppIcons.FolderOff,
                 selected = currentScope is NoteScope.Unfiled,
                 onClick = { onSelectScope(NoteScope.Unfiled) },
             )
@@ -1262,7 +1376,7 @@ private fun FolioNavigationDrawerContent(
                     },
                     icon = {
                         Icon(
-                            imageVector = AppIcons.Folder,
+                            imageVector = if (isSelected) AppIcons.Folder else AppIcons.FolderOff,
                             contentDescription = null,
                         )
                     },
@@ -1295,18 +1409,23 @@ private fun FolioNavigationDrawerContent(
                                         modifier = Modifier.size(18.dp),
                                     )
                                 }
-                                DropdownMenu(
+                                FolioMenu(
                                     expanded = menuExpanded,
                                     onDismissRequest = { menuExpanded = false },
                                 ) {
-                                    DropdownMenuItem(
+                                    FolioMenuItem(
+                                        first = true,
+                                        leadingIcon = { Icon(AppIcons.Edit, null) },
                                         text = { Text(text = stringResource(R.string.action_rename)) },
                                         onClick = {
                                             menuExpanded = false
                                             onRenameFolderClick(folder)
                                         },
                                     )
-                                    DropdownMenuItem(
+                                    FolioMenuItem(
+                                        last = true,
+                                        destructive = true,
+                                        leadingIcon = { Icon(AppIcons.Delete, null) },
                                         text = {
                                             Text(
                                                 text = stringResource(R.string.action_delete),
@@ -1330,7 +1449,7 @@ private fun FolioNavigationDrawerContent(
                 )
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(LocalFolioSpacing.current.sectionToNextHeader))
 
             DrawerHeading(stringResource(R.string.drawer_application))
             DrawerScopeItem(
@@ -1349,7 +1468,7 @@ private fun FolioNavigationDrawerContent(
 
 @Composable
 private fun DrawerHeading(title: String) {
-    Text(title, Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+    Text(title, Modifier.padding(start = 24.dp, end = 24.dp, bottom = LocalFolioSpacing.current.sectionHeaderToContent).semantics { heading() },
         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 }
 

@@ -36,8 +36,8 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import dev.folio.notes.design.FolioMenu
+import dev.folio.notes.design.FolioMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -106,6 +106,7 @@ fun EditorScreen(
     onShowSnackbar: (message: String, undoAction: (() -> Unit)?) -> Unit,
     onCopyText: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onLockNote: (() -> Unit)? = null,
     markdownEngine: MarkdownEngine = remember { DefaultMarkdownEngine() },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -446,11 +447,12 @@ fun EditorScreen(
                                     contentDescription = stringResource(R.string.editor_action_more),
                                 )
                             }
-                            DropdownMenu(
+                            FolioMenu(
                                 expanded = showOverflowMenu,
                                 onDismissRequest = { showOverflowMenu = false },
                             ) {
-                                DropdownMenuItem(
+                                FolioMenuItem(
+                                    first = true,
                                     text = {
                                         Text(
                                             text = folderName
@@ -465,7 +467,7 @@ fun EditorScreen(
                                         onOpenFolderPicker()
                                     },
                                 )
-                                DropdownMenuItem(
+                                FolioMenuItem(
                                     text = {
                                         Text(
                                             text = stringResource(
@@ -497,7 +499,22 @@ fun EditorScreen(
                                         }
                                     },
                                 )
-                                DropdownMenuItem(
+                                if (onLockNote != null) {
+                                    FolioMenuItem(
+                                        text = { Text(stringResource(R.string.action_lock_note)) },
+                                        leadingIcon = { Icon(AppIcons.Lock, null) },
+                                        onClick = {
+                                            showOverflowMenu = false
+                                            captureVisibleEdits()
+                                            viewModel.flushAndExit {
+                                                coroutineScope.launch(Dispatchers.Main.immediate) { onLockNote() }
+                                            }
+                                        },
+                                    )
+                                }
+                                FolioMenuItem(
+                                    last = true,
+                                    destructive = true,
                                     text = { Text(stringResource(R.string.editor_action_trash)) },
                                     leadingIcon = {
                                         Icon(AppIcons.DeleteOutline, contentDescription = null)

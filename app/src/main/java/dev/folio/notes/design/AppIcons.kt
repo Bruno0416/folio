@@ -3,6 +3,11 @@ package dev.folio.notes.design
 import io.github.bruno0416.fluent.icons.FluentIcons
 
 internal object AppIcons {
+    val Lock get() = FluentIcons.Filled.LockClosed
+    val LockRegular get() = FluentIcons.Regular.LockClosed
+    val NoteRegular get() = FluentIcons.Regular.DocumentText
+    val ArchiveRegular get() = FluentIcons.Regular.Box
+    val TrashRegular get() = FluentIcons.Regular.Delete
     val Theme get() = FluentIcons.Filled.DarkTheme
     val Palette get() = FluentIcons.Filled.Color
     val OpenChoice get() = FluentIcons.Filled.ChevronRight

@@ -33,9 +33,11 @@ data class FolioSpacingTokens(
     val cardPaddingHorizontal: Dp = 16.dp,
     val cardPaddingVertical: Dp = 14.dp,
     val listRowPaddingVertical: Dp = 12.dp,
-    val sectionHeaderSpacing: Dp = 12.dp,
+    val sectionHeaderToContent: Dp = 8.dp,
     val cardRadius: Dp = 20.dp,
-)
+) {
+    val sectionToNextHeader: Dp get() = sectionHeaderToContent * 2
+}
 
 val LocalFolioSpacing = staticCompositionLocalOf { FolioSpacingTokens() }
 
@@ -47,7 +49,7 @@ fun spacingForDensity(density: ContentDensity): FolioSpacingTokens =
             cardPaddingHorizontal = 16.dp,
             cardPaddingVertical = 14.dp,
             listRowPaddingVertical = 12.dp,
-            sectionHeaderSpacing = 12.dp,
+            sectionHeaderToContent = 8.dp,
             cardRadius = 20.dp,
         )
         ContentDensity.COMPACT -> FolioSpacingTokens(
@@ -56,7 +58,7 @@ fun spacingForDensity(density: ContentDensity): FolioSpacingTokens =
             cardPaddingHorizontal = 14.dp,
             cardPaddingVertical = 10.dp,
             listRowPaddingVertical = 8.dp,
-            sectionHeaderSpacing = 8.dp,
+            sectionHeaderToContent = 8.dp,
             cardRadius = 16.dp,
         )
     }
