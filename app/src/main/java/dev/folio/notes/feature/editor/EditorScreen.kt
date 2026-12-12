@@ -26,13 +26,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.runtime.saveable.listSaver
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -50,14 +43,14 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.onPlaced
@@ -65,19 +58,14 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -117,14 +105,6 @@ fun EditorScreen(
 
     // Room and the retained ViewModel own the document. Android's saved-instance
     // bundle travels over Binder and must never contain the body or its edit history.
-    val titleState = rememberSaveable(uiState.noteId, saver = listSaver(
-        save = { listOf(it.selection.start, it.selection.end) },
-        restore = { offsets ->
-            val title = uiState.title
-            val selection = TextRange(offsets[0].coerceIn(0, title.length), offsets[1].coerceIn(0, title.length))
-            TextFieldState(title, selection)
-        },
-    )) { TextFieldState(uiState.title) }
     var bodyState by remember(viewModel) {
         mutableStateOf(TextFieldValue(uiState.bodyMarkdown, TextRange(uiState.bodySelection.start, uiState.bodySelection.end)))
     }
@@ -145,7 +125,6 @@ fun EditorScreen(
     fun captureVisibleEdits() {
         val current = viewModel.uiState.value
         if (!current.isLoaded || current.isReadOnly || appliedTextSyncVersion != current.textSyncVersion) return
-        viewModel.onTitleChanged(titleState.text.toString())
         viewModel.onBodyChanged(
             bodyState.text,
             TextSelectionRange(bodyState.selection.start, bodyState.selection.end),
@@ -243,13 +222,10 @@ fun EditorScreen(
         if (uiState.showDiscardErrorDialog) backProgress.animateTo(0f, backMotion.spatial())
     }
 
-    // Sync programmatic ViewModel updates (initial load, undo/redo, toolbar, checkbox) into TextFieldStates
+    // Sync programmatic ViewModel updates (initial load, undo/redo, toolbar, checkbox) into the single input field
     LaunchedEffect(uiState.textSyncVersion) {
         isSyncingProgrammatically = true
         try {
-            if (titleState.text.toString() != uiState.title) {
-                titleState.setTextAndPlaceCursorAtEnd(uiState.title)
-            }
             val desiredBody = uiState.bodyMarkdown
             val desiredSelection = TextRange(
                 start = uiState.bodySelection.start.coerceIn(0, desiredBody.length),
@@ -262,17 +238,6 @@ fun EditorScreen(
         } finally {
             isSyncingProgrammatically = false
         }
-    }
-
-    // Push user title edits to ViewModel
-    LaunchedEffect(titleState) {
-        snapshotFlow { titleState.text.toString() }
-            .distinctUntilChanged()
-            .collect { currentTitle ->
-                if (!isSyncingProgrammatically && appliedTextSyncVersion == viewModel.uiState.value.textSyncVersion) {
-                    viewModel.onTitleChanged(currentTitle)
-                }
-            }
     }
 
     // Push user body text & selection edits to ViewModel (suspends while composing or syncing)
@@ -339,7 +304,6 @@ fun EditorScreen(
     }
 
     val colorScheme = MaterialTheme.colorScheme
-    val typographyScale = remember(editorTextSize) { editorTypographyScaleFor(editorTextSize) }
 
     Scaffold(
         modifier = modifier.fillMaxSize().predictiveBackScale({ backProgress.value }),
@@ -615,50 +579,6 @@ fun EditorScreen(
                     }
                 }
 
-                // Single-line optional Title field
-                val titleStyle = MaterialTheme.typography.headlineSmall.copy(
-                    fontSize = typographyScale.titleSize,
-                    lineHeight = typographyScale.titleLineHeight,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colorScheme.onSurface,
-                )
-                val titleContentDesc = stringResource(R.string.editor_title_content_description)
-                val titlePlaceholder = stringResource(R.string.editor_title_placeholder)
-
-                BasicTextField(
-                    state = titleState,
-                    readOnly = uiState.isReadOnly,
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    textStyle = titleStyle,
-                    cursorBrush = SolidColor(colorScheme.primary),
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Sentences,
-                        imeAction = ImeAction.Next,
-                    ),
-                    onKeyboardAction = {
-                        bodyFocusRequester.requestFocus()
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp, bottom = 12.dp)
-                        .semantics { contentDescription = titleContentDesc }
-                        .testTag(EDITOR_TITLE_FIELD_TAG),
-                    decorator = { innerTextField ->
-                        Box(modifier = Modifier.fillMaxWidth()) {
-                            if (titleState.text.isEmpty()) {
-                                Text(
-                                    text = titlePlaceholder,
-                                    style = titleStyle.copy(
-                                        color = colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
-                                    ),
-                                )
-                            }
-                            innerTextField()
-                        }
-                    },
-                )
-
-                // Continuous inline Markdown body editor
                 MarkdownTextField(
                     state = bodyState,
                     onValueChange = { proposed ->

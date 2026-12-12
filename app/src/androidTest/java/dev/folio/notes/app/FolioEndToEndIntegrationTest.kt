@@ -192,12 +192,11 @@ class FolioEndToEndIntegrationTest {
             > Llevar el adaptador
         """.trimIndent()
 
-        composeRule.onNodeWithTag("editor_title_field").performTextInput("Entrega del viernes")
-        composeRule.onNodeWithTag("editor_body_field").performTextInput(referenceBody)
+        composeRule.onNodeWithTag("editor_body_field").performTextInput("Entrega del viernes\n$referenceBody")
         composeRule.waitForIdle()
 
         // Toggle first checkbox
-        composeRule.onNodeWithTag("editor_checkbox_1").performClick()
+        composeRule.onNodeWithTag("editor_checkbox_2").performClick()
         composeRule.waitForIdle()
 
         // Exit to Library
@@ -326,22 +325,22 @@ class FolioEndToEndIntegrationTest {
             }
             val field = composeRule.onNodeWithTag("editor_body_field")
             val inputMs = measureTimeMillis {
-                field.performTextInputSelection(TextRange(0))
+                field.performTextInputSelection(TextRange(title.length + 1))
                 field.performTextInput("!")
                 composeRule.waitForIdle()
             }
             val middle = length / 2
             val midMs = measureTimeMillis {
-                field.performTextInputSelection(TextRange(middle + 1))
+                field.performTextInputSelection(TextRange(title.length + 1 + middle + 1))
                 field.performTextInput("?")
                 composeRule.waitForIdle()
             }
             val endMs = measureTimeMillis {
-                field.performTextInputSelection(TextRange(length + 2))
+                field.performTextInputSelection(TextRange(title.length + 1 + length + 2))
                 field.performTextInput(".")
                 composeRule.waitForIdle()
             }
-            val expected = "!" + source.take(middle) + "?" + source.drop(middle) + "."
+            val expected = title + "\n!" + source.take(middle) + "?" + source.drop(middle) + "."
             val saveMs = measureTimeMillis {
                 composeRule.onNodeWithContentDescription(context.getString(R.string.editor_nav_back)).performClick()
                 composeRule.waitUntil(10_000) {
@@ -385,7 +384,7 @@ class FolioEndToEndIntegrationTest {
         composeRule.waitForIdle()
         field.performTextInput("?")
         composeRule.onNodeWithContentDescription(context.getString(R.string.editor_nav_back)).performClick()
-        val expected = source.replaceRange(12, 12, "!?")
+        val expected = "$title\n$source".replaceRange(12, 12, "!?")
         composeRule.waitUntil(10_000) {
             runBlocking { container.notesRepository.getNote("lifecycle")?.bodyMarkdown } == expected
         }

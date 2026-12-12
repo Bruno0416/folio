@@ -5,20 +5,19 @@ import dev.folio.notes.core.model.SystemFolioClock
 import dev.folio.notes.core.model.TextSelectionRange
 
 data class EditorSnapshot(
-    val title: String,
     val body: String,
     val bodySelection: TextSelectionRange,
 )
 
 /**
  * Deterministic undo/redo history for the Markdown editor.
- * - Coalesces rapid sequential typing on the same field within [coalesceWindowMs].
+ * - Coalesces rapid sequential typing within [coalesceWindowMs].
  * - Always records discrete actions (formatting toolbar toggles, block changes, checkbox taps)
  *   as single atomic undo steps.
  * - Preserves text and [TextSelectionRange] across undo/redo.
  */
 class EditorUndoManager(
-    initialSnapshot: EditorSnapshot = EditorSnapshot("", "", TextSelectionRange(0, 0)),
+    initialSnapshot: EditorSnapshot = EditorSnapshot("", TextSelectionRange(0, 0)),
     private val clock: FolioClock = SystemFolioClock,
     private val coalesceWindowMs: Long = 800L,
     private val maxHistorySize: Int = 100,
@@ -30,7 +29,6 @@ class EditorUndoManager(
     private var lastTypingField: TypingField? = null
 
     private enum class TypingField {
-        TITLE,
         BODY_INSERT,
         BODY_DELETE,
     }
@@ -54,10 +52,10 @@ class EditorUndoManager(
 
     /**
      * Records a typing edit. Small sequential insertions or deletions within [coalesceWindowMs]
-     * coalesce into one undo step unless crossing newlines or switching fields.
+     * coalesce into one undo step unless crossing newlines.
      */
     fun recordTyping(newSnapshot: EditorSnapshot, lineCountChanged: Boolean? = null) {
-        if (newSnapshot.title == currentSnapshot.title && newSnapshot.body == currentSnapshot.body) {
+        if (newSnapshot.body == currentSnapshot.body) {
             currentSnapshot = newSnapshot
             return
         }
@@ -87,7 +85,7 @@ class EditorUndoManager(
      * as its own dedicated undoable step.
      */
     fun recordDiscreteChange(newSnapshot: EditorSnapshot) {
-        if (newSnapshot.title == currentSnapshot.title && newSnapshot.body == currentSnapshot.body) {
+        if (newSnapshot.body == currentSnapshot.body) {
             currentSnapshot = newSnapshot
             return
         }
@@ -126,10 +124,7 @@ class EditorUndoManager(
     }
 
     private fun classifyTypingField(old: EditorSnapshot, new: EditorSnapshot): TypingField? {
-        if (old.title != new.title && old.body == new.body) {
-            return TypingField.TITLE
-        }
-        if (old.title == new.title && old.body != new.body) {
+        if (old.body != new.body) {
             val diff = new.body.length - old.body.length
             return when {
                 diff in 1..2 -> TypingField.BODY_INSERT

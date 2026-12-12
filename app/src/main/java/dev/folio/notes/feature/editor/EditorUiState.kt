@@ -18,7 +18,6 @@ data class EditorUiState(
     val isNewDraft: Boolean,
     val isLoaded: Boolean = false,
     val noteNotFound: Boolean = false,
-    val title: String = "",
     val bodyMarkdown: String = "",
     val bodySelection: TextSelectionRange = TextSelectionRange(0, 0),
     val activeFormatting: ActiveFormattingState = ActiveFormattingState(),

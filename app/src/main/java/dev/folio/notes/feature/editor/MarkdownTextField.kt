@@ -132,6 +132,7 @@ internal fun editorTypographyScaleFor(textSize: EditorTextSize): EditorTypograph
 
 @Immutable
 internal data class MarkdownRenderStyleConfig(
+    val titleStyle: SpanStyle,
     val heading1Style: SpanStyle,
     val heading2Style: SpanStyle,
     val heading3Style: SpanStyle,
@@ -209,6 +210,10 @@ private fun RenderedMarkdown.visualText(styleConfig: MarkdownRenderStyleConfig):
         }
     }
 
+    val firstLine = layout.lines.firstOrNull()
+    if (firstLine?.blockType == MarkdownBlockType.PARAGRAPH) {
+        applySpan(firstLine.start, firstLine.end, styleConfig.titleStyle)
+    }
     for (index in plan.lineIndices) {
         val line = layout.lines[index]
         if (line.blockType == MarkdownBlockType.CHECKLIST_CHECKED) {
@@ -292,6 +297,7 @@ fun MarkdownTextField(
 
     val styleConfig = remember(colorScheme, typographyScale) {
         MarkdownRenderStyleConfig(
+            titleStyle = SpanStyle(fontSize = typographyScale.titleSize, fontWeight = FontWeight.SemiBold),
             heading1Style = SpanStyle(
                 fontSize = typographyScale.heading1Size,
                 fontWeight = FontWeight.Bold,
@@ -614,6 +620,5 @@ private fun InteractiveMarkdownCheckbox(
     }
 }
 
-const val EDITOR_TITLE_FIELD_TAG = "editor_title_field"
 const val EDITOR_BODY_FIELD_TAG = "editor_body_field"
 const val EDITOR_CHECKBOX_TAG_PREFIX = "editor_checkbox_"

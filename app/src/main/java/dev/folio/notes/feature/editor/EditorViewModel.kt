@@ -55,7 +55,6 @@ class EditorViewModel(
 
     private val undoManager = EditorUndoManager(
         initialSnapshot = EditorSnapshot(
-            title = "",
             body = "",
             bodySelection = TextSelectionRange(0, 0),
         ),
@@ -116,13 +115,13 @@ class EditorViewModel(
 
                 if (!hasLoadedExistingContent) {
                     hasLoadedExistingContent = true
-                    val layout = markdownEngine.analyze(note.bodyMarkdown)
+                    val document = note.documentMarkdown
+                    val layout = markdownEngine.analyze(document)
                     val initialSelection = TextSelectionRange(0, 0)
-                    val activeFormatting = markdownEngine.activeFormattingAt(note.bodyMarkdown, initialSelection, layout)
+                    val activeFormatting = markdownEngine.activeFormattingAt(document, initialSelection, layout)
                     undoManager.reset(
                         EditorSnapshot(
-                            title = note.title,
-                            body = note.bodyMarkdown,
+                            body = document,
                             bodySelection = initialSelection,
                         ),
                     )
@@ -130,8 +129,7 @@ class EditorViewModel(
                         current.copy(
                             isLoaded = true,
                             noteNotFound = false,
-                            title = note.title,
-                            bodyMarkdown = note.bodyMarkdown,
+                            bodyMarkdown = document,
                             bodySelection = initialSelection,
                             documentLayout = layout,
                             activeFormatting = activeFormatting,
@@ -174,29 +172,6 @@ class EditorViewModel(
         }
     }
 
-    fun onTitleChanged(newTitle: String) {
-        val current = _uiState.value
-        if (current.isReadOnly) return
-        val singleLineTitle = newTitle.replace("\n", " ").replace("\r", "")
-        if (singleLineTitle == current.title) return
-
-        undoManager.recordTyping(
-            EditorSnapshot(
-                title = singleLineTitle,
-                body = current.bodyMarkdown,
-                bodySelection = current.bodySelection,
-            ),
-        )
-        _uiState.update {
-            it.copy(
-                title = singleLineTitle,
-                canUndo = undoManager.canUndo,
-                canRedo = undoManager.canRedo,
-            )
-        }
-        markDirtyAndScheduleAutosave()
-    }
-
     fun onBodyChanged(
         newBody: String,
         newSelection: TextSelectionRange,
@@ -214,7 +189,6 @@ class EditorViewModel(
         updateTrackedEmptyTokenRanges(current.bodyMarkdown, newBody)
 
         val snapshot = EditorSnapshot(
-            title = current.title,
             body = newBody,
             bodySelection = coercedSelection,
         )
@@ -346,14 +320,7 @@ class EditorViewModel(
         onComplete()
     }
 
-    fun getCopyableContent(): String {
-        val state = _uiState.value
-        return when {
-            state.title.isBlank() -> state.bodyMarkdown
-            state.bodyMarkdown.isBlank() -> state.title
-            else -> "${state.title}\n\n${state.bodyMarkdown}"
-        }
-    }
+    fun getCopyableContent(): String = _uiState.value.bodyMarkdown
 
     fun flushInBackground() {
         if (_uiState.value.isReadOnly) return
@@ -362,7 +329,7 @@ class EditorViewModel(
         periodicFlushJob = null
 
         val state = _uiState.value
-        if (isNewDraft && !hasPersistedInRepository && state.title.isBlank() && state.bodyMarkdown.isBlank()) {
+        if (isNewDraft && !hasPersistedInRepository && state.bodyMarkdown.isBlank()) {
             return
         }
         if (localRevision > confirmedRevision) {
@@ -395,7 +362,7 @@ class EditorViewModel(
         stripUnusedEmptyTokensBeforeExit()
 
         val state = _uiState.value
-        val isBlankContent = state.title.isBlank() && state.bodyMarkdown.isBlank()
+        val isBlankContent = state.bodyMarkdown.isBlank()
 
         // Brand-new draft never written -> close without saving a card
         if (isNewDraft && !hasPersistedInRepository && isBlankContent) {
@@ -468,7 +435,7 @@ class EditorViewModel(
         val state = _uiState.value
         if (state.isReadOnly) return false
         if (hasPersistedInRepository && localRevision <= confirmedRevision) return true
-        if (isNewDraft && !hasPersistedInRepository && state.title.isBlank() && state.bodyMarkdown.isBlank()) {
+        if (isNewDraft && !hasPersistedInRepository && state.bodyMarkdown.isBlank()) {
             return false
         }
         debounceJob?.cancel()
@@ -530,7 +497,7 @@ class EditorViewModel(
         val current = _uiState.value
         if (current.isTrashed) return
         applicationScope.launch {
-            if (isNewDraft && !hasPersistedInRepository && current.title.isBlank() && current.bodyMarkdown.isBlank()) {
+            if (isNewDraft && !hasPersistedInRepository && current.bodyMarkdown.isBlank()) {
                 onResult(TrashNoteResult(trashed = false, hadReminder = false, wasArchived = false))
                 return@launch
             }
@@ -566,7 +533,6 @@ class EditorViewModel(
 
         undoManager.recordDiscreteChange(
             EditorSnapshot(
-                title = current.title,
                 body = newBody,
                 bodySelection = coercedSelection,
             ),
@@ -597,7 +563,6 @@ class EditorViewModel(
 
         _uiState.update {
             it.copy(
-                title = restored.title,
                 bodyMarkdown = restored.body,
                 bodySelection = coercedSelection,
                 documentLayout = layout,
@@ -650,13 +615,12 @@ class EditorViewModel(
                 forceSaveRequested = false
 
                 val state = _uiState.value
-                val titleToSave = state.title
                 val bodyToSave = state.bodyMarkdown
                 val folderIdToSave = state.folderId
                 val favoriteToSave = state.isFavorite
                 val allowCreate = isNewDraft && !hasPersistedInRepository
 
-                if (isNewDraft && !hasPersistedInRepository && titleToSave.isBlank() && bodyToSave.isBlank()) {
+                if (isNewDraft && !hasPersistedInRepository && bodyToSave.isBlank()) {
                     if (snapshotRevision > confirmedRevision) {
                         confirmedRevision = snapshotRevision
                     }
@@ -674,7 +638,7 @@ class EditorViewModel(
                 val result = try {
                     notesRepository.saveNoteContent(
                         noteId = noteId,
-                        title = titleToSave,
+                        title = "",
                         bodyMarkdown = bodyToSave,
                         allowCreate = allowCreate,
                         initialFolderId = folderIdToSave,

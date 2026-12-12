@@ -49,38 +49,40 @@ internal fun PrivateEditor(
     }
     if (failed) Text(stringResource(R.string.private_error))
     val initial = note ?: return
-    var title by remember { mutableStateOf(initial.title) }
-    var body by remember { mutableStateOf(TextFieldValue(initial.bodyMarkdown)) }
-    var layout by remember { mutableStateOf(engine.analyze(initial.bodyMarkdown)) }
-    val history = remember { EditorUndoManager(EditorSnapshot(title, body.text, TextSelectionRange(0, 0))) }
+    val document = remember(initial) { initial.documentMarkdown }
+    var body by remember { mutableStateOf(TextFieldValue(document)) }
+    var layout by remember { mutableStateOf(engine.analyze(document)) }
+    val history = remember { EditorUndoManager(EditorSnapshot(body.text, TextSelectionRange(0, 0))) }
     val focus = remember { FocusRequester() }
+    LaunchedEffect(id) {
+        if (document.isEmpty()) focus.requestFocus()
+    }
     var focused by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var publish by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    fun update(nextTitle: String, next: TextFieldValue, discrete: Boolean, record: Boolean = true) {
+    fun update(next: TextFieldValue, discrete: Boolean, record: Boolean = true) {
         if (leaving || !vault.unlocked.value) return
-        if (nextTitle != title || next.text != body.text) {
-            try { writes.stage(id, nextTitle, next.text) } catch (_: Exception) {
+        if (next.text != body.text) {
+            try { writes.stage(id, "", next.text) } catch (_: Exception) {
                 failed = true
                 return
             }
         }
         if (next.text != body.text) layout = engine.analyzeEdit(body.text, layout, next.text)
         if (record) {
-            val snap = EditorSnapshot(nextTitle, next.text, TextSelectionRange(next.selection.start, next.selection.end))
+            val snap = EditorSnapshot(next.text, TextSelectionRange(next.selection.start, next.selection.end))
             if (discrete) history.recordDiscreteChange(snap) else history.recordTyping(snap)
         }
-        title = nextTitle
         body = next
     }
     fun restore(snap: EditorSnapshot?) {
-        if (snap != null) update(snap.title, TextFieldValue(snap.body, TextRange(snap.bodySelection.start, snap.bodySelection.end)), true, false)
+        if (snap != null) update(TextFieldValue(snap.body, TextRange(snap.bodySelection.start, snap.bodySelection.end)), true, false)
     }
     fun format(edit: MarkdownEditResult) {
         if (body.composition != null) return
-        update(title, TextFieldValue(edit.text, TextRange(edit.selection.start, edit.selection.end)), true)
+        update(TextFieldValue(edit.text, TextRange(edit.selection.start, edit.selection.end)), true)
     }
     fun organize(public: Boolean) {
         if (leaving) return
@@ -101,7 +103,7 @@ internal fun PrivateEditor(
     val inline: (MarkdownInlineStyle) -> Unit = { format(engine.toggleInlineStyle(body.text, selection, it)) }
     Column(Modifier.fillMaxSize().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(title, { update(it, body, false) }, Modifier.weight(1f), label = { Text(stringResource(R.string.private_title)) }, singleLine = true)
+            Spacer(Modifier.weight(1f))
             Box {
                 IconButton(onClick = { menu = true }) { Icon(AppIcons.MoreVert, stringResource(R.string.private_actions)) }
                 FolioMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -115,7 +117,7 @@ internal fun PrivateEditor(
                 state = body, onValueChange = { proposed ->
                     var discrete = false
                     val next = applyMarkdownInput(body, proposed, engine) { discrete = true }
-                    update(title, next, discrete)
+                    update(next, discrete)
                 },
                 documentSource = body.text, documentLayout = layout, markdownEngine = engine,
                 editorTextSize = appearance.editorTextSize, isReadOnly = leaving, isFocused = focused,

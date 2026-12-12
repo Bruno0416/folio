@@ -155,13 +155,13 @@ class EditorViewModelAutosaveTest {
         val repo = FakeNotesRepository(failNextSaves = 2)
         val vm = createViewModel(noteId = "n4", isNewDraft = true, repo = repo)
 
-        vm.onTitleChanged("Borrador importante")
-        vm.onBodyChanged("No perder esto", TextSelectionRange(14, 14))
+        val document = "Borrador importante\nNo perder esto"
+        vm.onBodyChanged(document, TextSelectionRange(document.length, document.length))
         advanceTimeBy(350L)
         runCurrent()
 
         assertEquals(SaveStatus.ERROR, vm.uiState.value.saveStatus)
-        assertEquals("No perder esto", vm.uiState.value.bodyMarkdown)
+        assertEquals(document, vm.uiState.value.bodyMarkdown)
         assertNull(repo.getNote("n4"))
 
         // Exiting while in save error (and flush retry also fails) must open confirmation dialog
@@ -171,7 +171,7 @@ class EditorViewModelAutosaveTest {
 
         assertFalse(exited)
         assertTrue(vm.uiState.value.showDiscardErrorDialog)
-        assertEquals("No perder esto", vm.uiState.value.bodyMarkdown)
+        assertEquals(document, vm.uiState.value.bodyMarkdown)
 
         // Third attempt (via Retry) succeeds -> saves once with exact noteId, no duplication
         vm.retrySave()
@@ -180,8 +180,7 @@ class EditorViewModelAutosaveTest {
         assertEquals(SaveStatus.SAVED, vm.uiState.value.saveStatus)
         assertFalse(vm.uiState.value.showDiscardErrorDialog)
         assertEquals(1, repo.noteCount())
-        assertEquals("No perder esto", repo.getNote("n4")?.bodyMarkdown)
-        assertEquals("Borrador importante", repo.getNote("n4")?.title)
+        assertEquals(document, repo.getNote("n4")?.documentMarkdown)
     }
 
     @Test
@@ -322,7 +321,6 @@ class EditorViewModelAutosaveTest {
         val vm = createViewModel(noteId = "existing-1", isNewDraft = false, repo = repo)
         runCurrent()
 
-        vm.onTitleChanged("")
         vm.onBodyChanged("", TextSelectionRange(0, 0))
         var exited = false
         vm.flushAndExit { exited = true }
@@ -363,7 +361,7 @@ class EditorViewModelAutosaveTest {
 
         assertTrue(vm.uiState.value.isReadOnly)
         vm.onBodyChanged("Intento", TextSelectionRange(7, 7))
-        assertEquals("No editar", vm.uiState.value.bodyMarkdown)
+        assertEquals(trashed.documentMarkdown, vm.uiState.value.bodyMarkdown)
     }
 
     private fun TestScope.createViewModel(

@@ -259,8 +259,8 @@ class MarkdownEditorComposeTest {
         assertEquals(0, viewModel.uiState.value.documentLayout.taskSummary.completed)
         assertEquals(2, viewModel.uiState.value.documentLayout.taskSummary.total)
 
-        val firstCheckbox = composeRule.onNodeWithTag("${EDITOR_CHECKBOX_TAG_PREFIX}1")
-        val secondCheckbox = composeRule.onNodeWithTag("${EDITOR_CHECKBOX_TAG_PREFIX}2")
+        val firstCheckbox = composeRule.onNodeWithTag("${EDITOR_CHECKBOX_TAG_PREFIX}2")
+        val secondCheckbox = composeRule.onNodeWithTag("${EDITOR_CHECKBOX_TAG_PREFIX}3")
         firstCheckbox.assertIsDisplayed().assertIsOff()
         secondCheckbox.assertIsDisplayed().assertIsOff()
 
@@ -270,11 +270,12 @@ class MarkdownEditorComposeTest {
 
         firstCheckbox.assertIsOn()
         secondCheckbox.assertIsOff()
-        assertEquals("Universidad", viewModel.uiState.value.title)
+        assertEquals("Universidad", viewModel.uiState.value.bodyMarkdown.substringBefore('\n'))
         assertEquals(1, viewModel.uiState.value.documentLayout.taskSummary.completed)
         assertEquals(2, viewModel.uiState.value.documentLayout.taskSummary.total)
         assertEquals(
             """
+                Universidad
                 ## Antes de salir
                 - [x] Revisar el **informe**
                 - [ ] Subir el PDF

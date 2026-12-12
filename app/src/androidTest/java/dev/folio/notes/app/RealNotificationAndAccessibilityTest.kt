@@ -281,7 +281,7 @@ class RealNotificationAndAccessibilityTest {
 
         composeRule.waitUntil(5_000L) {
             runCatching {
-                composeRule.onNodeWithTag("editor_checkbox_0").assertIsDisplayed()
+                composeRule.onNodeWithTag("editor_checkbox_1").assertIsDisplayed()
                 true
             }.getOrDefault(false)
         }

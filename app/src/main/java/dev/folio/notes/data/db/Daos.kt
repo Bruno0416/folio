@@ -18,7 +18,7 @@ private const val NOTE_SUMMARY_SELECT = """
     SELECT
         n.id AS id,
         n.title AS title,
-        n.previewText AS previewText,
+        substr(ltrim(n.previewText, char(9) || char(10) || char(13) || ' '), 1, 1024) AS previewText,
         n.folderId AS folderId,
         f.name AS folderName,
         n.createdAtEpochMillis AS createdAtEpochMillis,
@@ -48,7 +48,7 @@ private const val REMINDER_NOTE_SUMMARY_SELECT = """
     SELECT
         n.id AS id,
         n.title AS title,
-        n.previewText AS previewText,
+        substr(ltrim(n.previewText, char(9) || char(10) || char(13) || ' '), 1, 1024) AS previewText,
         n.folderId AS folderId,
         f.name AS folderName,
         n.createdAtEpochMillis AS createdAtEpochMillis,

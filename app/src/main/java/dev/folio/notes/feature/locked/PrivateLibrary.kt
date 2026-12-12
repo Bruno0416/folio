@@ -16,6 +16,7 @@ import dev.folio.notes.core.contracts.MarkdownEngine
 import dev.folio.notes.core.model.AppearanceSettings
 import dev.folio.notes.core.model.LibraryLayoutMode
 import dev.folio.notes.core.model.Note
+import dev.folio.notes.core.model.noteTitleAndExcerpt
 import dev.folio.notes.design.AppIcons
 import dev.folio.notes.feature.locked.data.VaultRepository
 import kotlinx.coroutines.CancellationException
@@ -67,8 +68,10 @@ internal fun PrivateLibrary(
                     items(visible, key = { it.id }) { note ->
                         Card {
                             Column(Modifier.fillMaxWidth().clickable(enabled = !trash) { onOpen(note.id) }.padding(12.dp)) {
-                                Text(note.title.ifBlank { stringResource(R.string.private_untitled) }, maxLines = 2, style = MaterialTheme.typography.titleMedium)
-                                val preview = remember(note.bodyMarkdown) { engine.extractPreview(note.bodyMarkdown.take(512)).visibleText }
+                                val (title, preview) = remember(note.title, note.bodyMarkdown) {
+                                    noteTitleAndExcerpt(note.title, engine.extractPreview(note.bodyMarkdown.take(1024)).visibleText)
+                                }
+                                Text(title ?: stringResource(R.string.private_untitled), maxLines = 2, style = MaterialTheme.typography.titleMedium)
                                 if (preview.isNotBlank()) Text(preview, maxLines = 3)
                                 if (trash) TextButton(onClick = {
                                     act { vault.setTrashed(note.id, false); onRefresh() }

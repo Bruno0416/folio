@@ -21,56 +21,53 @@ class EditorUndoManagerTest {
     fun typingCoalescesWithinWindow_andSeparatesAfterPauseOrNewline() {
         val clock = MutableClock(1_000L)
         val manager = EditorUndoManager(
-            initialSnapshot = EditorSnapshot("", "", TextSelectionRange(0, 0)),
+            initialSnapshot = EditorSnapshot("", TextSelectionRange(0, 0)),
             clock = clock,
             coalesceWindowMs = 800L,
         )
 
-        manager.recordTyping(EditorSnapshot("", "H", TextSelectionRange(1, 1)))
+        manager.recordTyping(EditorSnapshot("H", TextSelectionRange(1, 1)))
         clock.now += 100L
-        manager.recordTyping(EditorSnapshot("", "Ho", TextSelectionRange(2, 2)))
+        manager.recordTyping(EditorSnapshot("Ho", TextSelectionRange(2, 2)))
         clock.now += 100L
-        manager.recordTyping(EditorSnapshot("", "Hola", TextSelectionRange(4, 4)))
+        manager.recordTyping(EditorSnapshot("Hola", TextSelectionRange(4, 4)))
 
         // Pause beyond coalesceWindow -> creates new undo step
         clock.now += 1_500L
-        manager.recordTyping(EditorSnapshot("", "Hola!", TextSelectionRange(5, 5)))
+        manager.recordTyping(EditorSnapshot("Hola!", TextSelectionRange(5, 5)))
 
         val afterFirstUndo = manager.undo()
-        assertEquals(EditorSnapshot("", "Hola", TextSelectionRange(4, 4)), afterFirstUndo)
+        assertEquals(EditorSnapshot("Hola", TextSelectionRange(4, 4)), afterFirstUndo)
         assertTrue(manager.canRedo)
 
         val afterSecondUndo = manager.undo()
-        assertEquals(EditorSnapshot("", "", TextSelectionRange(0, 0)), afterSecondUndo)
+        assertEquals(EditorSnapshot("", TextSelectionRange(0, 0)), afterSecondUndo)
         assertFalse(manager.canUndo)
 
         val afterRedo = manager.redo()
-        assertEquals(EditorSnapshot("", "Hola", TextSelectionRange(4, 4)), afterRedo)
+        assertEquals(EditorSnapshot("Hola", TextSelectionRange(4, 4)), afterRedo)
     }
 
     @Test
     fun formatToggleAndCheckboxToggle_areEachSingleAtomicUndoStepsPreservingSelection() {
         val clock = MutableClock(1_000L)
         val initial = EditorSnapshot(
-            title = "Lista",
-            body = "- [ ] Revisar informe",
-            bodySelection = TextSelectionRange(14, 21),
+            body = "Lista\n- [ ] Revisar informe",
+            bodySelection = TextSelectionRange(20, 27),
         )
         val manager = EditorUndoManager(initialSnapshot = initial, clock = clock)
 
         // Formatting toggle -> 1 discrete step
         val boldApplied = EditorSnapshot(
-            title = "Lista",
-            body = "- [ ] Revisar **informe**",
-            bodySelection = TextSelectionRange(16, 23),
+            body = "Lista\n- [ ] Revisar **informe**",
+            bodySelection = TextSelectionRange(22, 29),
         )
         manager.recordDiscreteChange(boldApplied)
 
         // Checkbox toggle -> 1 discrete step (preserving selection)
         val checkboxChecked = EditorSnapshot(
-            title = "Lista",
-            body = "- [x] Revisar **informe**",
-            bodySelection = TextSelectionRange(16, 23),
+            body = "Lista\n- [x] Revisar **informe**",
+            bodySelection = TextSelectionRange(22, 29),
         )
         manager.recordDiscreteChange(checkboxChecked)
 
@@ -89,14 +86,14 @@ class EditorUndoManagerTest {
     @Test
     fun newEditClearsRedoStack() {
         val manager = EditorUndoManager(
-            initialSnapshot = EditorSnapshot("", "Uno", TextSelectionRange(3, 3)),
+            initialSnapshot = EditorSnapshot("Uno", TextSelectionRange(3, 3)),
             clock = MutableClock(),
         )
-        manager.recordDiscreteChange(EditorSnapshot("", "Uno dos", TextSelectionRange(7, 7)))
+        manager.recordDiscreteChange(EditorSnapshot("Uno dos", TextSelectionRange(7, 7)))
         manager.undo()
         assertTrue(manager.canRedo)
 
-        manager.recordDiscreteChange(EditorSnapshot("", "Uno tres", TextSelectionRange(8, 8)))
+        manager.recordDiscreteChange(EditorSnapshot("Uno tres", TextSelectionRange(8, 8)))
         assertFalse(manager.canRedo)
         assertNull(manager.redo())
     }

@@ -1,0 +1,7 @@
+# Continuous note editing
+
+Public and private editors expose one multiline Markdown field. A single UTF-16 selection can cross any logical line, including the first. Explicit Markdown blocks retain their normal presentation and editing rules on the first line. An ordinary first paragraph receives the title span, with inline styles applied afterward. Wrapping a long first line does not change its role.
+
+Earlier versions stored a separate optional title and body. Opening a legacy note with both fields joins them with one newline. An empty field contributes no separator. Existing whitespace and duplicate text remain literal. Opening a note does not rewrite it. After an edit the whole logical document is written through the existing public or encrypted content transaction into the Markdown field and the legacy title is empty. This representation preserves empty first lines, trailing line breaks, title-only and body-only documents without a delimiter convention, sentinel or schema migration. Encrypted pairs are interpreted only in an authenticated session.
+
+Library cards use the derived visible preview when there is no separate title. The first nonblank visible line supplies the card title and the remaining text supplies its excerpt. Room limits returned preview text to 1,024 characters after leading whitespace; filtering and task counts use the full derived values. Private projections are created in memory. Formatting and checkbox operations continue to use the existing engine, document history and source-offset mapping.

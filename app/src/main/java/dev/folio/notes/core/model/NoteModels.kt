@@ -14,6 +14,14 @@ data class Note(
     val trashedAtEpochMillis: Long? = null,
     val wasArchivedBeforeTrash: Boolean = false,
 ) {
+    /** Legacy pairs acquire one separator only when both fields contain data. */
+    val documentMarkdown: String
+        get() = when {
+            title.isEmpty() -> bodyMarkdown
+            bodyMarkdown.isEmpty() -> title
+            else -> "$title\n$bodyMarkdown"
+        }
+
     val hasContent: Boolean
         get() = title.isNotBlank() || bodyMarkdown.isNotBlank()
 }
@@ -41,22 +49,14 @@ data class NoteSummary(
      * and the remaining preview body lines without duplicating the derived title.
      */
     fun displayTitleAndPreview(): Pair<String?, String> {
-        val trimmedTitle = title.trim()
-        if (trimmedTitle.isNotEmpty()) {
-            return trimmedTitle to previewText.trim()
-        }
-        val lines = previewText
-            .lineSequence()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .toList()
-        if (lines.isEmpty()) {
-            return null to ""
-        }
-        val derivedTitle = lines.first()
-        val remainingBody = lines.drop(1).joinToString("\n")
-        return derivedTitle to remainingBody
+        return noteTitleAndExcerpt(title, previewText)
     }
+}
+
+internal fun noteTitleAndExcerpt(title: String, visibleText: String): Pair<String?, String> {
+    if (title.isNotBlank()) return title.trim() to visibleText.trim()
+    val lines = visibleText.trim().split('\n', limit = 2)
+    return lines.first().trim().ifEmpty { null } to lines.getOrNull(1).orEmpty().trim()
 }
 
 data class Folder(
