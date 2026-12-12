@@ -30,3 +30,5 @@ The clean RC1 run reported 25 warnings and one hint. The audit below accounts fo
 | UnusedResources | R.string.reminder_action_update | Maintainability | Removed after checking application and test references. |
 | UnusedResources | R.string.reminder_confirm_preview | Maintainability | Removed after checking application and test references. |
 | UnusedResources | R.string.reminder_early_summary | Maintainability | Removed after checking application and test references. |
+
+The first integrated offline run emitted twelve warnings and zero errors. Two newly reported uses of Configuration screen dimensions in the reminder picker were replaced with measured window bounds and safe-drawing insets. The remaining findings in that run concerned target SDK compatibility or dependency-update suggestions. The final release QA report records the count for the frozen source.
