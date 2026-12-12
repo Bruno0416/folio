@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
+import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,24 +15,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.folio.notes.R
 import dev.folio.notes.app.FolioApplication
 import dev.folio.notes.app.MainActivity
 import dev.folio.notes.core.contracts.MarkdownEngine
 import dev.folio.notes.core.model.AppearanceSettings
-import dev.folio.notes.design.AppIcons
-import dev.folio.notes.feature.locked.data.VaultAuthException
-import dev.folio.notes.feature.locked.data.VaultRepository
-import dev.folio.notes.feature.locked.data.VaultRetryException
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import dev.folio.notes.design.*
+import dev.folio.notes.feature.locked.data.*
+import io.github.bruno0416.motion.MotionPreset
+import io.github.bruno0416.motion.rememberMotionSpec
+import kotlinx.coroutines.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,30 +42,68 @@ fun LockedScreen(
     movePublicNoteId: String? = null,
     openPrivateNoteId: String? = null,
     startInSecuritySettings: Boolean = false,
+    onMoved: () -> Unit = {},
 ) {
     val activity = LocalActivity.current as MainActivity
     val writes = (activity.application as FolioApplication).container.privateWrites
-    // Only opaque navigation IDs and UI mode survive Android configuration recreation.
+    val model: PinEntryModel = viewModel()
+    val presented by model.state.collectAsStateWithLifecycle()
+    val credential by vault.credential.collectAsStateWithLifecycle(initialValue = null)
+    val open by vault.unlocked.collectAsStateWithLifecycle()
+    val bio by vault.biometricEnabled.collectAsStateWithLifecycle(initialValue = false)
+    val retryAt by vault.retryAt.collectAsStateWithLifecycle(initialValue = 0L)
+    var wait by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(retryAt) {
+        do {
+            wait = ((retryAt - System.currentTimeMillis() + 999) / 1000).coerceAtLeast(0)
+            if (wait > 0) delay(300)
+        } while (wait > 0)
+    }
+    val generation by activity.privateSurfaceGeneration.collectAsState()
     var pendingMove by rememberSaveable(movePublicNoteId) { mutableStateOf(movePublicNoteId) }
     var requestedNote by rememberSaveable(openPrivateNoteId) { mutableStateOf(openPrivateNoteId) }
     var editorId by rememberSaveable { mutableStateOf<String?>(null) }
     var security by rememberSaveable { mutableStateOf(startInSecuritySettings) }
-    val generation by activity.privateSurfaceGeneration.collectAsState()
-    PrivateSurface(activity, onLeave = { vault.lock(); writes.flushForStop() }) {
+    var showTrash by remember { mutableStateOf(false) }
+    var refresh by remember { mutableIntStateOf(0) }
+    val motion = rememberMotionSpec(MotionPreset.Snappy)
+    val saveFailed by writes.saveFailed.collectAsStateWithLifecycle()
+    PrivateSurface(activity, onLeave = { model.clear(); vault.lock(); writes.flushForStop() }) {
         key(generation) {
-        val configured by vault.configured.collectAsStateWithLifecycle(initialValue = null)
-        val open by vault.unlocked.collectAsStateWithLifecycle()
-        val bio by vault.biometricEnabled.collectAsStateWithLifecycle(initialValue = false)
-        val saveFailed by writes.saveFailed.collectAsStateWithLifecycle()
-        val scope = rememberCoroutineScope()
-        var busy by remember { mutableStateOf(false) }
-        var feedback by remember { mutableIntStateOf(0) }
-        var settingPassword by remember { mutableStateOf(false) }
-        var showRecovery by remember { mutableStateOf(false) }
-        var refresh by remember { mutableIntStateOf(0) }
-        var showTrash by remember { mutableStateOf(false) }
-        val act: (suspend () -> Unit) -> Unit = { action ->
-            if (!busy) {
+            val scope = rememberCoroutineScope()
+            var busy by remember { mutableStateOf(false) }
+            var feedback by remember { mutableIntStateOf(0) }
+            val available = VaultBiometrics.availability(activity) == BiometricManager.BIOMETRIC_SUCCESS
+            fun primary(purpose: CredentialTask = CredentialTask.Enter) {
+                when (val type = credential) {
+                    is VaultCredential.Pin -> model.begin(PinStep.Unlock, type.length, purpose)
+                    VaultCredential.LegacyPassword -> model.begin(PinStep.Legacy, purpose = purpose)
+                    VaultCredential.Unconfigured -> model.begin(PinStep.Welcome)
+                    else -> return
+                }
+            }
+            fun gate() {
+                primary()
+                pendingMove?.let { model.ticket = vault.beginMoveIn(it) }
+            }
+            DisposableEffect(activity) {
+                val observer = LifecycleEventObserver { _, event ->
+                    if (event == Lifecycle.Event.ON_STOP && !activity.isChangingConfigurations) model.clear()
+                }
+                activity.lifecycle.addObserver(observer)
+                onDispose { activity.lifecycle.removeObserver(observer) }
+            }
+            LaunchedEffect(credential, generation) {
+                if (model.generation != generation) {
+                    model.clear()
+                    model.generation = generation
+                }
+                if (credential != null && !model.initialized) gate()
+                // A rotation can cancel an in-flight operation before the screen receives its result.
+                if (presented.step == PinStep.Working && !busy) gate()
+            }
+            fun act(action: suspend () -> Unit) {
+                if (busy) return
                 busy = true
                 feedback = 0
                 scope.launch {
@@ -75,159 +112,206 @@ fun LockedScreen(
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (failure: Exception) {
-                        feedback = errorMessage(failure)
+                        if (model.state.value.step == PinStep.Working) gate()
+                        feedback = errorMessage(failure, credential is VaultCredential.Pin)
                     } finally {
                         busy = false
                     }
                 }
             }
-        }
-        fun leave() {
-            vault.lock()
-            writes.flushForStop()
-            onExit()
-        }
-        fun back() {
-            when {
-                open && editorId != null -> act { writes.flush(); editorId = null; refresh++ }
-                settingPassword -> settingPassword = false
-                open && security && !startInSecuritySettings -> security = false
-                open && showTrash -> showTrash = false
-                else -> leave()
+            fun finish() {
+                model.begin(PinStep.Finished)
+                requestedNote?.let { editorId = it; requestedNote = null }
             }
-        }
-        BackHandler { back() }
-        LaunchedEffect(open) {
-            if (!open) {
-                settingPassword = false
-                showTrash = false
-            } else {
-                try {
-                    pendingMove?.let { id -> vault.moveIn(id); pendingMove = null; refresh++; feedback = R.string.private_moved }
-                    requestedNote?.let { id -> editorId = id; requestedNote = null }
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    feedback = R.string.private_error
+            suspend fun biometric(enable: Boolean) {
+                val expected = activity.privateSurfaceGeneration.value
+                val iv = if (enable) null else vault.biometricIv() ?: throw java.security.InvalidKeyException()
+                val cipher = withContext(Dispatchers.IO) { VaultBiometrics.prepare(iv) }
+                val authorized = VaultBiometrics.authenticate(activity, cipher)
+                if (activity.privateSurfaceGeneration.value != expected) throw CancellationException()
+                if (enable) vault.enableBiometric(authorized, checkNotNull(model.ticket)) else vault.unlockBiometric(authorized)
+            }
+            suspend fun afterAuth(value: CharArray? = null, newSetup: Boolean = false) {
+                when (model.task) {
+                    CredentialTask.Change, CredentialTask.Migrate -> {
+                        model.retainCurrent(checkNotNull(value))
+                        model.step(PinStep.Create)
+                    }
+                    CredentialTask.EnableBiometrics -> model.step(PinStep.Biometrics)
+                    CredentialTask.DisableBiometrics -> {
+                        vault.disableBiometric(checkNotNull(model.ticket))
+                        withContext(Dispatchers.IO) { VaultBiometrics.deleteKey() }
+                        finish()
+                    }
+                    CredentialTask.Enter -> {
+                        if (pendingMove != null) {
+                            vault.moveIn(checkNotNull(model.ticket))
+                            pendingMove = null
+                            vault.finishSetupEnrollment()
+                            onMoved()
+                            return
+                        }
+                        when {
+                            newSetup && available -> {
+                                model.ticket = vault.beginEnrollmentAfterSetup()
+                                model.step(PinStep.Biometrics)
+                            }
+                            credential == VaultCredential.LegacyPassword && value != null -> {
+                                model.retainCurrent(value)
+                                model.step(PinStep.Migration)
+                            }
+                            else -> { vault.finishSetupEnrollment(); finish() }
+                        }
+                    }
                 }
             }
-        }
-        Scaffold(
-            topBar = {
+            fun bioUnlock() = act { biometric(false); afterAuth() }
+            val gateStep = presented.step == PinStep.Unlock || presented.step == PinStep.Legacy
+            LaunchedEffect(bio, available, presented.step, credential) {
+                if (gateStep && model.initialized && model.task == CredentialTask.Enter && bio && available && model.claimAutomaticPrompt()) {
+                    bioUnlock()
+                }
+            }
+            fun submit(value: CharArray) {
+                if (busy) { value.fill('\u0000'); return }
+                act {
+                    try {
+                        if (credential is VaultCredential.Pin) vault.unlockPin(value) else vault.unlock(value)
+                        afterAuth(value)
+                    } finally { value.fill('\u0000') }
+                }
+            }
+            fun savePin(value: CharArray) = act {
+                val previous = model.takeCurrent()
+                try {
+                    when {
+                        credential == VaultCredential.Unconfigured -> { vault.setupPin(value); afterAuth(newSetup = true) }
+                        credential == VaultCredential.LegacyPassword -> { vault.migrateToPin(previous, value); finish() }
+                        else -> { vault.changePin(previous, value); finish() }
+                    }
+                } finally { previous.fill('\u0000'); value.fill('\u0000') }
+            }
+            fun digit(number: Int) {
+                if (busy || wait > 0 || !model.type(number)) { if (!busy && wait == 0L) feedback = 0; return }
+                when (model.state.value.step) {
+                    PinStep.Create -> model.continueCreation()
+                    PinStep.Confirm -> model.confirmed()?.let(::savePin)
+                    PinStep.Unlock -> submit(model.takeInput())
+                    else -> Unit
+                }
+            }
+            fun leave() { model.clear(); vault.lock(); writes.flushForStop(); onExit() }
+            fun back() {
+                if (busy) { leave(); return }
+                when {
+                    presented.step == PinStep.Confirm -> model.step(PinStep.Create)
+                    presented.step == PinStep.Create && credential == VaultCredential.Unconfigured -> model.begin(PinStep.Welcome)
+                    presented.step in listOf(PinStep.Create, PinStep.Migration, PinStep.Biometrics) && open -> {
+                        model.clear(); model.begin(PinStep.Finished)
+                    }
+                    presented.step != PinStep.Finished -> leave()
+                    editorId != null -> act { writes.flush(); editorId = null; refresh++ }
+                    security && !startInSecuritySettings -> security = false
+                    showTrash -> showTrash = false
+                    else -> leave()
+                }
+            }
+            BackHandler { back() }
+            val showPrivate = open && presented.step == PinStep.Finished && generation == model.generation
+            Scaffold(topBar = {
                 TopAppBar(
-                    title = { Text(stringResource(if (security && open) R.string.private_security else if (showTrash && open) R.string.private_trash else R.string.private_section)) },
-                    navigationIcon = {
-                        IconButton(onClick = { back() }) { Icon(AppIcons.ArrowBack, stringResource(R.string.private_back)) }
-                    },
+                    title = { Text(stringResource(if (security && showPrivate) R.string.private_security else if (showTrash && showPrivate) R.string.private_trash else R.string.private_section)) },
+                    navigationIcon = { IconButton(onClick = { back() }) { Icon(AppIcons.ArrowBack, stringResource(R.string.private_back)) } },
                     actions = {
-                        if (open) {
+                        if (showPrivate) {
                             if (editorId == null && !security) {
                                 IconButton(onClick = { showTrash = !showTrash }) { Icon(if (showTrash) AppIcons.Description else AppIcons.Delete, stringResource(if (showTrash) R.string.private_section else R.string.private_trash)) }
                                 IconButton(onClick = { security = true }) { Icon(AppIcons.Settings, stringResource(R.string.private_security)) }
                             }
-                            IconButton(onClick = { vault.lock(); writes.flushForStop() }) { Icon(AppIcons.Lock, stringResource(R.string.private_lock_now)) }
+                            IconButton(onClick = { model.suppressAutomaticPrompt(); vault.lock(); writes.flushForStop(); gate() }) {
+                                Icon(AppIcons.Lock, stringResource(R.string.private_lock_now))
+                            }
                         }
                     },
                 )
-            },
-        ) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding)) {
-                if (feedback != 0) Text(stringResource(feedback), Modifier.padding(horizontal = 16.dp).semantics { liveRegion = LiveRegionMode.Polite })
-                if (saveFailed) {
-                    Text(stringResource(R.string.private_save_issue), Modifier.padding(horizontal = 16.dp))
-                    TextButton(onClick = { writes.retry() }) { Text(stringResource(R.string.private_retry)) }
-                }
-                when {
-                    configured == null -> Unit
-                    configured == false && !settingPassword -> GateIntro(true) { settingPassword = true }
-                    configured == false -> PasswordForm(setup = true, changing = false, busy = busy) { _, password ->
-                        act {
-                            try {
-                                vault.setup(password)
-                                settingPassword = false
-                                security = true
-                                showRecovery = true
-                            } finally { password.fill('\u0000') }
-                        }
+            }) { padding ->
+                Column(Modifier.fillMaxSize().padding(padding)) {
+                    val pinPanel = presented.step in listOf(PinStep.Unlock, PinStep.Create, PinStep.Confirm)
+                    if (feedback != 0 && !pinPanel) Text(stringResource(feedback), Modifier.padding(horizontal = 20.dp).semantics { liveRegion = LiveRegionMode.Polite })
+                    if (saveFailed) {
+                        Text(stringResource(R.string.private_save_issue), Modifier.padding(horizontal = 16.dp))
+                        TextButton(onClick = { writes.retry() }) { Text(stringResource(R.string.private_retry)) }
                     }
-                    !open -> Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp)) {
-                        GateHeading(stringResource(R.string.private_locked))
-                        PasswordForm(false, false, busy, scroll = false) { _, password ->
-                            act { try { vault.unlock(password) } finally { password.fill('\u0000') } }
-                        }
-                        if (bio) TextButton(enabled = !busy, onClick = {
-                            act {
-                                val promptGeneration = activity.privateSurfaceGeneration.value
-                                val iv = vault.biometricIv() ?: throw java.security.InvalidKeyException()
-                                val cipher = withContext(Dispatchers.IO) { VaultBiometrics.prepare(iv) }
-                                val authorized = VaultBiometrics.authenticate(activity, cipher)
-                                if (activity.privateSurfaceGeneration.value == promptGeneration) vault.unlockBiometric(authorized)
-                            }
-                        }) { Text(stringResource(R.string.private_biometric)) }
-                    }
-                    security && settingPassword -> PasswordForm(false, true, busy) { old, password ->
-                        act {
-                            try {
-                                vault.changePassword(old, password)
-                                settingPassword = false
-                                feedback = R.string.private_updated
-                            } finally { old.fill('\u0000'); password.fill('\u0000') }
-                        }
-                    }
-                    security -> {
-                        val biometricStatus = VaultBiometrics.availability(activity)
-                        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (showRecovery) {
-                                Text(stringResource(R.string.private_recovery))
-                                TextButton(onClick = { showRecovery = false; security = false }) { Text(stringResource(R.string.private_section)) }
-                            }
-                            FilledTonalButton(enabled = !busy, onClick = { settingPassword = true }) { Text(stringResource(R.string.private_change)) }
-                            Button(enabled = !busy && (bio || biometricStatus == BiometricManager.BIOMETRIC_SUCCESS), onClick = {
-                                act {
-                                    if (bio) {
-                                        vault.disableBiometric()
-                                        withContext(Dispatchers.IO) { VaultBiometrics.deleteKey() }
-                                        feedback = R.string.private_bio_disabled
-                                    } else {
-                                        val promptGeneration = activity.privateSurfaceGeneration.value
-                                        val cipher = withContext(Dispatchers.IO) { VaultBiometrics.prepare(null) }
-                                        val authorized = VaultBiometrics.authenticate(activity, cipher)
-                                        if (activity.privateSurfaceGeneration.value != promptGeneration) throw CancellationException()
-                                        vault.enableBiometric(authorized)
-                                        feedback = R.string.private_bio_enabled
+                    if (!showPrivate) {
+                        if (credential == null || credential == VaultCredential.Unsupported || !model.initialized) {
+                            if (credential == VaultCredential.Unsupported) Text(stringResource(R.string.pin_corrupt))
+                        } else {
+                            AnimatedContent(targetState = presented.step, transitionSpec = {
+                                val sign = if (targetState.ordinal >= initialState.ordinal) 1 else -1
+                                (slideInHorizontally(motion.spatial()) { if (motion.reducedMotion) 0 else sign * it / 12 } + fadeIn(motion.effects()))
+                                    .togetherWith(fadeOut(motion.effects()))
+                            }, label = "Private authentication") { page ->
+                                when (page) {
+                                    PinStep.Welcome -> GateIntro() { model.step(PinStep.Create) }
+                                    PinStep.Create, PinStep.Confirm, PinStep.Unlock -> PinPanel(
+                                        presented.copy(step = page), busy || presented.step != page, feedback, wait,
+                                        ::digit, model::erase, model::continueCreation,
+                                        if (page == PinStep.Unlock && model.task == CredentialTask.Enter && bio && available) ::bioUnlock else null,
+                                    )
+                                    PinStep.Legacy -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
+                                        GateHeading(stringResource(R.string.private_locked))
+                                        LegacyPasswordForm(busy || wait > 0, ::submit)
+                                        if (wait > 0) Text(stringResource(R.string.pin_wait, wait))
+                                        if (model.task == CredentialTask.Enter && bio && available) TextButton(onClick = ::bioUnlock) { Text(stringResource(R.string.private_biometric)) }
                                     }
+                                    PinStep.Migration, PinStep.Biometrics -> GateChoice(
+                                        if (page == PinStep.Migration) R.string.pin_switch else R.string.pin_quick,
+                                        if (page == PinStep.Migration) R.string.pin_switch_detail else R.string.pin_quick_detail,
+                                        if (page == PinStep.Migration) R.string.pin_create else R.string.private_biometric,
+                                        enabled = !busy,
+                                        accept = {
+                                            if (page == PinStep.Migration) model.step(PinStep.Create)
+                                            else act { biometric(true); finish() }
+                                        },
+                                        skip = { vault.finishSetupEnrollment(); model.takeCurrent().fill('\u0000'); finish() },
+                                    )
+                                    PinStep.Working -> FolioLoadingState(Modifier.fillMaxSize())
+                                    PinStep.Finished -> Unit
                                 }
-                            }) { Text(stringResource(if (bio) R.string.private_bio_off else R.string.private_biometric)) }
-                            if (!bio && biometricStatus != BiometricManager.BIOMETRIC_SUCCESS) {
-                                Text(stringResource(when (biometricStatus) {
-                                    BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> R.string.private_bio_missing
-                                    BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE -> R.string.private_bio_busy
-                                    else -> R.string.private_bio_unavailable
-                                }))
+                            }
+                        }
+                    } else {
+                        // Outgoing decrypted composables are removed immediately when authorization is revoked.
+                        key(editorId, security, showTrash) {
+                            AnimatedVisibility(visibleState = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } },
+                                enter = fadeIn(motion.effects()) + slideInHorizontally(motion.spatial()) { if (motion.reducedMotion) 0 else it / 16 }) {
+                                when {
+                                    security -> PrivateSecurity(credential == VaultCredential.LegacyPassword, bio, available) { task ->
+                                        primary(task)
+                                        if (task == CredentialTask.EnableBiometrics || task == CredentialTask.DisableBiometrics) {
+                                            model.ticket = vault.beginBiometricChange(task == CredentialTask.EnableBiometrics)
+                                        } else vault.lock()
+                                    }
+                                    editorId != null -> PrivateEditor(vault, writes, editorId!!, markdownEngine, appearance, onClose = { editorId = null; refresh++ })
+                                    else -> PrivateLibrary(vault, writes, refresh, showTrash, appearance, markdownEngine,
+                                        onOpen = { editorId = it }, onNew = { act { editorId = vault.createNote().id } },
+                                        onRefresh = { refresh++ }, act = ::act)
+                                }
                             }
                         }
                     }
-                    editorId != null -> key(editorId) {
-                        PrivateEditor(vault, writes, editorId!!, markdownEngine, appearance, onClose = { editorId = null; refresh++ })
-                    }
-                    else -> PrivateLibrary(
-                        vault, writes, refresh, showTrash, appearance, markdownEngine,
-                        onOpen = { editorId = it },
-                        onNew = { act { editorId = vault.createNote().id } },
-                        onRefresh = { refresh++ },
-                        act = act,
-                    )
                 }
             }
-        }
         }
     }
 }
 
-private fun errorMessage(failure: Exception): Int = when (failure) {
-    is VaultAuthException -> R.string.private_wrong
+private fun errorMessage(failure: Exception, pin: Boolean): Int = when (failure) {
+    is VaultAuthException -> if (pin) R.string.pin_wrong else R.string.private_wrong
     is VaultRetryException -> R.string.private_retry_later
-    is KeyPermanentlyInvalidatedException, is java.security.InvalidKeyException -> R.string.private_bio_invalid
+    is VaultDeviceKeyException -> R.string.pin_key_missing
+    is VaultCorruptException -> R.string.pin_corrupt
+    is KeyPermanentlyInvalidatedException, is java.security.InvalidKeyException -> R.string.pin_bio_changed
     is BiometricFailure -> when (failure.code) {
         BiometricPrompt.ERROR_USER_CANCELED, BiometricPrompt.ERROR_NEGATIVE_BUTTON, BiometricPrompt.ERROR_CANCELED -> 0
         BiometricPrompt.ERROR_LOCKOUT, BiometricPrompt.ERROR_LOCKOUT_PERMANENT, BiometricPrompt.ERROR_HW_UNAVAILABLE -> R.string.private_bio_busy

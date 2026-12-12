@@ -279,7 +279,6 @@ fun FolioNavHost(
                     },
                     onLockNote = {
                         navController.navigate(FolioRoutes.locked(move = noteId)) {
-                            popUpTo(FolioRoutes.LIBRARY)
                             launchSingleTop = true
                         }
                     },
@@ -348,7 +347,7 @@ fun FolioNavHost(
                 navArgument("open") { type = NavType.StringType; defaultValue = "" },
                 navArgument("security") { type = NavType.BoolType; defaultValue = false },
             ),
-            enterTransition = { EnterTransition.None },
+            enterTransition = { fadeIn(animationSpec = effectsSpec) + slideInHorizontally(animationSpec = spatialSpec) { it / 12 } },
             exitTransition = { ExitTransition.None },
             popEnterTransition = { EnterTransition.None },
             popExitTransition = { ExitTransition.None },
@@ -361,6 +360,12 @@ fun FolioNavHost(
                 movePublicNoteId = entry.arguments?.getString("move")?.ifEmpty { null },
                 openPrivateNoteId = entry.arguments?.getString("open")?.ifEmpty { null },
                 startInSecuritySettings = entry.arguments?.getBoolean("security") == true,
+                onMoved = {
+                    navController.popBackStack(FolioRoutes.LIBRARY, inclusive = false)
+                    coroutineScope.launch {
+                        noteSnackbarHostState.showSnackbar(resources.getString(R.string.private_moved), duration = SnackbarDuration.Short)
+                    }
+                },
             )
         }
 

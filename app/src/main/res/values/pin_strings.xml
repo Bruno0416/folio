@@ -1,0 +1,28 @@
+<resources>
+    <string name="pin_intro_title">Tus notas, solo para ti</string>
+    <string name="pin_intro_detail">Protege tus notas en este dispositivo. Si olvidas tu PIN y pierdes el acceso biométrico, Folio no podrá recuperarlas.</string>
+    <string name="pin_create">Crear PIN</string>
+    <string name="pin_create_title">Crea un PIN</string>
+    <string name="pin_repeat">Repite tu PIN</string>
+    <string name="pin_unlock">Introduce tu PIN</string>
+    <string name="pin_create_detail">Usa entre 4 y 6 dígitos para proteger tus notas.</string>
+    <string name="pin_confirm_detail">Introduce el mismo PIN para confirmar.</string>
+    <string name="pin_unlock_detail">Desbloquea las notas de este dispositivo.</string>
+    <string name="pin_continue">Continuar</string>
+    <string name="pin_delete_digit">Borrar último dígito</string>
+    <string name="pin_wait">Vuelve a intentarlo en %1$d s.</string>
+    <string name="pin_mismatch">Los PIN no coinciden. Repite el PIN.</string>
+    <string name="pin_wrong">PIN incorrecto. Inténtalo de nuevo.</string>
+    <string name="pin_count">%1$d de %2$d dígitos introducidos</string>
+    <string name="pin_key_missing">La clave de este dispositivo ya no está disponible. Prueba la biometría si está configurada.</string>
+    <string name="pin_corrupt">La protección guardada está dañada. Se han conservado tus notas.</string>
+    <string name="pin_bio_changed">La protección biométrica ha cambiado. Utiliza tu credencial y vuelve a activar la biometría.</string>
+    <string name="pin_bio_unavailable">La biometría fuerte no está disponible en este dispositivo.</string>
+    <string name="pin_switch">Cambiar a PIN</string>
+    <string name="pin_switch_detail">Desbloquea con un PIN de este dispositivo. Si omites este paso, podrás seguir usando tu contraseña.</string>
+    <string name="pin_quick">Desbloquea más rápido</string>
+    <string name="pin_quick_detail">Usa la biometría de tu dispositivo para acceder a tus notas bloqueadas.</string>
+    <string name="pin_not_now">Ahora no</string>
+    <string name="pin_access">Métodos de acceso</string>
+    <string name="pin_change">Cambiar PIN</string>
+</resources>

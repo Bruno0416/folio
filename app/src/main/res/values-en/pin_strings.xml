@@ -1,0 +1,28 @@
+<resources>
+    <string name="pin_intro_title">Your notes, just for you</string>
+    <string name="pin_intro_detail">Protect notes on this device. If you forget your PIN and lose biometric access, Folio cannot recover them.</string>
+    <string name="pin_create">Create PIN</string>
+    <string name="pin_create_title">Create a PIN</string>
+    <string name="pin_repeat">Repeat your PIN</string>
+    <string name="pin_unlock">Enter your PIN</string>
+    <string name="pin_create_detail">Use 4 to 6 digits to protect your notes.</string>
+    <string name="pin_confirm_detail">Enter the same PIN to confirm.</string>
+    <string name="pin_unlock_detail">Unlock the notes on this device.</string>
+    <string name="pin_continue">Continue</string>
+    <string name="pin_delete_digit">Delete last digit</string>
+    <string name="pin_wait">Try again in %1$d s.</string>
+    <string name="pin_mismatch">The PINs did not match. Try again.</string>
+    <string name="pin_wrong">Incorrect PIN. Try again.</string>
+    <string name="pin_count">%1$d of %2$d digits entered</string>
+    <string name="pin_key_missing">The device key is unavailable. Try biometrics if previously enabled.</string>
+    <string name="pin_corrupt">The saved protection is damaged. Your notes have been kept.</string>
+    <string name="pin_bio_changed">Biometric protection has changed. Use your credential and enable biometrics again.</string>
+    <string name="pin_bio_unavailable">Strong biometrics are unavailable on this device.</string>
+    <string name="pin_switch">Switch to PIN</string>
+    <string name="pin_switch_detail">Unlock with a PIN on this device. You can keep using your password if you skip this step.</string>
+    <string name="pin_quick">Unlock faster</string>
+    <string name="pin_quick_detail">Use your device biometrics to access your locked notes.</string>
+    <string name="pin_not_now">Not now</string>
+    <string name="pin_access">Unlock methods</string>
+    <string name="pin_change">Change PIN</string>
+</resources>

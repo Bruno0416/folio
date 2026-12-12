@@ -1,0 +1,80 @@
+package dev.folio.notes.design
+
+import android.view.KeyEvent
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import dev.folio.notes.R
+
+@Composable
+internal fun PinKeypad(
+    enabled: Boolean,
+    onDigit: (Int) -> Unit,
+    onDelete: () -> Unit,
+    onContinue: (() -> Unit)?,
+    onBiometric: (() -> Unit)?,
+    compact: Boolean,
+) {
+    val focus = remember { FocusRequester() }
+    val haptic = LocalHapticFeedback.current
+    fun digit(number: Int) {
+        if (enabled) {
+            haptic.performHapticFeedback(HapticFeedbackType.KeyboardTap)
+            onDigit(number)
+        }
+    }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    Column(
+        Modifier.widthIn(max = 310.dp).focusRequester(focus).onPreviewKeyEvent { event ->
+            val key = event.nativeKeyEvent
+            val number = when (key.keyCode) {
+                in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> key.keyCode - KeyEvent.KEYCODE_0
+                in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 -> key.keyCode - KeyEvent.KEYCODE_NUMPAD_0
+                else -> null
+            }
+            val deletion = key.keyCode == KeyEvent.KEYCODE_DEL
+            val submit = key.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER && onContinue != null
+            if (number == null && !deletion && !submit) return@onPreviewKeyEvent false
+            if (enabled && key.action == KeyEvent.ACTION_DOWN && key.repeatCount == 0) {
+                when {
+                    number != null -> digit(number)
+                    deletion -> onDelete()
+                    else -> onContinue?.invoke()
+                }
+            }
+            true
+        }.focusable(), verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
+    ) {
+        val cell = if (compact) 54.dp else 68.dp
+        listOf(listOf(1, 2, 3), listOf(4, 5, 6), listOf(7, 8, 9), listOf(-1, 0, -2)).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                row.forEach { number ->
+                    when {
+                        number >= 0 -> FilledTonalButton(
+                            onClick = { digit(number) }, enabled = enabled,
+                            modifier = Modifier.size(cell), shape = CircleShape, contentPadding = PaddingValues(0.dp),
+                        ) { Text(number.toString(), style = MaterialTheme.typography.headlineSmall) }
+                        number == -2 -> IconButton(onClick = onDelete, enabled = enabled, modifier = Modifier.size(cell)) {
+                            Icon(AppIcons.ArrowBack, stringResource(R.string.pin_delete_digit))
+                        }
+                        onBiometric != null -> FilledTonalIconButton(onClick = onBiometric, enabled = enabled, modifier = Modifier.size(cell)) {
+                            Icon(AppIcons.Lock, stringResource(R.string.private_biometric))
+                        }
+                        else -> Spacer(Modifier.size(cell))
+                    }
+                }
+            }
+        }
+    }
+}

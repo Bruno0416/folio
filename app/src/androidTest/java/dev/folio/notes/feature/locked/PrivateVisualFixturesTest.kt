@@ -41,30 +41,32 @@ class PrivateVisualFixturesTest {
                 }) { padding ->
                     Column(Modifier.fillMaxSize().padding(padding)) {
                         when (screen) {
-                            "welcome" -> GateIntro(true) {}
-                            "setup" -> PasswordForm(true, false, false) { _, _ -> }
-                            "unlock" -> Column(Modifier.padding(20.dp)) {
-                                GateHeading(stringResource(R.string.private_locked))
-                                PasswordForm(false, false, false, scroll = false) { _, _ -> }
-                                TextButton(onClick = {}) { Text(stringResource(R.string.private_biometric)) }
-                            }
+                            "welcome" -> GateIntro {}
+                            "setup", "confirm", "mismatch", "unlock" -> PinPanel(
+                                state = PinPresentation(when (screen) {
+                                    "setup" -> PinStep.Create
+                                    "unlock" -> PinStep.Unlock
+                                    else -> PinStep.Confirm
+                                }, digits = 2, length = 6, mismatch = screen == "mismatch"),
+                                busy = false, feedback = 0, waitSeconds = 0, onDigit = {}, onDelete = {},
+                                onContinue = {}, onBiometric = if (screen == "unlock") ({}) else null,
+                            )
+                            "biometrics" -> GateChoice(R.string.pin_quick, R.string.pin_quick_detail,
+                                R.string.private_biometric, true, {}, {})
                             "empty" -> Column(Modifier.padding(horizontal = 16.dp)) {
                                 IconButton(onClick = {}) { Icon(AppIcons.Search, null) }
                                 GateHeading(stringResource(R.string.private_empty))
                                 Spacer(Modifier.weight(1f))
                                 ExtendedFloatingActionButton(onClick = {}, icon = { Icon(AppIcons.Edit, null) }, text = { Text(stringResource(R.string.private_new_note)) })
                             }
-                            "security" -> Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilledTonalButton(onClick = {}) { Text(stringResource(R.string.private_change)) }
-                                Button(onClick = {}) { Text(stringResource(R.string.private_biometric)) }
-                            }
+                            "security" -> PrivateSecurity(false, true, true) {}
                         }
                     }
                 }
             }
         }
         for (night in listOf(false, true)) {
-            for (state in listOf("welcome", "setup", "unlock", "empty", "security")) {
+            for (state in listOf("welcome", "setup", "confirm", "mismatch", "biometrics", "unlock", "empty", "security")) {
                 compose.runOnIdle { dark = night; screen = state }
                 compose.waitForIdle()
                 val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
