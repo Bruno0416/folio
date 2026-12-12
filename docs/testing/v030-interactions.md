@@ -19,3 +19,13 @@ Drawer destinations use Fluent Regular when inactive and the matching Filled ico
 ## Automated coverage
 
 `LibraryViewModelTest` exercises selecting scopes, restoring the original browsing context, rejecting superseded results and clearing retained public summaries when the library is no longer observed. `FolioMenuTest` exercises action selection, disabled items and dismissal on a device.
+
+## Review evidence
+
+On API 33, the R8 review APK from `3245be1` was exercised on `folio-install-rc21-api33` with synthetic notes. The test selected Favorites, opened and exited Settings, queried a missing term with the software keyboard active, created a disposable note and folder, and opened their contextual actions. Separate screenshots show the drawer in All notes and Favorites, the grouped editor and folder menus, the existing card action sheet, and the section spacing at 320 dp in dark mode with 130% and 200% text. The capture at 200% includes the scrolled preference rows. The emulator’s original density, dimensions, font setting and night mode were restored.
+
+The permission explanation opened Android’s Folio notification settings. Returning preserved the same date, main time and selected five-minute lead. This run exercised the app-level permission path. The channel-only settings path requires a separate device check.
+
+The R8 search capture exposed a partly covered empty-state action above Gboard. Commit `0dce1e6` consumes the scaffold insets and applies IME padding to search content. The permission capture also exposed Spanish weekday labels in English. Commit `02fb7e8` uses the active locale for their formatting. The original captures document the observations before these two fixes.
+
+Local screenshots, recordings and the permission round-trip transcript are in `build/qa/v030/visual/`. The three recordings cover search, drawer and Settings navigation, and the editor menu. All seven JVM library-state tests passed. The test for replay eviction simulates six seconds away from the library before resubscribing.
