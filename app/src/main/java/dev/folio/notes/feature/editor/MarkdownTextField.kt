@@ -21,6 +21,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -189,32 +191,56 @@ private class MarkdownInputTransformation(
     }
 }
 
+private class RenderedMarkdown(
+    val text: String,
+    val model: MarkdownDocumentLayout,
+    val layout: MarkdownDocumentLayout,
+    val requestedLines: IntRange,
+    val cursor: Int?,
+    val plan: MarkdownTransformPlan,
+)
+
+/** Both Compose output and the tappable overlays consume this exact projection. */
+private class MarkdownProjection(private val engine: MarkdownEngine) {
+    private var previous: RenderedMarkdown? = null
+
+    fun render(
+        text: String,
+        source: String,
+        model: MarkdownDocumentLayout,
+        requestedLines: IntRange,
+        cursor: Int?,
+    ): RenderedMarkdown {
+        val cached = previous
+        val sameText = cached != null && cached.model === model && cached.text == text
+        if (cached != null && sameText && cached.requestedLines == requestedLines && cached.cursor == cursor) {
+            return cached
+        }
+        val layout = when {
+            cached != null && sameText -> cached.layout
+            source == text -> model
+            else -> engine.analyzeEdit(source, model, text)
+        }
+        val active = cursor?.let { MarkdownTransformPlan.sourceLineAt(layout, it) }
+        val plan = MarkdownTransformPlan.build(text, layout, active, cursor, requestedLines)
+        return RenderedMarkdown(text, model, layout, requestedLines, cursor, plan).also { previous = it }
+    }
+}
+
 private class MarkdownOutputTransformation(
-    private val layoutFor: (String) -> MarkdownDocumentLayout,
-    private val isFocusedProvider: () -> Boolean,
-    private val isReadOnlyProvider: () -> Boolean,
-    private val selectionProvider: () -> TextRange,
+    private val projectionFor: (String) -> RenderedMarkdown,
     private val styleConfig: MarkdownRenderStyleConfig,
 ) : OutputTransformation {
+    var applied: RenderedMarkdown? = null
+        private set
+
     override fun TextFieldBuffer.transformOutput() {
-        val rawText = toString()
-        if (rawText.isEmpty()) return
-
-        val layout = layoutFor(rawText)
-        val showActiveSyntax = isFocusedProvider() && !isReadOnlyProvider()
-        val cursorOffset = if (showActiveSyntax) selectionProvider().min.coerceIn(0, rawText.length) else null
-        val activeLineIndex = if (cursorOffset != null) {
-            layout.lines.firstOrNull { cursorOffset <= it.end }?.lineIndex ?: layout.lines.lastOrNull()?.lineIndex
-        } else {
-            null
-        }
-
-        val plan = MarkdownTransformPlan.build(
-            markdown = rawText,
-            layout = layout,
-            activeLineIndex = activeLineIndex,
-            cursorOffset = cursorOffset,
-        )
+        val projection = projectionFor(toString())
+        applied = projection
+        if (length == 0) return
+        val layout = projection.layout
+        val plan = projection.plan
+        val activeLineIndex = plan.activeLineIndex
 
         // Apply visual replacements from right to left so earlier offsets remain exact
         for (idx in plan.replacements.lastIndex downTo 0) {
@@ -233,7 +259,8 @@ private class MarkdownOutputTransformation(
             }
         }
 
-        for (line in layout.lines) {
+        for (index in plan.lineIndices) {
+            val line = layout.lines[index]
             if (line.blockType == MarkdownBlockType.CHECKLIST_CHECKED) {
                 val contentStart = line.start + line.prefixLength
                 if (contentStart < line.end) {
@@ -242,7 +269,8 @@ private class MarkdownOutputTransformation(
             }
         }
 
-        for (span in layout.spans) {
+        for (index in plan.spanIndices) {
+            val span = layout.spans[index]
             val style = when (span.kind) {
                 MarkdownSpanKind.HEADING_1 -> styleConfig.heading1Style
                 MarkdownSpanKind.HEADING_2 -> styleConfig.heading2Style
@@ -269,6 +297,8 @@ private class MarkdownOutputTransformation(
     }
 }
 
+private class MarkdownMeasurement(val result: TextLayoutResult, val projection: RenderedMarkdown)
+
 @Composable
 fun MarkdownTextField(
     state: TextFieldState,
@@ -285,7 +315,7 @@ fun MarkdownTextField(
     onToggleInlineStyle: (MarkdownInlineStyle) -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
-    onTextLayoutChanged: (TextLayoutResult?) -> Unit,
+    onTextLayoutChanged: (TextLayoutResult?, MarkdownTransformPlan) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -350,40 +380,26 @@ fun MarkdownTextField(
 
     // Keep the input session stable as the ViewModel publishes each new revision.
     val latestSource by rememberUpdatedState(documentSource)
-    val latestLayout by rememberUpdatedState(documentLayout)
-    val outputTransformation = remember(markdownEngine, styleConfig, state, isFocused, isReadOnly) {
-        MarkdownOutputTransformation(
-            layoutFor = { raw ->
-                if (raw == latestSource) latestLayout
-                else markdownEngine.analyzeEdit(latestSource, latestLayout, raw)
-            },
-            isFocusedProvider = { isFocused },
-            isReadOnlyProvider = { isReadOnly },
-            selectionProvider = { state.selection },
-            styleConfig = styleConfig,
-        )
+    var latestLayout by remember { mutableStateOf(documentLayout, referentialEqualityPolicy()) }
+    latestLayout = documentLayout
+    val projection = remember(markdownEngine) { MarkdownProjection(markdownEngine) }
+    // Start with one screen of styling before the first layout knows its clip.
+    var window by remember(state) { mutableStateOf(0..23) }
+    val render: (String) -> RenderedMarkdown = remember(state, projection, isFocused, isReadOnly) {
+        { raw ->
+            val caret = if (isFocused && !isReadOnly) state.selection.min.coerceIn(0, raw.length) else null
+            projection.render(raw, latestSource, latestLayout, window, caret)
+        }
     }
-
-    var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
-
-    val rawBody = state.text.toString()
-    val showActiveSyntax = isFocused && !isReadOnly
-    val cursorOffset = if (showActiveSyntax) state.selection.min.coerceIn(0, rawBody.length) else null
-    val activeLineIndex = if (cursorOffset != null) {
-        documentLayout.lines.firstOrNull { cursorOffset <= it.end }?.lineIndex
-            ?: documentLayout.lines.lastOrNull()?.lineIndex
-    } else {
-        null
-    }
-
-    val transformPlan = remember(rawBody, documentLayout, activeLineIndex, cursorOffset) {
-        MarkdownTransformPlan.build(
-            markdown = rawBody,
-            layout = documentLayout,
-            activeLineIndex = activeLineIndex,
-            cursorOffset = cursorOffset,
-        )
-    }
+    val outputTransformation = remember(render, styleConfig) { MarkdownOutputTransformation(render, styleConfig) }
+    var measurement by remember(state) { mutableStateOf<MarkdownMeasurement?>(null, referentialEqualityPolicy()) }
+    val textLayoutResult = measurement?.result
+    val rendered = measurement?.projection ?: render(state.text.toString())
+    val rawBody = rendered.text
+    val transformPlan = rendered.plan
+    val sourceLayout = rendered.layout
+    val cursorOffset = rendered.cursor
+    val activeLineIndex = transformPlan.activeLineIndex
 
     val quoteBarColor = colorScheme.primary.copy(alpha = 0.55f)
     val bodyContentDescription = stringResource(R.string.editor_body_content_description)
@@ -391,18 +407,17 @@ fun MarkdownTextField(
 
     // Keep the text field continuous while limiting decoration nodes to visible lines.
     var viewport by remember { mutableStateOf(IntRange.EMPTY) }
-    val visibleLines by remember(documentLayout, transformPlan) {
+    val visibleLines by remember(measurement, rendered) {
         derivedStateOf {
             val layout = textLayoutResult
-            val lines = documentLayout.lines
+            val lines = sourceLayout.lines
             if (layout == null || viewport.isEmpty() || lines.isEmpty()) {
                 IntRange.EMPTY
             } else {
                 fun sourceLineAt(y: Int): Int {
                     val visualLine = layout.getLineForVerticalPosition(y.toFloat())
                     val offset = layout.getLineStart(visualLine)
-                    val result = lines.binarySearchBy(offset) { transformPlan.mapOriginalToTransformed(it.end) }
-                    return (if (result >= 0) result else -result - 1).coerceIn(lines.indices)
+                    return MarkdownTransformPlan.sourceLineAt(sourceLayout, transformPlan.mapTransformedToOriginal(offset))
                 }
                 val first = (sourceLineAt(viewport.first) - 1).coerceAtLeast(0)
                 val last = (sourceLineAt(viewport.last) + 1).coerceAtMost(lines.lastIndex)
@@ -410,6 +425,14 @@ fun MarkdownTextField(
             }
         }
     }
+
+    if (!visibleLines.isEmpty()) {
+        val desired = (visibleLines.first / 8 * 8 - 8).coerceAtLeast(0)..(visibleLines.last / 8 * 8 + 15)
+        SideEffect { if (window != desired) window = desired }
+    }
+
+    val decoratedLines = maxOf(visibleLines.first, transformPlan.lineIndices.first)..
+        minOf(visibleLines.last, transformPlan.lineIndices.last)
 
     Box(modifier = modifier.fillMaxWidth().onGloballyPositioned { coordinates ->
         val clipped = coordinates.boundsInWindow()
@@ -431,8 +454,17 @@ fun MarkdownTextField(
             outputTransformation = outputTransformation,
             onTextLayout = { getResult ->
                 val result = getResult()
-                textLayoutResult = result
-                onTextLayoutChanged(result)
+                val applied = outputTransformation.applied ?: rendered
+                if (result == null) {
+                    measurement = null
+                    onTextLayoutChanged(null, applied.plan)
+                } else if (result.layoutInput.text.length == applied.plan.transformedLength) {
+                    val previous = measurement
+                    if (previous?.result !== result || previous.projection !== applied) {
+                        measurement = MarkdownMeasurement(result, applied)
+                        onTextLayoutChanged(result, applied.plan)
+                    }
+                }
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -472,8 +504,8 @@ fun MarkdownTextField(
                     val insetPx = 3.dp.toPx()
                     val cornerPx = 2.dp.toPx()
 
-                    for (index in visibleLines) {
-                        val line = documentLayout.lines[index]
+                    for (index in decoratedLines) {
+                        val line = sourceLayout.lines[index]
                         if (line.blockType != MarkdownBlockType.QUOTE) continue
                         val startOffset = transformPlan.mapOriginalToTransformed(line.start).coerceIn(0, textLen)
                         val endOffset = transformPlan.mapOriginalToTransformed(line.end).coerceIn(0, textLen)
@@ -518,8 +550,8 @@ fun MarkdownTextField(
             val touchSizePx = with(density) { 48.dp.toPx() }
             val horizontalOffsetPx = with(density) { (-14).dp.toPx().roundToInt() }
 
-            for (index in visibleLines) {
-                val line = documentLayout.lines[index]
+            for (index in decoratedLines) {
+                val line = sourceLayout.lines[index]
                 val isChecklist = line.blockType == MarkdownBlockType.CHECKLIST_UNCHECKED ||
                     line.blockType == MarkdownBlockType.CHECKLIST_CHECKED
                 if (!isChecklist) continue
@@ -561,7 +593,9 @@ fun MarkdownTextField(
                     checked = isChecked,
                     enabled = !isReadOnly,
                     contentDescription = checkboxDescription,
-                    onToggle = { onToggleCheckbox(line.lineIndex) },
+                    onToggle = {
+                        if (state.text.toString() == rawBody) onToggleCheckbox(line.lineIndex)
+                    },
                     modifier = Modifier
                         .offset { IntOffset(x = horizontalOffsetPx, y = offsetY) }
                         .testTag("$EDITOR_CHECKBOX_TAG_PREFIX${line.lineIndex}"),

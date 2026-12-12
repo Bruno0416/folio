@@ -50,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +58,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Rect
@@ -115,7 +118,9 @@ fun EditorScreen(
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
 
     var isBodyFocused by remember { mutableStateOf(false) }
+    var bodyTopInContent by remember { mutableIntStateOf(0) }
     var bodyTextLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    var bodyTransformPlan by remember { mutableStateOf<MarkdownTransformPlan?>(null) }
     var pendingDiscreteEdit by remember { mutableStateOf(false) }
     var isSyncingProgrammatically by remember { mutableStateOf(false) }
     var appliedTextSyncVersion by remember { mutableLongStateOf(uiState.textSyncVersion) }
@@ -278,22 +283,13 @@ fun EditorScreen(
     }
 
     // Keep the active cursor line comfortably visible above the contextual formatting toolbar
-    LaunchedEffect(bodyState.selection, bodyTextLayout, isBodyFocused, uiState.documentLayout) {
+    LaunchedEffect(bodyState.selection, bodyTextLayout, isBodyFocused, bodyTransformPlan) {
         val layout = bodyTextLayout ?: return@LaunchedEffect
         if (!isBodyFocused) return@LaunchedEffect
         val textLength = layout.layoutInput.text.length
         if (textLength == 0) return@LaunchedEffect
-        val rawText = bodyState.text.toString()
-        val rawCursor = bodyState.selection.end.coerceIn(0, rawText.length)
-        val activeLineIdx = uiState.documentLayout.lines
-            .firstOrNull { rawCursor <= it.end }?.lineIndex
-            ?: uiState.documentLayout.lines.lastOrNull()?.lineIndex
-        val plan = MarkdownTransformPlan.build(
-            markdown = rawText,
-            layout = uiState.documentLayout,
-            activeLineIndex = activeLineIdx,
-            cursorOffset = rawCursor,
-        )
+        val plan = bodyTransformPlan ?: return@LaunchedEffect
+        val rawCursor = bodyState.selection.end
         val mappedCursor = plan.mapOriginalToTransformed(rawCursor).coerceIn(0, textLength)
         val cursorRect = layout.getCursorRect(mappedCursor)
         val extraToolbarClearancePx = with(density) { 88.dp.toPx() }
@@ -303,6 +299,14 @@ fun EditorScreen(
             right = cursorRect.right.coerceAtLeast(cursorRect.left + 1f),
             bottom = cursorRect.bottom + extraToolbarClearancePx,
         )
+        // A distant hardware or accessibility selection should not animate through
+        // thousands of intervening paragraphs and rebuild their visual windows.
+        val viewport = scrollState.viewportSize
+        val caretY = bodyTopInContent + cursorRect.top.toInt()
+        val distance = caretY - scrollState.value
+        if (viewport > 0 && (distance < -2L * viewport || distance > 3L * viewport)) {
+            scrollState.scrollTo((caretY - viewport / 2).coerceIn(0, scrollState.maxValue))
+        }
         bringIntoViewRequester.bringIntoView(expandedRect)
     }
 
@@ -635,9 +639,13 @@ fun EditorScreen(
                     onToggleInlineStyle = { style -> applyEditorCommand { viewModel.onToggleInlineStyle(style) } },
                     onUndo = { applyEditorCommand { viewModel.undo() } },
                     onRedo = { applyEditorCommand { viewModel.redo() } },
-                    onTextLayoutChanged = { layoutResult -> bodyTextLayout = layoutResult },
+                    onTextLayoutChanged = { layoutResult, plan ->
+                        bodyTextLayout = layoutResult
+                        bodyTransformPlan = plan
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
+                        .onPlaced { bodyTopInContent = it.positionInParent().y.toInt() }
                         .bringIntoViewRequester(bringIntoViewRequester),
                 )
 

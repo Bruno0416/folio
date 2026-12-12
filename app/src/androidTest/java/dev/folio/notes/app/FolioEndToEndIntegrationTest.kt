@@ -14,6 +14,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.text.TextRange
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.folio.notes.R
@@ -281,6 +283,53 @@ class FolioEndToEndIntegrationTest {
         assertEquals(ManualPalette.AMBER, updated.manualPalette)
         assertEquals(ContentDensity.COMPACT, updated.density)
         assertEquals(EditorTextSize.LARGE, updated.editorTextSize)
+    }
+
+    @Test
+    fun longDocumentsOpenAcceptInputAndSaveThroughTheEditor() {
+        val paragraph = "## Weekend\nPlan the walking route and check the weather.\n- [ ] Pack a jacket.\n"
+        for (length in listOf(1_000, 20_000, 100_000, 500_000)) {
+            val title = "Document $length"
+            val id = "editor-perf-$length"
+            val source = paragraph.repeat(length / paragraph.length + 1).take(length)
+            runBlocking { container.notesRepository.createNote(id, title, source) }
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
+            }
+            val openMs = measureTimeMillis {
+                composeRule.onNodeWithText(title).performClick()
+                composeRule.onNodeWithTag("editor_body_field").assertIsDisplayed()
+            }
+            val field = composeRule.onNodeWithTag("editor_body_field")
+            val inputMs = measureTimeMillis {
+                field.performTextInputSelection(TextRange(0))
+                field.performTextInput("!")
+                composeRule.waitForIdle()
+            }
+            val middle = length / 2
+            val midMs = measureTimeMillis {
+                field.performTextInputSelection(TextRange(middle + 1))
+                field.performTextInput("?")
+                composeRule.waitForIdle()
+            }
+            val endMs = measureTimeMillis {
+                field.performTextInputSelection(TextRange(length + 2))
+                field.performTextInput(".")
+                composeRule.waitForIdle()
+            }
+            val expected = "!" + source.take(middle) + "?" + source.drop(middle) + "."
+            val saveMs = measureTimeMillis {
+                composeRule.onNodeWithContentDescription(context.getString(R.string.editor_nav_back)).performClick()
+                composeRule.waitUntil(10_000) {
+                    composeRule.onAllNodesWithContentDescription(context.getString(R.string.fab_new_note))
+                        .fetchSemanticsNodes().isNotEmpty()
+                }
+                val saved = runBlocking { container.notesRepository.getNote(id) }?.bodyMarkdown
+                assertEquals(expected.length, saved?.length)
+                assertTrue("Stored Markdown differs for $length characters", expected == saved)
+            }
+            android.util.Log.i("FolioUiTiming", "chars=$length openMs=$openMs inputMs=$inputMs midMs=$midMs endMs=$endMs saveMs=$saveMs")
+        }
     }
 
     @Test
