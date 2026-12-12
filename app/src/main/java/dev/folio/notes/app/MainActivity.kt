@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : FragmentActivity() {
 
+    internal val privateWindowProtection by lazy { dev.folio.notes.feature.locked.PrivateWindowProtection(window) }
+
     private val pendingOpenNoteId = MutableStateFlow<String?>(null)
 
     private val privacyGeneration = MutableStateFlow(0L)

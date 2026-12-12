@@ -28,6 +28,33 @@ import org.junit.runner.RunWith
 class PrivateSurfaceTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
+    @Test fun overlappingProtectedRoutesKeepTheWindowSecureUntilBothLeave() {
+        val activity = compose.activity
+        var earlier by mutableStateOf(true)
+        var later by mutableStateOf(true)
+        val originalAutofill = activity.window.decorView.importantForAutofill
+        compose.runOnUiThread {
+            activity.setContent {
+                if (earlier) PrivateSurface(activity, onLeave = {}) { Text("First synthetic route") }
+                if (later) PrivateSurface(activity, onLeave = {}) { Text("Second synthetic route") }
+            }
+        }
+        compose.onNodeWithText("Second synthetic route").assertIsDisplayed()
+        compose.runOnIdle { earlier = false }
+        compose.onNodeWithText("First synthetic route").assertDoesNotExist()
+        compose.runOnIdle {
+            assertTrue(activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+            assertEquals(android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS,
+                activity.window.decorView.importantForAutofill)
+            later = false
+        }
+        compose.onNodeWithText("Second synthetic route").assertDoesNotExist()
+        compose.runOnIdle {
+            assertEquals(0, activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE)
+            assertEquals(originalAutofill, activity.window.decorView.importantForAutofill)
+        }
+    }
+
     @Test fun secureFlagAndClipboardAreScopedAndPrivateStateCannotEnterSavedState() {
         val fixture = "Synthetic private content 983057"
         var show by mutableStateOf(true)

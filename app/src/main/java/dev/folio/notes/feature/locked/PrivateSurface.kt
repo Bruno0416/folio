@@ -4,6 +4,7 @@ package dev.folio.notes.feature.locked
 import android.content.ClipData
 import android.os.PersistableBundle
 import android.view.View
+import android.view.Window
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import androidx.compose.runtime.Composable
@@ -18,7 +19,6 @@ import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.text.AnnotatedString
 import dev.folio.notes.app.MainActivity
@@ -29,10 +29,33 @@ internal fun ClipEntry.markPrivate(): ClipEntry = apply {
     }
 }
 
+/** Owned by one Activity window. Compose invokes acquire and release on the UI thread. */
+internal class PrivateWindowProtection(private val window: Window) {
+    private var owners = 0
+    private var originalAutofill = View.IMPORTANT_FOR_AUTOFILL_AUTO
+    private var originallySecure = false
+
+    fun acquire() {
+        if (owners++ == 0) {
+            originallySecure = window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+            originalAutofill = window.decorView.importantForAutofill
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        }
+    }
+
+    fun release() {
+        check(owners > 0)
+        if (--owners == 0) {
+            window.decorView.importantForAutofill = originalAutofill
+            if (!originallySecure) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+    }
+}
+
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun PrivateSurface(activity: MainActivity, onLeave: () -> Unit, content: @Composable () -> Unit) {
-    val view = LocalView.current
     val manager = LocalClipboardManager.current
     val clipboard = LocalClipboard.current
     val privateClipboard = remember(clipboard) {
@@ -48,15 +71,13 @@ internal fun PrivateSurface(activity: MainActivity, onLeave: () -> Unit, content
             override fun setClip(clipEntry: ClipEntry?) = manager.setClip(clipEntry?.markPrivate())
         }
     }
-    DisposableEffect(activity, view) {
-        val previousAutofill = view.importantForAutofill
-        activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        view.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+    DisposableEffect(activity) {
+        val protection = activity.privateWindowProtection
+        protection.acquire()
         onDispose {
             if (!activity.isChangingConfigurations) {
                 onLeave()
-                view.importantForAutofill = previousAutofill
-                activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                protection.release()
             }
         }
     }
