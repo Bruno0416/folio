@@ -47,6 +47,15 @@ class PrivateSurfaceTest {
             assertTrue(activity.window.attributes.flags and flag != 0)
             val clip = ClipData.newPlainText("", fixture).toClipEntry().markPrivate()
             assertTrue(clip.clipData.description.extras.getBoolean("android.content.extra.IS_SENSITIVE"))
+            show = false
+        }
+        compose.onNodeWithText("Public fixture").assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals(0, activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE)
+            show = true
+        }
+        compose.onNodeWithText(fixture).assertIsDisplayed()
+        compose.runOnUiThread {
             val bundle = Bundle()
             InstrumentationRegistry.getInstrumentation().callActivityOnSaveInstanceState(activity, bundle)
             val parcel = Parcel.obtain()
@@ -58,9 +67,6 @@ class PrivateSurfaceTest {
             } finally {
                 parcel.recycle()
             }
-            show = false
         }
-        compose.onNodeWithText("Public fixture").assertIsDisplayed()
-        compose.runOnIdle { assertEquals(0, activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE) }
     }
 }
