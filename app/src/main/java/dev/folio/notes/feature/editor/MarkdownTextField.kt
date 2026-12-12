@@ -44,6 +44,10 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.relocation.BringIntoViewModifierNode
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -246,6 +250,23 @@ private fun RenderedMarkdown.visualText(styleConfig: MarkdownRenderStyleConfig):
     })
 }
 
+/**
+ * A window-only visual reflow gives CoreTextField new styled text. Its resulting request to
+ * center the unchanged caret would undo the user's scroll. Real caret moves are handled by
+ * EditorScreen's requester outside this decoration, including accessibility and keyboard moves.
+ */
+private data object KeepReadingPosition : ModifierNodeElement<KeepReadingPositionNode>() {
+    override fun androidx.compose.ui.platform.InspectorInfo.inspectableProperties() {
+        name = "keepReadingPosition"
+    }
+    override fun create() = KeepReadingPositionNode()
+    override fun update(node: KeepReadingPositionNode) = Unit
+}
+
+private class KeepReadingPositionNode : Modifier.Node(), BringIntoViewModifierNode {
+    override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) = Unit
+}
+
 @Composable
 fun MarkdownTextField(
     state: TextFieldValue,
@@ -319,6 +340,8 @@ fun MarkdownTextField(
 
     val projection = remember(markdownEngine) { MarkdownProjection(markdownEngine) }
     var window by remember { mutableStateOf(0..23) }
+    val windowAtLastEdit = remember(state.text, state.selection, state.composition, isFocused) { window }
+    val nativeRelocation = if (window == windowAtLastEdit) Modifier else KeepReadingPosition
     val caret = if (isFocused && !isReadOnly) state.selection.min else null
     val current = projection.render(state.text, window, caret) { documentSource to documentLayout }
     val transformed = remember(current, styleConfig) { current.visualText(styleConfig) }
@@ -472,7 +495,7 @@ fun MarkdownTextField(
                     }
                     Box(
                         propagateMinConstraints = true,
-                        modifier = Modifier.fillMaxWidth().viewportTextDrawing(
+                        modifier = Modifier.fillMaxWidth().then(nativeRelocation).viewportTextDrawing(
                             state, transformed.text.text, { measured }, transformPlan, { viewport },
                             isFocused, isReadOnly, colorScheme.primary,
                         ),
