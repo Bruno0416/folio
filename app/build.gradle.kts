@@ -28,6 +28,11 @@ android {
                 "proguard-rules.pro"
             )
         }
+        create("review") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".review"
+            matchingFallbacks += "release"
+        }
     }
 
     compileOptions {

@@ -8,6 +8,7 @@ tasks.register("checkDependencyPolicy") {
         def names = [
             "debugCompileClasspath", "debugRuntimeClasspath",
             "releaseCompileClasspath", "releaseRuntimeClasspath",
+            "reviewCompileClasspath", "reviewRuntimeClasspath",
             "debugUnitTestRuntimeClasspath", "debugAndroidTestRuntimeClasspath"
         ]
         def components = new TreeSet<String>()
