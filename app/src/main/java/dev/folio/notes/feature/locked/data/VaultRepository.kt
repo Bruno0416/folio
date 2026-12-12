@@ -26,7 +26,11 @@ class VaultAuthException : Exception()
 class VaultRetryException(val retryAtMillis: Long) : Exception()
 
 internal enum class VaultAction { MOVE_IN, ENABLE_BIOMETRIC, DISABLE_BIOMETRIC }
-class VaultActionTicket internal constructor(internal val action: VaultAction, internal val noteId: String? = null)
+class VaultActionTicket internal constructor(
+    internal val action: VaultAction,
+    internal val noteId: String? = null,
+    internal val fromSetup: Boolean = false,
+)
 
 class StagedVaultContent internal constructor(
     internal val id: String,
@@ -97,10 +101,13 @@ class VaultRepository(
     fun beginEnrollmentAfterSetup(): VaultActionTicket = synchronized(monitor) {
         check(enrollmentAfterSetup && primaryAuthenticated && master != null && pendingTicket == null)
         enrollmentAfterSetup = false
-        VaultActionTicket(VaultAction.ENABLE_BIOMETRIC).also { pendingTicket = it }
+        VaultActionTicket(VaultAction.ENABLE_BIOMETRIC, fromSetup = true).also { pendingTicket = it }
     }
 
-    fun finishSetupEnrollment() = synchronized(monitor) { enrollmentAfterSetup = false }
+    fun finishSetupEnrollment() = synchronized(monitor) {
+        enrollmentAfterSetup = false
+        if (pendingTicket?.fromSetup == true) pendingTicket = null
+    }
 
     private fun consume(ticket: VaultActionTicket, action: VaultAction, expected: Long) = synchronized(monitor) {
         requireFresh(expected)
@@ -432,8 +439,9 @@ class VaultRepository(
         // Readers can temporarily pin WAL frames. The committed move remains authoritative.
         try {
             db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
-        } catch (_: android.database.sqlite.SQLiteDatabaseLockedException) {
-            // A pinned reader defers truncation until SQLite can recycle the WAL.
+        } catch (_: android.database.sqlite.SQLiteException) {
+            // The transaction already committed. Reporting a failed credential change here
+            // would incorrectly imply the old credential is still active.
         }
     }
 
