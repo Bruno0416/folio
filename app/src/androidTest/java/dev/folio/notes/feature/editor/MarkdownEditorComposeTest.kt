@@ -64,6 +64,26 @@ class MarkdownEditorComposeTest {
 
     @OptIn(ExperimentalTestApi::class)
     @Test
+    fun enterAtEndOfPreviousTitleInsertsAtCaretInsideTheNote() {
+        val stored = Note("split", "Lista", "Leche\nCafé", null, 1L, 1L)
+        val vm = createViewModel("split", false, InMemoryEditorNotesRepository(listOf(stored)))
+        composeRule.setContent {
+            MaterialTheme {
+                EditorScreen(vm, EditorTextSize.NORMAL, null, {}, {}, {}, { _, _ -> }, {}, markdownEngine = engine)
+            }
+        }
+        val field = composeRule.onNodeWithTag(EDITOR_BODY_FIELD_TAG)
+        field.performTextInputSelection(TextRange(5))
+        field.performTextInput("\n")
+        composeRule.runOnIdle {
+            assertEquals("Lista\n\nLeche\nCafé", vm.uiState.value.bodyMarkdown)
+            assertEquals(6, vm.uiState.value.bodySelection.start)
+            assertEquals(6, vm.uiState.value.bodySelection.end)
+        }
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
     fun typingSelectionAndBoldToggle_wrapsAndUnwrapsWithoutDuplication() {
         val repo = InMemoryEditorNotesRepository()
         val viewModel = createViewModel(
