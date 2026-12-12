@@ -4,6 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${ANDROID_HOME:?Set ANDROID_HOME}"
 scripts/setup-libraries.sh
+source_digest=$(python3 scripts/artifact-manifest.py --source-digest)
+source_commit=$(git rev-parse --verify HEAD 2>/dev/null || echo unborn)
 ./gradlew "$@" :app:assembleRelease :app:bundleRelease
 out=build/validation-release
 mkdir -p "$out"
@@ -22,7 +24,8 @@ code=$(sed -nE 's/^ +versionCode = ([0-9]+).*/\1/p' app/build.gradle.kts)
 scripts/test-apk-verification.sh "$out/Folio.apk" "$version" "$code" "$fingerprint" false
 scripts/verify-aab.sh "$out/Folio.aab" "$version" "$code" "$fingerprint" "$(sha256sum "$out/Folio.aab" | cut -d' ' -f1)"
 printf '%s\n' "$fingerprint" > "$out/review-certificate.sha256"
-git rev-parse --verify HEAD > "$out/commit" 2>/dev/null || echo unborn > "$out/commit"
+[[ "$source_commit" == "$(git rev-parse --verify HEAD 2>/dev/null || echo unborn)" ]]
+printf '%s\n' "$source_commit" > "$out/commit"
 git status --short > "$out/worktree.txt"
-python3 scripts/artifact-manifest.py "$out" "$version" "$code" "$fingerprint"
+python3 scripts/artifact-manifest.py "$out" "$version" "$code" "$fingerprint" "$source_digest"
 scripts/test-aab-verification.sh "$out/Folio.aab" "$version" "$code" "$fingerprint"

@@ -12,7 +12,10 @@ for path in sorted((root / ".github/workflows").glob("*.yml")):
         if event in {"workflow_dispatch", "pull_request_target"}:
             raise SystemExit(f"{path.name}: unsupported trigger {event}")
     for name, job in data["jobs"].items():
-        if job.get("if") != "${{ vars.CI_ENABLED == 'true' }}":
+        gate = "${{ vars.CI_ENABLED == 'true' }}"
+        if path.name == "release.yml" and name == "sign":
+            gate = "${{ vars.CI_ENABLED == 'true' && vars.RELEASE_SIGNING_ENABLED == 'true' }}"
+        if job.get("if") != gate:
             raise SystemExit(f"{path.name}: missing suspension gate on {name}")
         for step in job.get("steps", []):
             action = step.get("uses")

@@ -18,3 +18,5 @@ captures/
 third_party/
 .aws/
 .codex/
+.impeccable/config.local.json
+.agents/skills/

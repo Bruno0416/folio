@@ -14,21 +14,89 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0
           persist-credentials: false
+      - run: sdkmanager "build-tools;37.0.0"
       - name: Verify release tag against validated candidate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git merge-base --is-ancestor HEAD refs/remotes/origin/main
-          candidate=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
-            --jq '[.[] | select(.merged_at and .base.ref == "main" and .head.ref == "candidate" and .head.repo.full_name == .base.repo.full_name)][0].head.sha // empty')
-          scripts/fetch-candidate.sh "${candidate:-$GITHUB_SHA}"
-          scripts/verify-promotion.sh build/promote HEAD
+          tag_commit=$(git rev-parse 'HEAD^{commit}')
+          candidate=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag_commit/pulls" | \
+            jq -er --arg tag "$tag_commit" '[.[] | select(.merged_at and .merge_commit_sha == $tag and .base.ref == "main" and .head.ref == "candidate" and .head.repo.full_name == .base.repo.full_name)] | if length == 1 then .[0].head.sha else empty end')
+          [[ "$candidate" =~ ^[0-9a-f]{40}$ ]]
+          scripts/fetch-candidate.sh "$candidate"
+          scripts/verify-promotion.sh build/promote HEAD "$candidate"
           [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           grep -F "versionName='${GITHUB_REF_NAME#v}'" build/promote/package.txt
           git log -1 --format='%s%n%n%b' HEAD > build/promote/RELEASE_NOTES.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-inputs-${{ github.sha }}
+          path: build/promote/
+          retention-days: 14
+          if-no-files-found: error
+  sign:
+    needs: validate
+    if: ${{ vars.CI_ENABLED == 'true' && vars.RELEASE_SIGNING_ENABLED == 'true' }}
+    runs-on: ubuntu-24.04
+    environment: folio-production
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: sdkmanager "build-tools;37.0.0"
+      - name: Retrieve validated unsigned artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name "release-inputs-$GITHUB_SHA" --dir build/signing-inputs
+          (cd build/signing-inputs && sha256sum -c SHA256SUMS)
+      - name: Sign approved bytes
+        env:
+          FOLIO_UPLOAD_KEYSTORE: ${{ secrets.FOLIO_UPLOAD_KEYSTORE_B64 }}
+          FOLIO_STORE_PASSWORD: ${{ secrets.FOLIO_STORE_PASSWORD }}
+          FOLIO_KEY_PASSWORD: ${{ secrets.FOLIO_KEY_PASSWORD }}
+          FOLIO_KEY_ALIAS: ${{ secrets.FOLIO_KEY_ALIAS }}
+          FOLIO_UPLOAD_CERT: ${{ vars.FOLIO_UPLOAD_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key=$(mktemp "$RUNNER_TEMP/folio-key.XXXXXX")
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$FOLIO_UPLOAD_KEYSTORE" | base64 --decode > "$key"
+          dir=build/signed-release
+          mkdir -p "$dir"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign --ks "$key" --ks-key-alias "$FOLIO_KEY_ALIAS" \
+            --ks-pass env:FOLIO_STORE_PASSWORD --key-pass env:FOLIO_KEY_PASSWORD \
+            --out "$dir/Folio.apk" build/signing-inputs/Folio.apk
+          jarsigner -keystore "$key" -storepass:env FOLIO_STORE_PASSWORD -keypass:env FOLIO_KEY_PASSWORD \
+            -signedjar "$dir/Folio.aab" build/signing-inputs/Folio.aab "$FOLIO_KEY_ALIAS"
+          cp build/signing-inputs/{RELEASE_NOTES.txt,manifest.json} "$dir/"
+          mv "$dir/manifest.json" "$dir/unsigned-manifest.json"
+          version=$(jq -er .versionName "$dir/unsigned-manifest.json")
+          code=$(jq -er .versionCode "$dir/unsigned-manifest.json")
+          (cd "$dir" && sha256sum Folio.apk Folio.aab > SHA256SUMS)
+          apk_hash=$(cut -d' ' -f1 < "$dir/SHA256SUMS" | head -1)
+          bundle_hash=$(cut -d' ' -f1 < "$dir/SHA256SUMS" | tail -1)
+          scripts/verify-artifacts.sh "$dir" "$version" "$code" "$FOLIO_UPLOAD_CERT" "$FOLIO_UPLOAD_CERT" "$apk_hash" "$bundle_hash"
+          jq --arg cert "$FOLIO_UPLOAD_CERT" --arg apk "$apk_hash" --arg bundle "$bundle_hash" \
+            --argjson apkBytes "$(stat -c %s "$dir/Folio.apk")" --argjson bundleBytes "$(stat -c %s "$dir/Folio.aab")" \
+            '.signing="upload" | .certificateSha256=$cert | .artifacts["Folio.apk"] += {sha256:$apk,bytes:$apkBytes} | .artifacts["Folio.aab"] += {sha256:$bundle,bytes:$bundleBytes}' \
+            "$dir/unsigned-manifest.json" > "$dir/manifest.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: signed-release-${{ github.sha }}
+          path: build/signed-release/
+          retention-days: 14
+          if-no-files-found: error

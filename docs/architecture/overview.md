@@ -2,7 +2,7 @@
 
 The application uses one Android module. AppContainer constructs the Room database, preferences store, Markdown engine, notification adapters and repositories. The navigation host passes contracts into screens and ViewModels. Shared models represent library summaries, full notes, reminders, appearance and UTF-16 editor selections.
 
-The library feature owns note persistence and list presentation. The folders feature owns organization writes. The settings feature owns its DataStore adapter. The editor domain owns Markdown operations and undo history. Shared database code projects note summaries for lists without reading every full body. Reminder scheduling coordinates persisted delivery state with Android alarms and notification capabilities.
+The library feature owns note persistence and list presentation. The folders feature owns organization writes. The settings feature owns its DataStore adapter. The editor domain owns Markdown operations and undo history. Shared database code projects note summaries for lists without reading every full body. The reminders feature owns domain scheduling rules, Room and Android adapters, and the picker. Manifest receiver entry points retain their original class names for existing installations. Reminder scheduling coordinates persisted delivery state with Android alarms and notification capabilities.
 
 ViewModels publish state through StateFlow. Composables collect state with the lifecycle and retain transient interaction state locally. Keep persisted content updates distinct from organizational writes. The Room database class retains its original package and identity.
 

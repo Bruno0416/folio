@@ -20,6 +20,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - run: sdkmanager "build-tools;37.0.0"
       - name: Verify candidate artifact and proposed merge tree
         env:
           GH_TOKEN: ${{ github.token }}
@@ -30,4 +31,4 @@ jobs:
           test "$SOURCE" = candidate
           test "$SOURCE_REPO" = "$GITHUB_REPOSITORY"
           scripts/fetch-candidate.sh "$CANDIDATE"
-          scripts/verify-promotion.sh build/promote HEAD
+          scripts/verify-promotion.sh build/promote HEAD "$CANDIDATE"

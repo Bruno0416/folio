@@ -3,7 +3,10 @@
 set -euo pipefail
 dir=${1:?Candidate archive}
 target=${2:?Promotion target commit}
+expected=${3:?Expected reviewed candidate SHA}
 candidate=$(cat "$dir/commit")
+[[ "$candidate" == "$expected" ]]
+[[ "$(jq -er .commit "$dir/manifest.json")" == "$expected" ]]
 [[ "$candidate" =~ ^[0-9a-f]{40}$ ]]
 git merge-base --is-ancestor "$candidate" refs/remotes/origin/candidate
 [[ "$(git rev-parse "$target^{tree}")" == "$(git rev-parse "$candidate^{tree}")" ]]

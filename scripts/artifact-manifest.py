@@ -13,7 +13,24 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-out, version, code, cert = sys.argv[1:]
+def source_digest():
+    sources = sorted(Path(name.decode()) for name in subprocess.check_output(
+        ["git", "ls-files", "-co", "--exclude-standard", "-z", "--", "app", "gradle", "gradlew", "*.kts", "scripts/setup-libraries.sh", "gradle.properties"]
+    ).split(b"\0") if name)
+    source_hash = hashlib.sha256()
+    for path in sources:
+        if path.is_file():
+            source_hash.update(f"{digest(path)}  {path}\n".encode())
+    return source_hash.hexdigest()
+
+
+if sys.argv[1:] == ["--source-digest"]:
+    print(source_digest())
+    sys.exit(0)
+
+out, version, code, cert, expected_source = sys.argv[1:]
+if source_digest() != expected_source:
+    sys.exit("Build inputs changed during packaging. Repeat validation.")
 directory = Path(out)
 artifacts = {}
 for filename in ["Folio.apk", "Folio.aab"]:
@@ -28,15 +45,8 @@ for filename in ["Folio.apk", "Folio.aab"]:
                 abis.add(parts[1])
     artifacts[filename] = {"sha256": digest(path), "bytes": path.stat().st_size, "abis": sorted(abis)}
 
-sources = sorted(Path(name.decode()) for name in subprocess.check_output(
-    ["git", "ls-files", "-co", "--exclude-standard", "-z", "--", "app", "gradle", "*.kts", "scripts/setup-libraries.sh", "gradle.properties"]
-).split(b"\0") if name)
-source_hash = hashlib.sha256()
-for path in sources:
-    if path.is_file():
-        source_hash.update(f"{digest(path)}  {path}\n".encode())
 manifest = {"applicationId": "dev.folio.notes", "versionName": version, "versionCode": int(code),
             "buildType": "release", "debuggable": False, "signing": "local-validation",
             "certificateSha256": cert, "sourceCommit": (directory / "commit").read_text().strip(),
-            "sourceInputSha256AtVerification": source_hash.hexdigest(), "artifacts": artifacts}
+            "sourceInputSha256": expected_source, "artifacts": artifacts}
 (directory / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

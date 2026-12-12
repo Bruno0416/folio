@@ -2,7 +2,7 @@
 
 Use Python 3.11 or later with PyYAML available to the python command, JDK 21, Gradle Wrapper 9.6.1 and Android SDK 37 with Build Tools 37.0.0. Set ANDROID_HOME to the SDK and place its platform-tools on PATH. Authenticate Git for read access to the two private libraries. Run scripts/setup-libraries.sh. Pin updates require a reviewed revision in that script and review of the included projects' Kotlin, AGP and Compose requirements.
 
-Run scripts/check.sh to check the wrapper checksum, fixed library revisions, source formatting, domain imports, resolved dependency policy, JVM tests, Android Lint, and debug/release packaging. Pass --offline after populating the cache. Android Lint provides Kotlin and resource analysis. The formatting gate uses EditorConfig whitespace rules. Inspect app/build/reports/dependency-policy/modules.txt when reviewing upgrades. Run python3 scripts/check-advisories.py to query OSV for the public Maven coordinates and versions in the resolved report. It saves advisory IDs under app/build/reports/dependency-policy and exits nonzero on matches or network failures.
+Run scripts/check.sh to check the wrapper checksum, fixed library revisions, source formatting, domain imports, resolved dependency policy, JVM tests, Android Lint, and debug/release packaging. Pass --offline after populating the cache. Android Lint provides Kotlin and resource analysis. The formatting gate uses EditorConfig whitespace rules. ktlint would add Kotlin syntax and layout checks. Detekt would add complexity and style rules. Neither tool was in the original build or its local plugin cache. The current gates use the shipped Android Lint/Kotlin toolchain and a source check for whitespace and import boundaries. They do not evaluate full ktlint or Detekt rule sets. Inspect app/build/reports/dependency-policy/modules.txt when reviewing upgrades. Run python3 scripts/check-advisories.py to query OSV for the public Maven coordinates and versions in the resolved report. It saves advisory IDs under app/build/reports/dependency-policy and exits nonzero on matches or network failures.
 
 Run scripts/build-release.sh for a local R8 build. It generates a short-lived validation key, signs copies of the APK and AAB, and verifies the package, version, certificate, checksums and release debuggability. apksigner checks APK signature schemes. bundletool validates bundle structure. jarsigner verifies every signed bundle entry against a temporary trust store. The local signing key is discarded on exit. Each invocation produces a different certificate. Install review builds only in an isolated test profile or AVD. Use the debug APK for repeated local upgrades with the same debug signer.
 
@@ -12,20 +12,20 @@ The output directory build/validation-release holds SHA256SUMS, the public certi
 
 Use feature/* or fix/* for development and candidate for integration. Protect candidate and main with review requirements. Keep runner secrets in the protected folio-validation environment. Configure FOLIO_LIBRARIES_READ_TOKEN with read-only access to both library repositories. Limit environment access to reviewed branches. Workflows accepting pull requests do not read the private library secret. Limit changes to workflows, Gradle files and validation scripts to trusted reviewers.
 
-The candidate job runs the local checks and instrumentation on a dedicated emulator, validates review signatures and archives the unsigned artifacts with SHA-256, package metadata, tree and source SHA. The promotion job checks that the source PR belongs to the repository's candidate branch and verifies the proposed tree against the candidate archive. Promote the exact candidate tree through the reviewed PR or a fast-forward. The release workflow recovers the candidate SHA from the merged PR or validates the tag commit directly for a fast-forward. Artifact retention is 30 days. If the archive expires, repeat candidate validation before promotion. Production signing, GitHub Release publication and Play publication require separate authorization and infrastructure.
+The candidate job runs the local checks and instrumentation on a dedicated emulator, validates review signatures and archives the unsigned artifacts with SHA-256, package metadata, tree and source SHA. The promotion job checks that the source PR belongs to the repository's candidate branch and verifies the proposed tree against the candidate archive. Promote the exact candidate tree through a reviewed PR. The release workflow requires the tagged SHA to match the merged PR commit and obtains the candidate SHA from that PR. A direct push to main cannot supply this provenance. Artifact retention is 30 days. If the archive expires, repeat candidate validation before promotion. After tag validation, release.yml stages the unsigned inputs. A separate signing job requires both CI_ENABLED=true and RELEASE_SIGNING_ENABLED=true. Before authorizing it, configure the folio-production environment with required reviewers, selected tag restrictions and restricted access to the upload credentials. Store FOLIO_UPLOAD_KEYSTORE_B64, FOLIO_STORE_PASSWORD, FOLIO_KEY_PASSWORD and FOLIO_KEY_ALIAS in that environment only. Set FOLIO_UPLOAD_CERT_SHA256 there from an independently verified public upload certificate. The signer consumes the staged bytes and verifies them after signing. Its output contains signed assets, release notes, the unsigned manifest, the signed manifest and checksums. GitHub Release and Play publication remain separate authorized operations. Keep RELEASE_SIGNING_ENABLED unset throughout this delivery.
 
 ## CI suspension
 
-The checkout originally had no configured remote. See docs/engineering/baseline.md for the GitHub lookup outcome. No workflow was uploaded or run remotely. Every runner job requires CI_ENABLED to be exactly true. Leave the repository Actions permission disabled and CI_ENABLED=false.
+The checkout originally had no configured remote. The maintainer subsequently authorized creating the empty private Bruno0416/folio repository. The repository Actions permission was set to disabled, CI_ENABLED was verified as false, and the run count was zero. No code or workflow was pushed. Every runner job requires CI_ENABLED to be exactly true. Keep both suspension controls in place until reactivation is approved.
 
-Once the canonical repository is confirmed, a repository administrator can run the following with OWNER/REPO replaced by the verified Folio identity.
+A repository administrator can repeat the suspension and verify both settings for Folio.
 
 ```sh
-gh api repos/OWNER/REPO/actions/permissions
-gh api --method PUT repos/OWNER/REPO/actions/permissions -F enabled=false
-gh variable set CI_ENABLED --repo OWNER/REPO --body false
-gh api repos/OWNER/REPO/actions/permissions --jq .enabled
-gh variable get CI_ENABLED --repo OWNER/REPO
+gh api repos/Bruno0416/folio/actions/permissions
+gh api --method PUT repos/Bruno0416/folio/actions/permissions -F enabled=false
+gh variable set CI_ENABLED --repo Bruno0416/folio --body false
+gh api repos/Bruno0416/folio/actions/permissions --jq .enabled
+gh variable get CI_ENABLED --repo Bruno0416/folio
 ```
 
 To reactivate under future authorization, review the runner budget, environment protections, private dependency access and branch protections. Test local checks first. Enable Actions while the variable is false, then set CI_ENABLED=true for subsequent eligible events. No workflow has a manual dispatch trigger.

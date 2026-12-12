@@ -34,3 +34,25 @@ java -Xmx512m -jar /tmp/folio-editor-benchmark.jar
 Keep Kotlin for structural editing and Room as the sole database owner. The host results support localizing prefix recognition and line scanning. They do not establish Android frame latency. Parsing, layout, accessibility overlays, garbage collection and snapshot history still affect long documents. Device typing, paste, heap and frame traces are needed to decide where further optimization belongs.
 
 A Rust text processor would introduce a JNI boundary and require translating UTF-16 selection coordinates to UTF-8 byte offsets. An efficient implementation would need incremental fragment transfer, revision tracking, ABI builds and cross-runtime conformance tests. Moving SQLite ownership as well would require a migration plan, equivalent query semantics and recovery tests. Neither alternative currently has a measured end-to-end advantage. This decision adds no native dependency and requires no migration of note text.
+
+## Incremental layout analysis
+
+Typing and toolbar edits reuse the preceding Markdown layout. The engine finds the common source prefix and suffix, reparses complete lines intersecting the replacement, and adjusts trailing line indices and UTF-16 offsets. Output transformation uses the ViewModel layout when it matches the live source and incrementally analyzes pending IME text otherwise. Mapping a source position to rendered text uses binary search over replacement ends and cumulative length deltas.
+
+A deterministic differential test compared 1,500 consecutive random edits to full parsing, including newlines, empty replacements, emoji, accents and formatting. Both layouts must agree on every line, span, offset and task count.
+
+The following host JVM measurements cover layout analysis only. Each sample inserts one character halfway through a document of checked tasks with bold text and emoji. The benchmark used 30 warmups and 101 measurements per case on the same Ryzen 7 7700X and OpenJDK 21 host with a 512 MiB heap. Values are milliseconds.
+
+| UTF-16 units | Full median / P95 | Incremental median / P95 |
+|---:|---:|---:|
+| 989 | 0.050 / 0.086 | 0.093 / 0.176 |
+| 19,987 | 0.451 / 0.679 | 0.304 / 0.470 |
+| 99,981 | 0.628 / 1.060 | 0.987 / 1.445 |
+| 499,997 | 3.025 / 4.347 | 1.691 / 2.558 |
+
+The common-prefix/suffix scan and suffix rebasing still depend on document size. Incremental analysis reduced P95 at 20k and 500k in this run and increased it at 1k and 100k. Rendering, input dispatch, autosave and scrolling require device measurements. Reproduce after building the editor benchmark jar above.
+
+```sh
+kotlinc scripts/benchmarks/AnalysisBenchmark.kt -cp /tmp/folio-editor-benchmark.jar -d /tmp/folio-analysis-benchmark.jar
+java -Xmx512m -cp /tmp/folio-editor-benchmark.jar:/tmp/folio-analysis-benchmark.jar AnalysisBenchmarkKt
+```
