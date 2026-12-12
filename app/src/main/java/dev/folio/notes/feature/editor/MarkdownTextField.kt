@@ -290,6 +290,7 @@ fun MarkdownTextField(
     onRedo: () -> Unit,
     onTextLayoutChanged: (TextLayoutResult, MarkdownTransformPlan, String) -> Unit,
     modifier: Modifier = Modifier,
+    managesCaretScroll: Boolean = false,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val typographyScale = remember(editorTextSize) { editorTypographyScaleFor(editorTextSize) }
@@ -406,7 +407,10 @@ fun MarkdownTextField(
     val decoratedLines = maxOf(visibleLines.first, transformPlan.lineIndices.first)..
         minOf(visibleLines.last, transformPlan.lineIndices.last)
 
-    Box(modifier = modifier.fillMaxWidth().onGloballyPositioned { coordinates ->
+    // Public EditorScreen scrolls to actual caret edits itself. Intercept native
+    // relocation from both the focus node and text decoration when restyling a window.
+    val scrollBoundary = if (managesCaretScroll) KeepReadingPosition else Modifier
+    Box(modifier = modifier.then(scrollBoundary).fillMaxWidth().onGloballyPositioned { coordinates ->
         val clipped = coordinates.boundsInWindow()
         val origin = coordinates.localToWindow(Offset.Zero).y
         viewport = if (clipped.isEmpty) IntRange.EMPTY else {

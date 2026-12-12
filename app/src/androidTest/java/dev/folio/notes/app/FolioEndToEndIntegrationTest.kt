@@ -305,7 +305,7 @@ class FolioEndToEndIntegrationTest {
         scroll.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 1600f) }
         composeRule.waitForIdle()
         val after = scroll.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
-        assertTrue("The editor returned to the caret after manual scrolling", after - before > 800f)
+        assertTrue("Manual scroll moved from $before to $after", after - before > 800f)
     }
 
     @Test

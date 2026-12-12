@@ -584,6 +584,7 @@ fun EditorScreen(
                     onValueChange = { proposed ->
                         bodyState = applyMarkdownInput(bodyState, proposed, markdownEngine) { pendingDiscreteEdit = true }
                     },
+                    managesCaretScroll = true,
                     documentSource = uiState.bodyMarkdown,
                     documentLayout = uiState.documentLayout,
                     markdownEngine = markdownEngine,
