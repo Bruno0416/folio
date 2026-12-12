@@ -109,12 +109,8 @@ class DefaultMarkdownEngine : MarkdownEngine {
         if (previousText == text) return previousLayout
         if (previousLayout.lines.isEmpty()) return analyze(text)
         val commonLength = minOf(previousText.length, text.length)
-        var start = 0
-        while (start < commonLength && previousText[start] == text[start]) start++
-        var suffixLength = 0
-        while (suffixLength < commonLength - start &&
-            previousText[previousText.lastIndex - suffixLength] == text[text.lastIndex - suffixLength]
-        ) suffixLength++
+        val start = matchingEdge(previousText, text, commonLength, fromEnd = false)
+        val suffixLength = matchingEdge(previousText, text, commonLength - start, fromEnd = true)
 
         // Inline markup and block prefixes are line-local. A newline edit may join
         // two old lines or split one, so parse through the end of the last touched line.
@@ -126,23 +122,16 @@ class DefaultMarkdownEngine : MarkdownEngine {
         val replacement = analyze(text.substring(first.start, last.end + offsetDelta))
         val lineDelta = replacement.lines.size - (last.lineIndex - first.lineIndex + 1)
 
-        val lines = buildList(oldLines.size + lineDelta) {
-            addAll(oldLines.subList(0, first.lineIndex))
-            for (line in replacement.lines) add(line.shift(first.start, first.lineIndex))
-            for (index in last.lineIndex + 1 until oldLines.size) {
-                add(oldLines[index].shift(offsetDelta, lineDelta))
-            }
-        }
-        val spans = buildList {
-            for (span in previousLayout.spans) {
-                if (span.lineIndex >= first.lineIndex) break
-                add(span)
-            }
-            for (span in replacement.spans) add(span.shift(first.start, first.lineIndex))
-            for (span in previousLayout.spans) {
-                if (span.lineIndex > last.lineIndex) add(span.shift(offsetDelta, lineDelta))
-            }
-        }
+        val lines = spliceLayout(
+            oldLines, first.lineIndex, last.lineIndex + 1, replacement.lines,
+            first.start, first.lineIndex, offsetDelta, lineDelta,
+        ) { line, offset, index -> line.shift(offset, index) }
+        val oldSpans = previousLayout.spans
+        val spans = spliceLayout(
+            oldSpans, firstSpanOnOrAfter(oldSpans, first.lineIndex),
+            firstSpanOnOrAfter(oldSpans, last.lineIndex + 1), replacement.spans,
+            first.start, first.lineIndex, offsetDelta, lineDelta,
+        ) { span, offset, index -> span.shift(offset, index) }
         val removed = oldLines.subList(first.lineIndex, last.lineIndex + 1)
         val counts = TaskSummary(
             completed = previousLayout.taskSummary.completed + replacement.taskSummary.completed -
@@ -151,6 +140,34 @@ class DefaultMarkdownEngine : MarkdownEngine {
                 removed.count { it.isChecked != null },
         )
         return MarkdownDocumentLayout(lines, spans, counts)
+    }
+
+    private fun firstSpanOnOrAfter(spans: List<MarkdownSpan>, lineIndex: Int): Int {
+        var low = 0
+        var high = spans.size
+        while (low < high) {
+            val mid = low + (high - low) / 2
+            if (spans[mid].lineIndex < lineIndex) low = mid + 1 else high = mid
+        }
+        return low
+    }
+
+    private fun matchingEdge(before: String, after: String, limit: Int, fromEnd: Boolean): Int {
+        var matched = 0
+        val chunk = 1024
+        while (limit - matched >= chunk) {
+            val left = if (fromEnd) before.length - matched - chunk else matched
+            val right = if (fromEnd) after.length - matched - chunk else matched
+            if (!before.regionMatches(left, after, right, chunk)) break
+            matched += chunk
+        }
+        while (matched < limit) {
+            val left = if (fromEnd) before.lastIndex - matched else matched
+            val right = if (fromEnd) after.lastIndex - matched else matched
+            if (before[left] != after[right]) break
+            matched++
+        }
+        return matched
     }
 
     private fun MarkdownLineInfo.shift(offset: Int, index: Int): MarkdownLineInfo =
@@ -211,10 +228,14 @@ class DefaultMarkdownEngine : MarkdownEngine {
         val coerced = selection.coerceIn(markdown.length)
         val line = findLineAt(layout.lines, coerced.min)
 
-        val isBold = isInlineStyleActive(markdown, layout, coerced, MarkdownInlineStyle.BOLD)
-        val isItalic = isInlineStyleActive(markdown, layout, coerced, MarkdownInlineStyle.ITALIC)
-        val isStrike = isInlineStyleActive(markdown, layout, coerced, MarkdownInlineStyle.STRIKETHROUGH)
-        val isCode = isInlineStyleActive(markdown, layout, coerced, MarkdownInlineStyle.INLINE_CODE)
+        val spans = layout.spans.subList(
+            firstSpanOnOrAfter(layout.spans, line.lineIndex),
+            firstSpanOnOrAfter(layout.spans, line.lineIndex + 1),
+        )
+        val isBold = isInlineStyleActive(markdown, spans, coerced, MarkdownInlineStyle.BOLD)
+        val isItalic = isInlineStyleActive(markdown, spans, coerced, MarkdownInlineStyle.ITALIC)
+        val isStrike = isInlineStyleActive(markdown, spans, coerced, MarkdownInlineStyle.STRIKETHROUGH)
+        val isCode = isInlineStyleActive(markdown, spans, coerced, MarkdownInlineStyle.INLINE_CODE)
 
         return ActiveFormattingState(
             blockType = line.blockType,
@@ -860,7 +881,7 @@ class DefaultMarkdownEngine : MarkdownEngine {
 
     private fun isInlineStyleActive(
         markdown: String,
-        layout: MarkdownDocumentLayout,
+        spans: List<MarkdownSpan>,
         selection: TextSelectionRange,
         style: MarkdownInlineStyle,
     ): Boolean {
@@ -868,14 +889,14 @@ class DefaultMarkdownEngine : MarkdownEngine {
         if (selection.collapsed) {
             val cursor = selection.start
             if (isInsideEmptyDelimiterPair(markdown, cursor, style)) return true
-            return layout.spans.any { it.kind == kind && cursor in it.start..it.end }
+            return spans.any { it.kind == kind && cursor in it.start..it.end }
         }
         val min = selection.min
         val max = selection.max
         if (isWrappedOutside(markdown, min, max, style) || isWrappedInside(markdown, min, max, style)) {
             return true
         }
-        return layout.spans.any { it.kind == kind && it.start <= min && max <= it.end }
+        return spans.any { it.kind == kind && it.start <= min && max <= it.end }
     }
 
     private fun isInsideEmptyDelimiterPair(
@@ -1019,4 +1040,93 @@ class DefaultMarkdownEngine : MarkdownEngine {
     companion object {
         private val EMPTY_TOKEN_PAIRS = setOf("****", "**", "~~~~", "``")
     }
+}
+
+// Line and span consumers see ordinary read-only lists with absolute offsets.
+// Runs point directly to parsed arrays, never to a previous revision's run list.
+private data class LayoutRun<T>(
+    val source: List<T>,
+    val start: Int,
+    val end: Int,
+    val offset: Int,
+    val lineDelta: Int,
+)
+
+private class LayoutRuns<T>(
+    val runs: List<LayoutRun<T>>,
+    private val shift: (T, Int, Int) -> T,
+) : AbstractList<T>(), RandomAccess {
+    private val ends = IntArray(runs.size)
+    override val size: Int
+
+    init {
+        var length = 0
+        for ((index, run) in runs.withIndex()) {
+            length += run.end - run.start
+            ends[index] = length
+        }
+        size = length
+    }
+
+    override fun get(index: Int): T {
+        if (index !in indices) throw IndexOutOfBoundsException(index.toString())
+        val position = ends.binarySearch(index + 1)
+        val runIndex = if (position >= 0) position else -position - 1
+        val run = runs[runIndex]
+        val value = run.source[run.end - (ends[runIndex] - index)]
+        return if (run.offset == 0 && run.lineDelta == 0) value else shift(value, run.offset, run.lineDelta)
+    }
+}
+
+private fun <T> spliceLayout(
+    original: List<T>,
+    from: Int,
+    to: Int,
+    replacement: List<T>,
+    replacementOffset: Int,
+    replacementLine: Int,
+    suffixOffset: Int,
+    suffixLineDelta: Int,
+    shift: (T, Int, Int) -> T,
+): List<T> {
+    val result = ArrayList<LayoutRun<T>>()
+    val oldRuns = if (original is LayoutRuns<T>) original.runs
+        else listOf(LayoutRun(original, 0, original.size, 0, 0))
+
+    fun appendSlice(start: Int, end: Int, offset: Int, lineDelta: Int) {
+        if (start == end) return
+        var position = 0
+        for (run in oldRuns) {
+            val next = position + run.end - run.start
+            if (next > start && position < end) {
+                result += LayoutRun(
+                    run.source,
+                    run.start + maxOf(0, start - position),
+                    run.start + minOf(end, next) - position,
+                    run.offset + offset,
+                    run.lineDelta + lineDelta,
+                )
+            }
+            position = next
+            if (position >= end) break
+        }
+    }
+
+    appendSlice(0, from, 0, 0)
+    if (replacement.isNotEmpty()) {
+        result += LayoutRun(replacement, 0, replacement.size, replacementOffset, replacementLine)
+    }
+    appendSlice(to, original.size, suffixOffset, suffixLineDelta)
+    val view = LayoutRuns(result, shift)
+    // Widely scattered edits may add two runs each. Repack occasionally to bound
+    // lookup overhead and avoid retaining fragmented backing arrays indefinitely.
+    if (result.size > 64) return view.toList()
+    // A large deletion may leave a tiny slice retaining a whole old parser
+    // array. Bound that retention even when there are only a few runs.
+    val retained = java.util.IdentityHashMap<List<T>, Boolean>()
+    var backingSize = 0L
+    for (run in result) {
+        if (retained.put(run.source, true) == null) backingSize += run.source.size
+    }
+    return if (backingSize > 4L * view.size + 256L) view.toList() else view
 }

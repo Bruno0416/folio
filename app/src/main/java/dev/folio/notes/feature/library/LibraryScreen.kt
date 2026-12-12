@@ -78,6 +78,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -976,8 +977,9 @@ private fun NoteIndicatorsRow(
                 ) {
                     Icon(
                         imageVector = AppIcons.CheckBox,
-                        contentDescription = stringResource(
-                            R.string.cd_tasks_progress,
+                        contentDescription = pluralStringResource(
+                            R.plurals.cd_tasks_progress,
+                            note.totalTasks,
                             note.completedTasks,
                             note.totalTasks,
                         ),

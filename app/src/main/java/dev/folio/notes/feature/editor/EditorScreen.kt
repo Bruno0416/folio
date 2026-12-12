@@ -50,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -117,7 +118,7 @@ fun EditorScreen(
     var bodyTextLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     var pendingDiscreteEdit by remember { mutableStateOf(false) }
     var isSyncingProgrammatically by remember { mutableStateOf(false) }
-    var appliedTextSyncVersion by remember { mutableStateOf(uiState.textSyncVersion) }
+    var appliedTextSyncVersion by remember { mutableLongStateOf(uiState.textSyncVersion) }
 
     fun captureVisibleEdits() {
         val current = viewModel.uiState.value

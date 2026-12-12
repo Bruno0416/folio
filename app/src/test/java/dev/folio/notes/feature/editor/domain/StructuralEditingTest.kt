@@ -27,6 +27,25 @@ class StructuralEditingTest {
     }
 
     @Test
+    fun editsAcrossManyLinesKeepPriorRevisionsAndAbsoluteOffsets() {
+        val original = ("- [ ] **café** 👩🏽‍💻\n> ~~RTL مرحبا~~\n").repeat(140)
+        val initial = engine.analyze(original)
+        var text = original
+        var layout = initial
+        repeat(220) { step ->
+            val index = (step * 73) % layout.lines.size
+            val line = layout.lines[index]
+            val next = text.replaceRange(line.end, line.end, if (step % 3 == 0) "\n- [x] " else "á")
+            layout = engine.analyzeEdit(text, layout, next)
+            assertEquals(engine.analyze(next), layout)
+            text = next
+        }
+        val short = text.take(5) + text.takeLast(42)
+        assertEquals(engine.analyze(short), engine.analyzeEdit(text, layout, short))
+        assertEquals(engine.analyze(original), initial)
+    }
+
+    @Test
     fun partialReversedSelectionPreservesCompletedTasksAndBlankLines() {
         val source = "- [x] café\n\n  * pan\n👩🏽‍💻\nafter"
         val selection = TextSelectionRange(source.indexOf("after"), 8)

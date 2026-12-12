@@ -48,6 +48,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -103,10 +104,10 @@ fun ReminderPickerSheet(
     val presets = listOf(0, 5, 10, 15, 30, 60, 120, 1440)
     val initialMinutes = existingReminder?.earlyMinutes ?: 0
     var interval by rememberSaveable(noteId, initialMinutes) {
-        mutableStateOf(if (initialMinutes in presets) initialMinutes else -1)
+        mutableIntStateOf(if (initialMinutes in presets) initialMinutes else -1)
     }
     var customAmount by rememberSaveable(noteId, initialMinutes) { mutableStateOf(initialMinutes.takeIf { it > 0 }?.toString().orEmpty()) }
-    var unitMinutes by rememberSaveable(noteId) { mutableStateOf(1) }
+    var unitMinutes by rememberSaveable(noteId) { mutableIntStateOf(1) }
     val customMinutes = customAmount.toIntOrNull()?.takeIf { it in 1..(Int.MAX_VALUE / unitMinutes) }?.times(unitMinutes)
     val earlyMinutes = if (interval == -1) customMinutes else interval.takeIf { it > 0 }
     var selectedDate by remember { mutableStateOf(initialZoned.toLocalDate()) }

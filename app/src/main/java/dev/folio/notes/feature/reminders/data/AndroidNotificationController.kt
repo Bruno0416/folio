@@ -11,7 +11,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -79,7 +79,7 @@ class AndroidNotificationController(
         val openIntent = Intent().apply {
             component = ComponentName(appContext, ReminderIntents.MAIN_ACTIVITY_CLASS_NAME)
             action = Intent.ACTION_VIEW
-            data = Uri.parse(ReminderIntents.openNoteDataUriString(noteId))
+            data = ReminderIntents.openNoteDataUriString(noteId).toUri()
             putExtra(ReminderIntents.EXTRA_OPEN_NOTE_ID, noteId)
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }

@@ -7,6 +7,7 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import androidx.core.net.toUri
 import android.net.Uri
 
 class AndroidAlarmScheduler(
@@ -61,7 +62,7 @@ class AndroidAlarmScheduler(
     ): PendingIntent? {
         val intent = Intent(appContext, ReminderAlarmReceiver::class.java).apply {
             action = ReminderIntents.ACTION_FIRE_REMINDER
-            val mainUri = Uri.parse(ReminderIntents.alarmDataUriString(noteId, scheduleVersion))
+            val mainUri = ReminderIntents.alarmDataUriString(noteId, scheduleVersion).toUri()
             data = if (early) Uri.withAppendedPath(mainUri, "early") else mainUri
             putExtra(ReminderIntents.EXTRA_EARLY, early)
             putExtra(ReminderIntents.EXTRA_NOTE_ID, noteId)

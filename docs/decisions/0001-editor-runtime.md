@@ -56,3 +56,20 @@ The common-prefix/suffix scan and suffix rebasing still depend on document size.
 kotlinc scripts/benchmarks/AnalysisBenchmark.kt -cp /tmp/folio-editor-benchmark.jar -d /tmp/folio-analysis-benchmark.jar
 java -Xmx512m -cp /tmp/folio-editor-benchmark.jar:/tmp/folio-analysis-benchmark.jar AnalysisBenchmarkKt
 ```
+
+### Bounded layout segments on Android Runtime
+
+The first incremental implementation still copied every trailing line and span after an insertion. On the API 26 x86_64 emulator this took 303.486 ms at P95 for continuous typing in 500,000 UTF-16 units. The revised implementation keeps slices of immutable parser arrays and stores the UTF-16 and line shifts once per slice. It resolves absolute coordinates on indexed access and uses binary search to identify spans on touched lines. Slices reference their backing arrays directly. The engine repacks a list when it exceeds 64 slices or its retained backing entries exceed four times its live length plus 256 entries. Scattered edits that trigger repacking can still cost a full pass. The common-prefix and common-suffix scans use region comparisons, and copying an edited String still scales with its length.
+
+The table compares the same standalone ART benchmark before and after the change. The disposable API 26 emulator used two virtual CPUs, 2 GiB of RAM and a 256 MiB benchmark heap. Both runs used D8 release mode with 20 warmups and 101 measured operations per case. The continuous typing sample inserts the next character at the cursor and analyzes its new immutable source. Values are milliseconds. Mean CPU time is for the benchmark thread.
+
+| UTF-16 units | Typing before P50 / P95 / P99 | Typing after P50 / P95 / P99 | Typing CPU before / after | Paste 12 lines P95 before / after |
+|---:|---:|---:|---:|---:|
+| 1,000 | 0.594 / 0.703 / 1.019 | 0.346 / 0.442 / 0.480 | 0.614 / 0.359 | 0.780 / 0.439 |
+| 20,000 | 10.444 / 12.102 / 12.434 | 0.745 / 1.293 / 1.452 | 10.452 / 0.817 | 10.746 / 1.292 |
+| 100,000 | 51.874 / 54.767 / 56.048 | 1.818 / 2.590 / 2.933 | 51.591 / 1.908 | 52.372 / 2.786 |
+| 500,000 | 276.428 / 303.486 / 353.157 | 7.063 / 10.496 / 11.865 | 278.705 / 6.946 | 461.267 / 9.323 |
+
+All scenario checksums agreed. ART's process allocation counter decreased across some final samples, so its differences cannot quantify per-operation allocations for this run. At 100k and 500k, the typing sample still exceeds 2 ms at P95. Screen layout, rendering and input delivery require separate measurement. A further regression test compares full parsing against 220 edits at scattered positions, verifies offsets through repacking, retains earlier immutable revisions and exercises a large deletion.
+
+Reproduce with `scripts/benchmarks/android-editor.sh --build` followed by `scripts/benchmarks/android-editor.sh SERIAL` against a disposable Folio AVD with ANDROID_HOME set. The local raw tables are `build/reports/engineering/android-editor-api26.tsv` and `build/reports/engineering/android-editor-api26-segmented-final.tsv`.

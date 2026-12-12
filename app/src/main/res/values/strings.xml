@@ -31,7 +31,10 @@
     <string name="section_upcoming">Próximos</string>
     <string name="note_untitled">Sin título</string>
     <string name="note_tasks_progress">%1$d de %2$d</string>
-    <string name="cd_tasks_progress">%1$d de %2$d tareas completadas</string>
+    <plurals name="cd_tasks_progress">
+        <item quantity="one">%1$d de %2$d tarea completada</item>
+        <item quantity="other">%1$d de %2$d tareas completadas</item>
+    </plurals>
     <string name="cd_note_actions">Más acciones para la nota</string>
     <string name="cd_note_pinned">Nota fijada</string>
     <string name="cd_note_favorite">Nota favorita</string>
@@ -94,7 +97,6 @@
     <string name="msg_note_restored_archive">Nota restaurada en Archivo</string>
     <string name="msg_note_deleted_permanently">Nota eliminada definitivamente</string>
     <string name="msg_note_not_found">La nota ya no existe</string>
-    <string name="msg_copied_clipboard">Texto copiado al portapapeles</string>
 
     <string name="dialog_trash_reminder_title">¿Enviar a la papelera?</string>
     <string name="dialog_trash_reminder_body">Esta nota tiene un recordatorio programado. Al enviarla a la papelera el aviso se cancelará y no se reactivará si la restauras.</string>
@@ -149,10 +151,8 @@
     <string name="settings_theme_light">Claro</string>
     <string name="settings_theme_dark">Oscuro</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_subtitle">Usa los colores del dispositivo. Tu paleta manual (%1$s) se conserva si lo desactivas.</string>
     <string name="settings_dynamic_color_unavailable">Disponible en Android 12 o superior. Se aplica la paleta manual seleccionada.</string>
     <string name="settings_palette_label">Paleta manual</string>
-    <string name="settings_palette_preserved_hint">Desactiva Material You para aplicar la paleta manual guardada.</string>
     <string name="palette_indigo">Índigo</string>
     <string name="palette_green">Verde</string>
     <string name="palette_rose">Rosa</string>

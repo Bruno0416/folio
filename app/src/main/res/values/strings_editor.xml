@@ -14,7 +14,6 @@
     <string name="editor_action_reminder">Recordatorio</string>
     <string name="editor_action_reminder_active">Editar recordatorio</string>
     <string name="editor_action_more">Más opciones</string>
-    <string name="editor_action_folder">Carpeta</string>
     <string name="editor_action_no_folder">Sin carpeta</string>
     <string name="editor_action_archive">Archivar</string>
     <string name="editor_action_unarchive">Desarchivar</string>
@@ -22,7 +21,6 @@
 
     <!-- Save status & error recovery -->
     <string name="editor_status_saving">Guardando…</string>
-    <string name="editor_status_saved">Guardado</string>
     <string name="editor_save_error_title">No se pudo guardar</string>
     <string name="editor_save_error_retry">Reintentar</string>
     <string name="editor_save_error_copy">Copiar</string>
