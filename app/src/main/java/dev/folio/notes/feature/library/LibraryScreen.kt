@@ -204,8 +204,10 @@ fun LibraryScreen(
                 onRenameFolderClick = { folder -> renameFolderTarget = folder },
                 onDeleteFolderClick = { folder -> deleteFolderTarget = folder },
                 onOpenSettings = {
-                    scope.launch { drawerState.close() }
-                    onOpenSettings()
+                    scope.launch {
+                        drawerState.close()
+                        onOpenSettings()
+                    }
                 },
             )
         },
@@ -794,6 +796,7 @@ private fun NoteGridCard(
             ),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            NoteStatusIcons(note)
             Row(
                 verticalAlignment = Alignment.Top,
                 modifier = Modifier.fillMaxWidth(),
@@ -891,17 +894,22 @@ private fun NoteListRowCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(
-                    text = displayTitle ?: stringResource(R.string.note_untitled),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (displayTitle != null) {
-                        MaterialTheme.colorScheme.onSurface
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        modifier = Modifier.weight(1f),
+                        text = displayTitle ?: stringResource(R.string.note_untitled),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (displayTitle != null) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    NoteStatusIcons(note)
+                }
                 if (previewBody.isNotBlank()) {
                     val compactListPreview = remember(previewBody) {
                         previewBody.lineSequence()
@@ -939,15 +947,36 @@ private fun NoteListRowCard(
 }
 
 @Composable
+private fun NoteStatusIcons(note: NoteSummary) {
+    if ((!note.isPinned || note.isTrashed) && !note.isFavorite) return
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (note.isPinned && !note.isTrashed) {
+            Icon(
+                imageVector = AppIcons.PushPin,
+                contentDescription = stringResource(R.string.cd_note_pinned),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(14.dp),
+            )
+        }
+        if (note.isFavorite) {
+            Icon(
+                imageVector = AppIcons.Star,
+                contentDescription = stringResource(R.string.cd_note_favorite),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(14.dp),
+            )
+        }
+    }
+}
+
+@Composable
 private fun NoteIndicatorsRow(
     note: NoteSummary,
     showFolderChip: Boolean,
     clock: FolioClock,
     modifier: Modifier = Modifier,
 ) {
-    val hasIndicators = note.isPinned ||
-        note.isFavorite ||
-        note.totalTasks > 0 ||
+    val hasIndicators = note.totalTasks > 0 ||
         note.reminder != null ||
         (showFolderChip && note.folderName != null)
 
@@ -961,22 +990,6 @@ private fun NoteIndicatorsRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (note.isPinned && !note.isTrashed) {
-                Icon(
-                    imageVector = AppIcons.PushPin,
-                    contentDescription = stringResource(R.string.cd_note_pinned),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(14.dp),
-                )
-            }
-            if (note.isFavorite) {
-                Icon(
-                    imageVector = AppIcons.Star,
-                    contentDescription = stringResource(R.string.cd_note_favorite),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(14.dp),
-                )
-            }
             if (note.totalTasks > 0) {
                 val progressText = stringResource(
                     R.string.note_tasks_progress,

@@ -25,6 +25,9 @@ import androidx.compose.material3.TimeInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.safeDrawing
 import dev.folio.notes.core.model.ReminderDeliveryState
 import dev.folio.notes.reminders.ReminderIntents
@@ -248,6 +251,8 @@ fun ReminderPickerSheet(
         },
         sheetState = sheetState,
         containerColor = colors.surfaceContainerLow,
+        // Text input lives in a separate dialog. The editor IME can still be animating out.
+        contentWindowInsets = { WindowInsets.systemBars.union(WindowInsets.displayCutout) },
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         dragHandle = {
             Box(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 14.dp), contentAlignment = Alignment.Center) {

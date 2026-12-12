@@ -160,6 +160,12 @@ fun EditorScreen(
         command()
     }
 
+    fun openReminder() {
+        captureVisibleEdits()
+        keyboardController?.hide()
+        onOpenReminderSheet()
+    }
+
     var isExitInFlight by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
     var showDeleteForeverDialog by remember { mutableStateOf(false) }
@@ -410,12 +416,7 @@ fun EditorScreen(
                         }
 
                         IconButton(
-                            onClick = {
-                                coroutineScope.launch {
-                                    viewModel.ensurePersistedForMetadataAction()
-                                    onOpenReminderSheet()
-                                }
-                            },
+                            onClick = ::openReminder,
                         ) {
                             Icon(
                                 imageVector = if (uiState.reminder != null) {
@@ -580,7 +581,7 @@ fun EditorScreen(
                         }
                         if (uiState.reminder != null) {
                             AssistChip(
-                                onClick = { if (!uiState.isReadOnly) onOpenReminderSheet() },
+                                onClick = { if (!uiState.isReadOnly) openReminder() },
                                 label = {
                                     Text(uiState.reminder?.earlyMinutes?.let { earlyIntervalLabel(it) }
                                         ?: stringResource(R.string.editor_action_reminder))

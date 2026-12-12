@@ -5,6 +5,7 @@
 ### RC2 review build
 
 - Reminder intervals use connected rows and a selected checkmark. Date, time, custom interval and removal dialogs open over the note. Settings values have room to wrap at large font sizes.
+- The editor builds styled Markdown in a single forward pass and draws visible paragraphs in large notes. Selection, composing input and touch interactions retain Compose text-field handling.
 - Editor drafts retain their Markdown in the ViewModel and Room while Android saves compact UI state during activity recreation.
 - Content saves prepare their derived fields outside the SQLite writer and fetch fewer columns after an update.
 - Local review APKs use versionCode 3 and a dedicated persistent review certificate. Install this candidate on a separate device or emulator if the original RC1 release APK is already installed.
