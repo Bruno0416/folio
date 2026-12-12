@@ -32,3 +32,9 @@ Run python scripts/benchmarks/storage.py. These are host-side, warm, in-memory S
 | 10,000 | Library | 16.70 / 19.84 | 15.27 / 21.33 |
 
 EXPLAIN QUERY PLAN changed from index_notes_isArchived plus a temporary B-tree to index_notes_active_order with two equality filters. Folder and reminder joins use primary keys. The expanded projection reads additional reminder fields and checks a folder name per candidate. The explicit sort disappeared. P95 increased on the large fixture. Token-prefix FTS would change search semantics. These distributions do not justify a second storage engine.
+
+## Version 3
+
+The v2→v3 migration adds vault configuration and encrypted-note tables without replacing public note identifiers. Kotlin and Room remain the sole production owners of editing and persistence. A compatible review update uses dev.folio.notes.review and the existing local review signer. Test both the exported v2 fixture and an actual retained installation. See the [private-note format and threat model](../security/private-notes.md).
+
+On Android 13 and later the library requests notification permission after its first eligible resumed composition. Folio records an attempt before launching the native prompt. Install and update times distinguish an existing installation. A denial leaves the library accessible; reopening the reminder picker checks Android permission and channel state again. The picker targets channel or app notification settings and keeps the selected date, time and lead interval while away.

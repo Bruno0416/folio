@@ -10,6 +10,7 @@ interface NotificationController {
         noteTitle: String,
         triggerAtEpochMillis: Long,
         early: Boolean = false,
+        isPrivate: Boolean = false,
     ): Boolean
     fun cancelNotification(noteId: String)
 }

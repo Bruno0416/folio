@@ -36,6 +36,11 @@ class AppContainer(
     val alarmScheduler: AlarmScheduler = AndroidAlarmScheduler(appContext)
     val notificationController: NotificationController = AndroidNotificationController(appContext)
 
+    val vault = dev.folio.notes.feature.locked.data.VaultRepository(
+        database, markdownEngine, clock, onHideNotification = notificationController::cancelNotification,
+    )
+    val privateWrites = dev.folio.notes.feature.locked.PrivateWrites(vault, applicationScope)
+
     val appearanceStore: AppearanceStore = DataStoreAppearanceStore(
         context = appContext,
         scope = applicationScope,

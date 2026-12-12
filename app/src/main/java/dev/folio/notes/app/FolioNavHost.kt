@@ -58,6 +58,9 @@ import java.util.UUID
 private object FolioRoutes {
     const val LIBRARY = "library"
     const val SETTINGS = "settings"
+    const val LOCKED = "locked?move={move}&open={open}&security={security}"
+    fun locked(move: String? = null, open: String? = null, security: Boolean = false): String =
+        "locked?move=${Uri.encode(move.orEmpty())}&open=${Uri.encode(open.orEmpty())}&security=$security"
     const val EDITOR_PATTERN =
         "editor/{noteId}?isNew={isNew}&folderId={folderId}&favorite={favorite}"
 
@@ -81,6 +84,12 @@ fun FolioNavHost(
     pendingOpenNoteId: String?,
     onPendingOpenNoteConsumed: () -> Unit,
 ) {
+    dev.folio.notes.feature.reminders.ui.FirstNotificationPermission {
+        container.reminderService.refreshNotificationAvailability()
+        container.applicationScope.launch {
+            container.reminderService.reconcileReminders(dev.folio.notes.core.model.ReconcileTrigger.NOTIFICATION_SETTINGS_CHANGED)
+        }
+    }
     val navController = rememberNavController()
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -114,6 +123,11 @@ fun FolioNavHost(
                 FolioRoutes.editorRoute(noteId = targetId, isNew = false),
             ) {
                 popUpTo(FolioRoutes.LIBRARY) { inclusive = false }
+                launchSingleTop = true
+            }
+        } else if (container.vault.isPrivate(targetId)) {
+            navController.navigate(FolioRoutes.locked(open = targetId)) {
+                popUpTo(FolioRoutes.LIBRARY)
                 launchSingleTop = true
             }
         } else {
@@ -173,8 +187,10 @@ fun FolioNavHost(
                         FolioRoutes.editorRoute(noteId = noteId, isNew = false),
                     )
                 },
+                onOpenLocked = { navController.navigate(FolioRoutes.locked()) { launchSingleTop = true } },
+                onLockNote = { id -> navController.navigate(FolioRoutes.locked(move = id)) { launchSingleTop = true } },
                 onOpenSettings = {
-                    navController.navigate(FolioRoutes.SETTINGS)
+                    navController.navigate(FolioRoutes.SETTINGS) { launchSingleTop = true }
                 },
             )
         }
@@ -261,6 +277,12 @@ fun FolioNavHost(
                             navController.popBackStack()
                         }
                     },
+                    onLockNote = {
+                        navController.navigate(FolioRoutes.locked(move = noteId)) {
+                            popUpTo(FolioRoutes.LIBRARY)
+                            launchSingleTop = true
+                        }
+                    },
                     onOpenFolderPicker = {
                         coroutineScope.launch {
                             editorViewModel.ensurePersistedForMetadataAction()
@@ -319,9 +341,33 @@ fun FolioNavHost(
             }
         }
 
+        composable(
+            route = FolioRoutes.LOCKED,
+            arguments = listOf(
+                navArgument("move") { type = NavType.StringType; defaultValue = "" },
+                navArgument("open") { type = NavType.StringType; defaultValue = "" },
+                navArgument("security") { type = NavType.BoolType; defaultValue = false },
+            ),
+            enterTransition = { EnterTransition.None },
+            exitTransition = { ExitTransition.None },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { ExitTransition.None },
+        ) { entry ->
+            dev.folio.notes.feature.locked.LockedScreen(
+                vault = container.vault,
+                markdownEngine = container.markdownEngine,
+                appearance = appearanceSettings,
+                onExit = { navController.popBackStack() },
+                movePublicNoteId = entry.arguments?.getString("move")?.ifEmpty { null },
+                openPrivateNoteId = entry.arguments?.getString("open")?.ifEmpty { null },
+                startInSecuritySettings = entry.arguments?.getBoolean("security") == true,
+            )
+        }
+
         composable(route = FolioRoutes.SETTINGS) {
             SettingsScreen(
                 appearanceStore = container.appearanceStore,
+                onOpenSecurity = { navController.navigate(FolioRoutes.locked(security = true)) { launchSingleTop = true } },
                 onNavigateBack = { navController.popBackStack() },
             )
         }

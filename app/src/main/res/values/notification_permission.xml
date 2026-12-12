@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">Activa las notificaciones</string>
+    <string name="permission_explanation_body">Folio necesita permiso para avisarte cuando llegue la hora de tus recordatorios. Puedes activarlo desde los ajustes de Android o guardar el recordatorio sin notificación.</string>
+    <string name="permission_later">Ahora no</string>
+    <string name="permission_settings_unavailable">Los ajustes de notificaciones no están disponibles en este dispositivo.</string>
+    <string name="private_reminder_title">Recordatorio de Folio</string>
+    <string name="private_reminder_body">Tienes un recordatorio de una nota bloqueada.</string>
+</resources>

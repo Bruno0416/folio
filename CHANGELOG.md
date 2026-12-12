@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.2.0 — Unreleased
+## 0.3.0 — Local review
+
+- Added a password-protected notebook with encrypted content, private search and trash, plus optional strong biometric unlocking.
+- Added one-time notification permission onboarding and contextual reminder settings.
+- Updated search transitions, grouped menus, drawer selection icons and section spacing.
+- Added an additive Room migration. Kotlin and Room remain the production implementation. The experimental native code has no production dependency.
+
+## 0.2.0 — Completed MVP (unpublished)
 
 ### RC2 review build
 

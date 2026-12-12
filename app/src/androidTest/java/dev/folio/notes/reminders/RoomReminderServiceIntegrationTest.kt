@@ -132,6 +132,7 @@ class RoomReminderServiceIntegrationTest {
             noteTitle: String,
             triggerAtEpochMillis: Long,
             early: Boolean,
+            isPrivate: Boolean,
         ): Boolean {
             postedTitles += noteTitle
             return true

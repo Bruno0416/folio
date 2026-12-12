@@ -69,6 +69,7 @@ class AndroidNotificationController(
         noteTitle: String,
         triggerAtEpochMillis: Long,
         early: Boolean,
+        isPrivate: Boolean,
     ): Boolean {
         ensureChannel()
         if (getAvailability() != NotificationAvailability.AVAILABLE) {
@@ -104,8 +105,12 @@ class AndroidNotificationController(
 
         val notification = NotificationCompat.Builder(appContext, ReminderIntents.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_folio_reminder)
-            .setContentTitle(displayTitle)
-            .setContentText(appContext.getString(if (early) R.string.reminder_early_notification else R.string.reminders_notification_content_text))
+            .setContentTitle(if (isPrivate) appContext.getString(R.string.private_reminder_title) else displayTitle)
+            .setContentText(appContext.getString(when {
+                isPrivate -> R.string.private_reminder_body
+                early -> R.string.reminder_early_notification
+                else -> R.string.reminders_notification_content_text
+            }))
             .setWhen(triggerAtEpochMillis)
             .setShowWhen(true)
             .setAutoCancel(true)

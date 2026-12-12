@@ -8,9 +8,13 @@ Tap the pencil to start writing. Notes save as you type. Pin something you need 
 
 Select a few lines and tap the checkbox tool to make a checklist. Enter continues a task with an unchecked box, even after a completed item. An empty item ends the list. The formatting bar also supports headings, quotes, numbered lists and inline styles. Undo restores a structural edit in one step.
 
-Use the bell in the editor to schedule a reminder and optionally receive an earlier alert. Android may delay delivery to save battery. Notification permission and channel settings affect delivery.
+Use the bell in the editor to schedule a reminder and optionally receive an earlier alert. Android may delay delivery to save battery. On a new installation running Android 13 or later, Folio asks for notification permission once. You can keep writing and save local reminders if you decline. Open the reminder settings to enable delivery later.
 
 Follow your device's light or dark mode, use Android's system colors on Android 12 and later, or choose indigo, green, rose or amber. Your manual palette is remembered.
+
+## Locked notes
+
+Open **Locked** in the drawer to set a local passphrase. Create a private note there, or choose **Lock note** from an existing note. Private notes have their own library, search and trash. Settings lets you change the passphrase or enable strong biometrics on supported devices. Keep the passphrase somewhere safe. Folio cannot recover it if you also lose biometric access.
 
 ## Screenshots
 
@@ -31,7 +35,7 @@ Use JDK 21, Android SDK 37 and an account with read access to both private Kotli
 ./gradlew :app:assembleDebug
 ```
 
-The review APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Android 8.0 or later is required.
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Android 8.0 or later is required.
 
 ## Project guides
 

@@ -30,10 +30,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.safeDrawing
 import dev.folio.notes.core.model.ReminderDeliveryState
-import dev.folio.notes.reminders.ReminderIntents
 import kotlinx.coroutines.delay
-import android.content.Intent
-import android.provider.Settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -233,15 +230,21 @@ fun ReminderPickerSheet(
         return "${formatDate(local.toLocalDate())} · ${local.format(timeFormatter)}"
     }
     val canSchedule = !saving && resolvedInstantMillis != null && !mainPast && !earlyPast
+    var explain by rememberSaveable(noteId) { mutableStateOf(false) }
+    var acknowledged by rememberSaveable(noteId, availability) { mutableStateOf(false) }
     val schedule = {
         if (canSchedule) {
-            scope.launch { performSchedule(resolvedInstantMillis) }
+            if (availability != NotificationAvailability.AVAILABLE && !acknowledged) {
+                explain = true
+            } else {
+                scope.launch { performSchedule(resolvedInstantMillis) }
+            }
         }
         Unit
     }
     val colors = MaterialTheme.colorScheme
     val largeText = LocalDensity.current.fontScale >= 1.5f
-    val dialogVisible = showRemoval || showCustom || showDatePicker || showTimePicker
+    val dialogVisible = explain || showRemoval || showCustom || showDatePicker || showTimePicker
     if (!dialogVisible) ModalBottomSheet(
         onDismissRequest = {
             if (showIntervals) {
@@ -326,11 +329,7 @@ fun ReminderPickerSheet(
                     stringResource(if (channel) R.string.reminder_channel_detail else R.string.reminder_permission_detail),
                 ) {
                     Button(colors = ButtonDefaults.buttonColors(containerColor = colors.error), onClick = {
-                        val action = if (channel) Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS else Settings.ACTION_APP_NOTIFICATION_SETTINGS
-                        context.startActivity(Intent(action).apply {
-                            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                            if (channel) putExtra(Settings.EXTRA_CHANNEL_ID, ReminderIntents.CHANNEL_ID)
-                        })
+                        explain = true
                     }) { Text(stringResource(if (channel) R.string.reminder_open_channel else R.string.reminder_open_settings)) }
                 }
             }
@@ -533,6 +532,30 @@ fun ReminderPickerSheet(
                 }
             }
         }
+    }
+
+    if (explain) {
+        val defer = { acknowledged = true; explain = false }
+        AlertDialog(
+            onDismissRequest = defer,
+            icon = {
+                Surface(shape = RoundedCornerShape(16.dp), color = colors.primaryContainer) {
+                    Icon(AppIcons.NotificationsActive, null, Modifier.padding(12.dp).size(24.dp))
+                }
+            },
+            title = { Text(stringResource(R.string.permission_explanation_title)) },
+            text = { Text(stringResource(if (availability == NotificationAvailability.CHANNEL_BLOCKED)
+                R.string.reminder_channel_detail else R.string.permission_explanation_body)) },
+            confirmButton = {
+                Button(onClick = {
+                    defer()
+                    if (!openNotificationSettings(context, availability)) {
+                        onResultMessage(resources.getString(R.string.permission_settings_unavailable))
+                    }
+                }) { Text(stringResource(R.string.reminder_open_settings)) }
+            },
+            dismissButton = { TextButton(onClick = defer) { Text(stringResource(R.string.permission_later)) } },
+        )
     }
 
     if (showRemoval && existingReminder != null) {

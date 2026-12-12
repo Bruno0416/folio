@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">Turn on notifications</string>
+    <string name="permission_explanation_body">Folio needs permission to notify you when a reminder is due. You can turn notifications on in Android settings or save the reminder without a notification.</string>
+    <string name="permission_later">Not now</string>
+    <string name="permission_settings_unavailable">Notification settings are unavailable on this device.</string>
+    <string name="private_reminder_title">Folio reminder</string>
+    <string name="private_reminder_body">You have a reminder for a locked note.</string>
+</resources>

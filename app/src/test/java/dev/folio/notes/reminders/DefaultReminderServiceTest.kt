@@ -493,6 +493,7 @@ class DefaultReminderServiceTest {
             noteTitle: String,
             triggerAtEpochMillis: Long,
             early: Boolean,
+            isPrivate: Boolean,
         ): Boolean {
             posted += PostedNotification(noteId, noteTitle, triggerAtEpochMillis)
             return true

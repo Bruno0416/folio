@@ -349,7 +349,7 @@ class DefaultReminderService(
             val availability = refreshNotificationAvailability()
             if (availability != NotificationAvailability.AVAILABLE ||
                 !notificationController.showReminderNotification(
-                    noteId, note.displayTitle, reminder.triggerAtEpochMillis, early,
+                    noteId, if (note.isPrivate) "" else note.displayTitle, reminder.triggerAtEpochMillis, early, note.isPrivate,
                 )
             ) {
                 refreshNotificationAvailability()
