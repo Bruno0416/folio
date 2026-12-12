@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.folio.qa.input">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="28" />
+    <application android:label="Folio input benchmark">
+        <activity android:name=".FixtureClipboard" android:exported="true" />
+    </application>
+    <instrumentation android:name=".VisibleInkProbe" android:targetPackage="dev.folio.qa.input" />
+    <instrumentation android:name=".AccessProbe" android:targetPackage="dev.folio.qa.input" />
+</manifest>
