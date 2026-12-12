@@ -11,3 +11,7 @@ FolioTheme resolves brightness separately from color source. Android supplies dy
 The editor receives the current Markdown and selection for structural commands. A selection ending at a line start excludes that line. Existing tasks retain their checked state during mixed conversions. History groups a toolbar command into one reversible change. See the editor runtime decision for measurements and remaining full-document costs.
 
 For large notes the Markdown engine reuses unchanged ranges of parsed lines and spans. The text field keeps a continuous UTF-16 source and renders styles and interactive controls for the visible line window with a scroll margin. Output transformation, cursor mapping and checkbox placement share a projection so a formatting delimiter cannot shift a tap onto another task. Distant cursor jumps still require Android text layout and scrolling.
+
+## Private storage in 0.3.0
+
+Kotlin and Room remain the production backend for both libraries. The earlier [Rust evaluation](../engineering/rust-core-evaluation.md) remains experimental evidence. The locked feature owns vault access, session revocation, encrypted writes and a private editor adapter. Both editors issue structural commands to the same Kotlin Markdown engine. Room schema 3 separates private ciphertext from public note summaries. The reminder adapter can schedule a generic notification while the vault is closed. Access to note content requires an authenticated session. See the [key hierarchy and threat model](../security/private-notes.md).
