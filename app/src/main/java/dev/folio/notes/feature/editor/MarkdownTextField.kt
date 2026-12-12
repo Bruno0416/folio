@@ -1,7 +1,6 @@
 package dev.folio.notes.feature.editor
 
 import dev.folio.notes.design.AppIcons
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -12,11 +11,6 @@ import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.OutputTransformation
-import androidx.compose.foundation.text.input.TextFieldBuffer
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,7 +22,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +53,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
@@ -80,7 +78,6 @@ import dev.folio.notes.core.model.MarkdownBlockType
 import dev.folio.notes.core.model.MarkdownDocumentLayout
 import dev.folio.notes.core.model.MarkdownInlineStyle
 import dev.folio.notes.core.model.MarkdownSpanKind
-import dev.folio.notes.core.model.TextSelectionRange
 import dev.folio.notes.feature.editor.domain.MarkdownTransformPlan
 import kotlin.math.roundToInt
 
@@ -143,57 +140,8 @@ internal data class MarkdownRenderStyleConfig(
     val dimmedSyntaxStyle: SpanStyle,
 )
 
-@OptIn(ExperimentalFoundationApi::class)
-private class MarkdownInputTransformation(
-    private val markdownEngine: MarkdownEngine,
-    private val isComposingProvider: () -> Boolean,
-    private val onDiscreteStructureEdit: () -> Unit,
-) : InputTransformation {
-    override fun TextFieldBuffer.transformInput() {
-        if (changes.changeCount != 1) return
-
-        val newRange = changes.getRange(0)
-        val oldRange = changes.getOriginalRange(0)
-        val insertedLength = newRange.length
-        val deletedLength = oldRange.length
-
-        // Multi-char or multi-line paste: preserve pasted text verbatim without Enter continuation
-        if (insertedLength > 1) {
-            onDiscreteStructureEdit()
-            return
-        }
-
-        if (insertedLength == 1 && charAt(newRange.start) == '\n') {
-            val result = markdownEngine.handleEnter(
-                markdown = originalText.toString(),
-                selection = TextSelectionRange(oldRange.start, oldRange.end),
-            ) ?: return
-            replace(0, length, result.text)
-            selection = TextRange(result.selection.start, result.selection.end)
-            onDiscreteStructureEdit()
-            return
-        }
-
-        // The provider exposes the composition *before* the edit. A newline
-        // commits that word; only destructive prefix deletion needs the guard.
-        if (isComposingProvider()) return
-        if (insertedLength == 0 && deletedLength == 1 &&
-            originalSelection.collapsed && originalSelection.start == oldRange.end
-        ) {
-            val result = markdownEngine.handleBackspace(
-                markdown = originalText.toString(),
-                selection = TextSelectionRange(oldRange.end, oldRange.end),
-            ) ?: return
-            replace(0, length, result.text)
-            selection = TextRange(result.selection.start, result.selection.end)
-            onDiscreteStructureEdit()
-        }
-    }
-}
-
 private class RenderedMarkdown(
     val text: String,
-    val model: MarkdownDocumentLayout,
     val layout: MarkdownDocumentLayout,
     val requestedLines: IntRange,
     val cursor: Int?,
@@ -206,102 +154,102 @@ private class MarkdownProjection(private val engine: MarkdownEngine) {
 
     fun render(
         text: String,
-        source: String,
-        model: MarkdownDocumentLayout,
         requestedLines: IntRange,
         cursor: Int?,
+        published: () -> Pair<String, MarkdownDocumentLayout>,
     ): RenderedMarkdown {
         val cached = previous
-        val sameText = cached != null && cached.model === model && cached.text == text
+        val sameText = cached != null && cached.text == text
         if (cached != null && sameText && cached.requestedLines == requestedLines && cached.cursor == cursor) {
             return cached
         }
-        val layout = when {
-            cached != null && sameText -> cached.layout
-            source == text -> model
-            else -> engine.analyzeEdit(source, model, text)
+        val layout = if (cached != null && sameText) {
+            cached.layout
+        } else {
+            val (source, model) = published()
+            when {
+                source == text -> model
+                cached != null -> engine.analyzeEdit(cached.text, cached.layout, text)
+                else -> engine.analyzeEdit(source, model, text)
+            }
         }
         val active = cursor?.let { MarkdownTransformPlan.sourceLineAt(layout, it) }
         val plan = MarkdownTransformPlan.build(text, layout, active, cursor, requestedLines)
-        return RenderedMarkdown(text, model, layout, requestedLines, cursor, plan).also { previous = it }
+        return RenderedMarkdown(text, layout, requestedLines, cursor, plan).also { previous = it }
     }
 }
 
-private class MarkdownOutputTransformation(
-    private val projectionFor: (String) -> RenderedMarkdown,
-    private val styleConfig: MarkdownRenderStyleConfig,
-) : OutputTransformation {
-    var applied: RenderedMarkdown? = null
-        private set
-
-    override fun TextFieldBuffer.transformOutput() {
-        val projection = projectionFor(toString())
-        applied = projection
-        if (length == 0) return
-        val layout = projection.layout
-        val plan = projection.plan
-        val activeLineIndex = plan.activeLineIndex
-
-        // Apply visual replacements from right to left so earlier offsets remain exact
-        for (idx in plan.replacements.lastIndex downTo 0) {
-            val rep = plan.replacements[idx]
-            if (rep.origStart >= 0 && rep.origEnd <= length && rep.origStart <= rep.origEnd) {
-                replace(rep.origStart, rep.origEnd, rep.replacement)
-            }
+private fun RenderedMarkdown.visualText(styleConfig: MarkdownRenderStyleConfig): TransformedText {
+    val activeLineIndex = plan.activeLineIndex
+    val visual = if (plan.replacements.isEmpty()) text else {
+        val buffer = CharArray(plan.transformedLength)
+        var from = 0
+        var to = 0
+        for (edit in plan.replacements) {
+            text.toCharArray(buffer, to, from, edit.origStart)
+            to += edit.origStart - from
+            edit.replacement.toCharArray(buffer, to)
+            to += edit.replacement.length
+            from = edit.origEnd
         }
-
-        val currentLen = length
-        fun applySpan(origStart: Int, origEnd: Int, style: SpanStyle) {
-            val start = plan.mapOriginalToTransformed(origStart).coerceIn(0, currentLen)
-            val end = plan.mapOriginalToTransformed(origEnd).coerceIn(0, currentLen)
-            if (start < end) {
-                addStyle(style, start, end)
-            }
+        text.toCharArray(buffer, to, from, text.length)
+        buffer.concatToString()
+    }
+    val styles = ArrayList<AnnotatedString.Range<SpanStyle>>()
+    val currentLen = visual.length
+    fun applySpan(origStart: Int, origEnd: Int, style: SpanStyle) {
+        val start = plan.mapOriginalToTransformed(origStart).coerceIn(0, currentLen)
+        val end = plan.mapOriginalToTransformed(origEnd).coerceIn(0, currentLen)
+        if (start < end) {
+            styles.add(AnnotatedString.Range(style, start, end))
         }
+    }
 
-        for (index in plan.lineIndices) {
-            val line = layout.lines[index]
-            if (line.blockType == MarkdownBlockType.CHECKLIST_CHECKED) {
-                val contentStart = line.start + line.prefixLength
-                if (contentStart < line.end) {
-                    applySpan(contentStart, line.end, styleConfig.checkedTaskStyle)
-                }
-            }
-        }
-
-        for (index in plan.spanIndices) {
-            val span = layout.spans[index]
-            val style = when (span.kind) {
-                MarkdownSpanKind.HEADING_1 -> styleConfig.heading1Style
-                MarkdownSpanKind.HEADING_2 -> styleConfig.heading2Style
-                MarkdownSpanKind.HEADING_3 -> styleConfig.heading3Style
-                MarkdownSpanKind.BOLD -> styleConfig.boldStyle
-                MarkdownSpanKind.ITALIC -> styleConfig.italicStyle
-                MarkdownSpanKind.STRIKETHROUGH -> styleConfig.strikethroughStyle
-                MarkdownSpanKind.INLINE_CODE -> styleConfig.inlineCodeStyle
-                MarkdownSpanKind.QUOTE_TEXT -> styleConfig.quoteTextStyle
-                MarkdownSpanKind.BLOCK_PREFIX,
-                MarkdownSpanKind.SYNTAX_DELIMITER,
-                MarkdownSpanKind.CHECKBOX_TOKEN -> {
-                    if (activeLineIndex != null && span.lineIndex == activeLineIndex) {
-                        styleConfig.dimmedSyntaxStyle
-                    } else {
-                        null
-                    }
-                }
-            }
-            if (style != null) {
-                applySpan(span.start, span.end, style)
+    for (index in plan.lineIndices) {
+        val line = layout.lines[index]
+        if (line.blockType == MarkdownBlockType.CHECKLIST_CHECKED) {
+            val contentStart = line.start + line.prefixLength
+            if (contentStart < line.end) {
+                applySpan(contentStart, line.end, styleConfig.checkedTaskStyle)
             }
         }
     }
-}
 
-private class MarkdownMeasurement(val result: TextLayoutResult, val projection: RenderedMarkdown)
+    for (index in plan.spanIndices) {
+        val span = layout.spans[index]
+        val style = when (span.kind) {
+            MarkdownSpanKind.HEADING_1 -> styleConfig.heading1Style
+            MarkdownSpanKind.HEADING_2 -> styleConfig.heading2Style
+            MarkdownSpanKind.HEADING_3 -> styleConfig.heading3Style
+            MarkdownSpanKind.BOLD -> styleConfig.boldStyle
+            MarkdownSpanKind.ITALIC -> styleConfig.italicStyle
+            MarkdownSpanKind.STRIKETHROUGH -> styleConfig.strikethroughStyle
+            MarkdownSpanKind.INLINE_CODE -> styleConfig.inlineCodeStyle
+            MarkdownSpanKind.QUOTE_TEXT -> styleConfig.quoteTextStyle
+            MarkdownSpanKind.BLOCK_PREFIX,
+            MarkdownSpanKind.SYNTAX_DELIMITER,
+            MarkdownSpanKind.CHECKBOX_TOKEN -> {
+                if (activeLineIndex != null && span.lineIndex == activeLineIndex) {
+                    styleConfig.dimmedSyntaxStyle
+                } else {
+                    null
+                }
+            }
+        }
+        if (style != null) {
+            applySpan(span.start, span.end, style)
+        }
+    }
+    return TransformedText(AnnotatedString(visual, spanStyles = styles), object : OffsetMapping {
+        override fun originalToTransformed(offset: Int) = plan.mapOriginalToTransformed(offset)
+        override fun transformedToOriginal(offset: Int) = plan.mapTransformedToOriginal(offset)
+    })
+}
 
 @Composable
 fun MarkdownTextField(
-    state: TextFieldState,
+    state: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
     documentSource: String,
     documentLayout: MarkdownDocumentLayout,
     markdownEngine: MarkdownEngine,
@@ -310,12 +258,11 @@ fun MarkdownTextField(
     isFocused: Boolean,
     focusRequester: FocusRequester,
     onFocusChanged: (Boolean) -> Unit,
-    onDiscreteStructureEdit: () -> Unit,
     onToggleCheckbox: (lineIndex: Int) -> Unit,
     onToggleInlineStyle: (MarkdownInlineStyle) -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
-    onTextLayoutChanged: (TextLayoutResult?, MarkdownTransformPlan) -> Unit,
+    onTextLayoutChanged: (TextLayoutResult, MarkdownTransformPlan, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -370,36 +317,32 @@ fun MarkdownTextField(
         color = colorScheme.onSurface,
     )
 
-    val inputTransformation = remember(markdownEngine, state, onDiscreteStructureEdit) {
-        MarkdownInputTransformation(
-            markdownEngine = markdownEngine,
-            isComposingProvider = { state.composition != null },
-            onDiscreteStructureEdit = onDiscreteStructureEdit,
-        )
-    }
-
-    // Keep the input session stable as the ViewModel publishes each new revision.
-    val latestSource by rememberUpdatedState(documentSource)
-    var latestLayout by remember { mutableStateOf(documentLayout, referentialEqualityPolicy()) }
-    latestLayout = documentLayout
     val projection = remember(markdownEngine) { MarkdownProjection(markdownEngine) }
-    // Start with one screen of styling before the first layout knows its clip.
-    var window by remember(state) { mutableStateOf(0..23) }
-    val render: (String) -> RenderedMarkdown = remember(state, projection, isFocused, isReadOnly) {
-        { raw ->
-            val caret = if (isFocused && !isReadOnly) state.selection.min.coerceIn(0, raw.length) else null
-            projection.render(raw, latestSource, latestLayout, window, caret)
+    var window by remember { mutableStateOf(0..23) }
+    val caret = if (isFocused && !isReadOnly) state.selection.min else null
+    val current = projection.render(state.text, window, caret) { documentSource to documentLayout }
+    val transformed = remember(current, styleConfig) { current.visualText(styleConfig) }
+    val transformation = remember(transformed) {
+        VisualTransformation { input ->
+            if (input.text == current.text) transformed else {
+                projection.render(input.text, window, caret?.coerceIn(0, input.length)) {
+                    current.text to current.layout
+                }.visualText(styleConfig)
+            }
         }
     }
-    val outputTransformation = remember(render, styleConfig) { MarkdownOutputTransformation(render, styleConfig) }
-    var measurement by remember(state) { mutableStateOf<MarkdownMeasurement?>(null, referentialEqualityPolicy()) }
-    val textLayoutResult = measurement?.result
-    val rendered = measurement?.projection ?: render(state.text.toString())
-    val rawBody = rendered.text
-    val transformPlan = rendered.plan
-    val sourceLayout = rendered.layout
-    val cursorOffset = rendered.cursor
+    var measured by remember { mutableStateOf<TextLayoutResult?>(null, referentialEqualityPolicy()) }
+    val textLayoutResult = measured?.takeIf { it.layoutInput.text.text == transformed.text.text }
+    val rawBody = current.text
+    val transformPlan = current.plan
+    val sourceLayout = current.layout
+    val cursorOffset = current.cursor
     val activeLineIndex = transformPlan.activeLineIndex
+    // Edits can produce identical displayed text with different hidden source offsets. In that
+    // case Compose can reuse the layout, but the caret and hit targets need the new mapping.
+    if (textLayoutResult != null) {
+        SideEffect { onTextLayoutChanged(textLayoutResult, transformPlan, rawBody) }
+    }
 
     val quoteBarColor = colorScheme.primary.copy(alpha = 0.55f)
     val bodyContentDescription = stringResource(R.string.editor_body_content_description)
@@ -407,7 +350,7 @@ fun MarkdownTextField(
 
     // Keep the text field continuous while limiting decoration nodes to visible lines.
     var viewport by remember { mutableStateOf(IntRange.EMPTY) }
-    val visibleLines by remember(measurement, rendered) {
+    val visibleLines by remember(textLayoutResult, current) {
         derivedStateOf {
             val layout = textLayoutResult
             val lines = sourceLayout.lines
@@ -442,31 +385,18 @@ fun MarkdownTextField(
         }
     }) {
         BasicTextField(
-            state = state,
+            value = state,
+            onValueChange = onValueChange,
             readOnly = isReadOnly,
             textStyle = bodyTextStyle,
             cursorBrush = SolidColor(colorScheme.primary),
-            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 12),
+            minLines = 12,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
             ),
-            inputTransformation = if (isReadOnly) null else inputTransformation,
-            outputTransformation = outputTransformation,
-            onTextLayout = { getResult ->
-                val result = getResult()
-                val applied = outputTransformation.applied ?: rendered
-                if (result == null) {
-                    measurement = null
-                    onTextLayoutChanged(null, applied.plan)
-                } else if (result.layoutInput.text.length == applied.plan.transformedLength) {
-                    val previous = measurement
-                    // Compose can return a fresh, equal layout when only draw attributes change.
-                    // Republishing it would trigger this callback again on the next recomposition.
-                    if (previous?.result != result || previous.projection !== applied) {
-                        measurement = MarkdownMeasurement(result, applied)
-                        onTextLayoutChanged(result, applied.plan)
-                    }
-                }
+            visualTransformation = transformation,
+            onTextLayout = { result ->
+                if (result != measured) measured = result
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -530,8 +460,8 @@ fun MarkdownTextField(
                         }
                     }
                 },
-            decorator = { innerTextField ->
-                Box(modifier = Modifier.fillMaxWidth()) {
+            decorationBox = { innerTextField ->
+                Box(modifier = Modifier.fillMaxWidth(), propagateMinConstraints = true) {
                     if (state.text.isEmpty()) {
                         Text(
                             text = placeholderText,
@@ -540,7 +470,15 @@ fun MarkdownTextField(
                             ),
                         )
                     }
-                    innerTextField()
+                    Box(
+                        propagateMinConstraints = true,
+                        modifier = Modifier.fillMaxWidth().viewportTextDrawing(
+                            state, transformed.text.text, { measured }, transformPlan, { viewport },
+                            isFocused, isReadOnly, colorScheme.primary,
+                        ),
+                    ) {
+                        innerTextField()
+                    }
                 }
             },
         )
@@ -596,7 +534,7 @@ fun MarkdownTextField(
                     enabled = !isReadOnly,
                     contentDescription = checkboxDescription,
                     onToggle = {
-                        if (state.text.toString() == rawBody) onToggleCheckbox(line.lineIndex)
+                        if (state.text == rawBody) onToggleCheckbox(line.lineIndex)
                     },
                     modifier = Modifier
                         .offset { IntOffset(x = horizontalOffsetPx, y = offsetY) }

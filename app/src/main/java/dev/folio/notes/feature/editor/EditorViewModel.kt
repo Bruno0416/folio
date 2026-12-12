@@ -218,13 +218,13 @@ class EditorViewModel(
             body = newBody,
             bodySelection = coercedSelection,
         )
+        val layout = markdownEngine.analyzeEdit(current.bodyMarkdown, current.documentLayout, newBody)
         if (isDiscreteEdit) {
             undoManager.recordDiscreteChange(snapshot)
         } else {
-            undoManager.recordTyping(snapshot)
+            undoManager.recordTyping(snapshot, lineCountChanged = layout.lines.size != current.documentLayout.lines.size)
         }
 
-        val layout = markdownEngine.analyzeEdit(current.bodyMarkdown, current.documentLayout, newBody)
         val activeFormatting = markdownEngine.activeFormattingAt(newBody, coercedSelection, layout)
 
         _uiState.update {

@@ -56,7 +56,7 @@ class EditorUndoManager(
      * Records a typing edit. Small sequential insertions or deletions within [coalesceWindowMs]
      * coalesce into one undo step unless crossing newlines or switching fields.
      */
-    fun recordTyping(newSnapshot: EditorSnapshot) {
+    fun recordTyping(newSnapshot: EditorSnapshot, lineCountChanged: Boolean? = null) {
         if (newSnapshot.title == currentSnapshot.title && newSnapshot.body == currentSnapshot.body) {
             currentSnapshot = newSnapshot
             return
@@ -64,14 +64,13 @@ class EditorUndoManager(
 
         val now = clock.nowEpochMillis()
         val field = classifyTypingField(currentSnapshot, newSnapshot)
-        val crossedBoundary = crossedWordOrLineBoundary(currentSnapshot, newSnapshot)
 
         val shouldCoalesce = field != null &&
             field == lastTypingField &&
-            !crossedBoundary &&
             lastTypingTimestampMs != null &&
             (now - lastTypingTimestampMs!!) <= coalesceWindowMs &&
-            undoStack.isNotEmpty()
+            undoStack.isNotEmpty() &&
+            !(lineCountChanged ?: crossedWordOrLineBoundary(currentSnapshot, newSnapshot))
 
         if (!shouldCoalesce) {
             pushUndo(currentSnapshot)

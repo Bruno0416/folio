@@ -73,6 +73,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -123,8 +124,8 @@ fun EditorScreen(
             TextFieldState(title, selection)
         },
     )) { TextFieldState(uiState.title) }
-    val bodyState = remember(viewModel) {
-        TextFieldState(uiState.bodyMarkdown, TextRange(uiState.bodySelection.start, uiState.bodySelection.end))
+    var bodyState by remember(viewModel) {
+        mutableStateOf(TextFieldValue(uiState.bodyMarkdown, TextRange(uiState.bodySelection.start, uiState.bodySelection.end)))
     }
 
     val bodyFocusRequester = remember { FocusRequester() }
@@ -134,6 +135,7 @@ fun EditorScreen(
     var isBodyFocused by remember { mutableStateOf(false) }
     var bodyTopInContent by remember { mutableIntStateOf(0) }
     var bodyTextLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    var measuredBody by remember { mutableStateOf<String?>(null) }
     var bodyTransformPlan by remember { mutableStateOf<MarkdownTransformPlan?>(null) }
     var pendingDiscreteEdit by remember { mutableStateOf(false) }
     var isSyncingProgrammatically by remember { mutableStateOf(false) }
@@ -144,7 +146,7 @@ fun EditorScreen(
         if (!current.isLoaded || current.isReadOnly || appliedTextSyncVersion != current.textSyncVersion) return
         viewModel.onTitleChanged(titleState.text.toString())
         viewModel.onBodyChanged(
-            bodyState.text.toString(),
+            bodyState.text,
             TextSelectionRange(bodyState.selection.start, bodyState.selection.end),
             isDiscreteEdit = pendingDiscreteEdit,
         )
@@ -246,13 +248,8 @@ fun EditorScreen(
                 start = uiState.bodySelection.start.coerceIn(0, desiredBody.length),
                 end = uiState.bodySelection.end.coerceIn(0, desiredBody.length),
             )
-            if (bodyState.text.toString() != desiredBody || bodyState.selection != desiredSelection) {
-                bodyState.edit {
-                    if (toString() != desiredBody) {
-                        replace(0, length, desiredBody)
-                    }
-                    selection = desiredSelection
-                }
+            if (bodyState.text != desiredBody || bodyState.selection != desiredSelection) {
+                bodyState = TextFieldValue(desiredBody, desiredSelection)
             }
             appliedTextSyncVersion = uiState.textSyncVersion
         } finally {
@@ -272,10 +269,10 @@ fun EditorScreen(
     }
 
     // Push user body text & selection edits to ViewModel (suspends while composing or syncing)
-    LaunchedEffect(bodyState) {
+    LaunchedEffect(viewModel) {
         snapshotFlow {
             Triple(
-                bodyState.text.toString(),
+                bodyState.text,
                 bodyState.selection,
                 bodyState.composition != null,
             )
@@ -304,7 +301,7 @@ fun EditorScreen(
         val (layout, plan) = snapshotFlow {
             val measured = bodyTextLayout
             val projection = bodyTransformPlan
-            if (measured != null && projection?.originalLength == bodyState.text.length) measured to projection else null
+            if (measured != null && projection != null && measuredBody == bodyState.text) measured to projection else null
         }.first { it != null } ?: return@LaunchedEffect
         val textLength = layout.layoutInput.text.length
         if (textLength == 0) return@LaunchedEffect
@@ -646,6 +643,9 @@ fun EditorScreen(
                 // Continuous inline Markdown body editor
                 MarkdownTextField(
                     state = bodyState,
+                    onValueChange = { proposed ->
+                        bodyState = applyMarkdownInput(bodyState, proposed, markdownEngine) { pendingDiscreteEdit = true }
+                    },
                     documentSource = uiState.bodyMarkdown,
                     documentLayout = uiState.documentLayout,
                     markdownEngine = markdownEngine,
@@ -654,12 +654,12 @@ fun EditorScreen(
                     isFocused = isBodyFocused,
                     focusRequester = bodyFocusRequester,
                     onFocusChanged = { focused -> isBodyFocused = focused },
-                    onDiscreteStructureEdit = { pendingDiscreteEdit = true },
                     onToggleCheckbox = { lineIndex -> applyEditorCommand { viewModel.onToggleTaskCheckbox(lineIndex) } },
                     onToggleInlineStyle = { style -> applyEditorCommand { viewModel.onToggleInlineStyle(style) } },
                     onUndo = { applyEditorCommand { viewModel.undo() } },
                     onRedo = { applyEditorCommand { viewModel.redo() } },
-                    onTextLayoutChanged = { layoutResult, plan ->
+                    onTextLayoutChanged = { layoutResult, plan, source ->
+                        measuredBody = source
                         bodyTextLayout = layoutResult
                         bodyTransformPlan = plan
                     },
