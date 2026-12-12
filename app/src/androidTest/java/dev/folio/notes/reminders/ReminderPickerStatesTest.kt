@@ -191,7 +191,7 @@ class ReminderPickerStatesTest {
         node(R.string.reminder_edit_title).assertExists()
         capture("11-edit")
         ui.runOnIdle { scenario.intValue = 3 }
-        ui.onNodeWithText("día anterior", substring = true).assertExists()
+        ui.onNodeWithText(context.getString(R.string.reminder_previous_day, "").trim(), substring = true).assertExists()
         capture("10-cross-midnight")
     }
 
