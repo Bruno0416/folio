@@ -8,6 +8,7 @@ import dev.folio.notes.core.model.NoteScope
 import dev.folio.notes.core.model.ReminderDeliveryState
 import dev.folio.notes.core.model.ReminderScheduleState
 import dev.folio.notes.core.model.SystemFolioClock
+import dev.folio.notes.core.model.TextNormalizer
 import dev.folio.notes.data.db.FolioDatabase
 import dev.folio.notes.data.db.ReminderEntity
 import dev.folio.notes.feature.editor.domain.DefaultMarkdownEngine
@@ -84,12 +85,16 @@ class VaultPersistenceTest {
             vault.lock()
             vault.persistStaged(current)
             vault.persistStaged(old)
-            val inspected = listOf(path, File(path.path + "-wal"), File(path.path + "-journal")).filter { it.exists() }
+            val inspected = listOf("", "-wal", "-shm", "-journal")
+                .map { suffix -> File(path.path + suffix) }.filter { it.exists() }
+            val secrets = listOf(marker, TextNormalizer.normalizeForSearch(marker), String(password))
             for (file in inspected) {
                 val bytes = file.readBytes().toString(Charsets.ISO_8859_1)
-                for (secret in listOf(marker, String(password))) {
-                    assertFalse(file.name, bytes.contains(secret))
-                    assertFalse(file.name, bytes.contains(secret.toByteArray(Charsets.UTF_16LE).toString(Charsets.ISO_8859_1)))
+                for (secret in secrets) {
+                    for (encoding in listOf(Charsets.UTF_8, Charsets.UTF_16LE, Charsets.UTF_16BE)) {
+                        val sequence = secret.toByteArray(encoding).toString(Charsets.ISO_8859_1)
+                        assertFalse("${file.name} / ${encoding.name()}", bytes.contains(sequence))
+                    }
                 }
             }
             assertTrue(runCatching { vault.unlock("wrong synthetic phrase".toCharArray()) }.exceptionOrNull() is VaultAuthException)
