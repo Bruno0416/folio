@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="editor_nav_back">Volver</string>
+    <string name="editor_title_placeholder">Título</string>
+    <string name="editor_body_placeholder">Empieza a escribir…</string>
+    <string name="editor_title_content_description">Título de la nota</string>
+    <string name="editor_body_content_description">Contenido de la nota</string>
+
+    <!-- Top bar actions -->
+    <string name="editor_action_favorite_add">Añadir a favoritos</string>
+    <string name="editor_action_favorite_remove">Quitar de favoritos</string>
+    <string name="editor_action_pin_add">Fijar nota</string>
+    <string name="editor_action_pin_remove">Desfijar nota</string>
+    <string name="editor_action_reminder">Recordatorio</string>
+    <string name="editor_action_reminder_active">Editar recordatorio</string>
+    <string name="editor_action_more">Más opciones</string>
+    <string name="editor_action_folder">Carpeta</string>
+    <string name="editor_action_no_folder">Sin carpeta</string>
+    <string name="editor_action_archive">Archivar</string>
+    <string name="editor_action_unarchive">Desarchivar</string>
+    <string name="editor_action_trash">Mover a la papelera</string>
+
+    <!-- Save status & error recovery -->
+    <string name="editor_status_saving">Guardando…</string>
+    <string name="editor_status_saved">Guardado</string>
+    <string name="editor_save_error_title">No se pudo guardar</string>
+    <string name="editor_save_error_retry">Reintentar</string>
+    <string name="editor_save_error_copy">Copiar</string>
+    <string name="editor_copied_snackbar">Contenido copiado</string>
+    <string name="editor_note_not_found">La nota ya no está disponible</string>
+
+    <!-- Unsaved changes discard dialog -->
+    <string name="editor_discard_dialog_title">Hay cambios sin guardar</string>
+    <string name="editor_discard_dialog_message">No se pudieron guardar los últimos cambios. Puedes reintentar o salir descartando los cambios pendientes.</string>
+    <string name="editor_discard_dialog_retry">Reintentar</string>
+    <string name="editor_discard_dialog_discard">Salir sin guardar</string>
+    <string name="editor_discard_dialog_stay">Seguir editando</string>
+
+    <!-- Trashed read-only state -->
+    <string name="editor_trash_banner_message">Esta nota está en la papelera y es de solo lectura.</string>
+    <string name="editor_trash_action_restore">Restaurar</string>
+    <string name="editor_trash_action_delete_forever">Eliminar definitivamente</string>
+    <string name="editor_delete_forever_dialog_title">¿Eliminar definitivamente?</string>
+    <string name="editor_delete_forever_dialog_message">Esta acción no se puede deshacer y la nota desaparecerá para siempre.</string>
+    <string name="editor_delete_forever_confirm">Eliminar</string>
+    <string name="editor_delete_forever_cancel">Cancelar</string>
+
+    <!-- Trash & archive snackbars -->
+    <string name="editor_moved_to_trash_snackbar">Nota movida a la papelera</string>
+    <string name="editor_restored_snackbar">Nota restaurada</string>
+    <string name="editor_archived_snackbar">Nota archivada</string>
+    <string name="editor_unarchived_snackbar">Nota sacada del archivo</string>
+
+    <!-- Formatting toolbar -->
+    <string name="editor_format_block">Formato de bloque</string>
+    <string name="editor_format_paragraph">Párrafo</string>
+    <string name="editor_format_heading_1">Encabezado 1</string>
+    <string name="editor_format_heading_2">Encabezado 2</string>
+    <string name="editor_format_heading_3">Encabezado 3</string>
+    <string name="editor_format_bullet_list">Viñeta</string>
+    <string name="editor_format_ordered_list">Lista numerada</string>
+    <string name="editor_format_checklist">Lista de tareas</string>
+    <string name="editor_format_quote">Cita</string>
+    <string name="editor_format_bold">Negrita</string>
+    <string name="editor_format_italic">Cursiva</string>
+    <string name="editor_format_strikethrough">Tachado</string>
+    <string name="editor_format_inline_code">Código</string>
+    <string name="editor_format_undo">Deshacer</string>
+    <string name="editor_format_redo">Rehacer</string>
+    <string name="editor_format_more">Más formatos</string>
+
+    <!-- Interactive checkboxes accessibility -->
+    <string name="editor_checkbox_unchecked_with_text">Tarea pendiente: %1$s</string>
+    <string name="editor_checkbox_checked_with_text">Tarea completada: %1$s</string>
+    <string name="editor_checkbox_unchecked_empty">Tarea pendiente</string>
+    <string name="editor_checkbox_checked_empty">Tarea completada</string>
+</resources>

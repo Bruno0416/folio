@@ -1,0 +1,350 @@
+package dev.folio.notes.app
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.net.Uri
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import dev.folio.notes.R
+import dev.folio.notes.core.model.AppearanceSettings
+import dev.folio.notes.feature.editor.EditorScreen
+import dev.folio.notes.feature.editor.EditorViewModel
+import dev.folio.notes.feature.library.LibraryScreen
+import dev.folio.notes.feature.library.LibraryViewModel
+import dev.folio.notes.feature.library.MoveToFolderSheet
+import dev.folio.notes.feature.library.ReminderPickerSheet
+import dev.folio.notes.feature.settings.SettingsScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+private object FolioRoutes {
+    const val LIBRARY = "library"
+    const val SETTINGS = "settings"
+    const val EDITOR_PATTERN =
+        "editor/{noteId}?isNew={isNew}&folderId={folderId}&favorite={favorite}"
+
+    fun editorRoute(
+        noteId: String,
+        isNew: Boolean,
+        folderId: String? = null,
+        favorite: Boolean = false,
+    ): String {
+        val encodedId = Uri.encode(noteId)
+        val encodedFolder = folderId?.let { Uri.encode(it) }.orEmpty()
+        return "editor/$encodedId?isNew=$isNew&folderId=$encodedFolder&favorite=$favorite"
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun FolioNavHost(
+    container: AppContainer,
+    appearanceSettings: AppearanceSettings,
+    pendingOpenNoteId: String?,
+    onPendingOpenNoteConsumed: () -> Unit,
+) {
+    val navController = rememberNavController()
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val coroutineScope = rememberCoroutineScope()
+    val librarySnackbarHostState = remember { SnackbarHostState() }
+
+    val libraryViewModel: LibraryViewModel = viewModel(
+        factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return LibraryViewModel(
+                    notesRepository = container.notesRepository,
+                    foldersRepository = container.foldersRepository,
+                    reminderService = container.reminderService,
+                    appearanceStore = container.appearanceStore,
+                    clock = container.clock,
+                ) as T
+            }
+        },
+    )
+
+    val folders by libraryViewModel.folders.collectAsStateWithLifecycle()
+
+    // Handle deep-link from reminder notifications (cold start or singleTop onNewIntent)
+    LaunchedEffect(pendingOpenNoteId) {
+        val targetId = pendingOpenNoteId ?: return@LaunchedEffect
+        onPendingOpenNoteConsumed()
+        val existing = container.notesRepository.getNote(targetId)
+        if (existing != null) {
+            navController.navigate(
+                FolioRoutes.editorRoute(noteId = targetId, isNew = false),
+            ) {
+                popUpTo(FolioRoutes.LIBRARY) { inclusive = false }
+                launchSingleTop = true
+            }
+        } else {
+            navController.popBackStack(FolioRoutes.LIBRARY, inclusive = false)
+            librarySnackbarHostState.showSnackbar(
+                message = resources.getString(R.string.msg_note_not_found),
+                duration = SnackbarDuration.Short,
+            )
+        }
+    }
+
+    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>()
+    val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+
+    NavHost(
+        navController = navController,
+        startDestination = FolioRoutes.LIBRARY,
+        enterTransition = {
+            slideInHorizontally(animationSpec = spatialSpec) { it / 6 } +
+                fadeIn(animationSpec = effectsSpec)
+        },
+        exitTransition = {
+            fadeOut(animationSpec = effectsSpec)
+        },
+        popEnterTransition = {
+            fadeIn(animationSpec = effectsSpec)
+        },
+        popExitTransition = {
+            slideOutHorizontally(animationSpec = spatialSpec) { it / 6 } +
+                fadeOut(animationSpec = effectsSpec)
+        },
+    ) {
+        composable(
+            route = FolioRoutes.LIBRARY,
+            enterTransition = { EnterTransition.None },
+            exitTransition = { ExitTransition.None },
+        ) {
+            LibraryScreen(
+                viewModel = libraryViewModel,
+                appearanceSettings = appearanceSettings,
+                reminderService = container.reminderService,
+                clock = container.clock,
+                snackbarHostState = librarySnackbarHostState,
+                onCreateNewNote = { folderId, isFavorite ->
+                    val newId = UUID.randomUUID().toString()
+                    navController.navigate(
+                        FolioRoutes.editorRoute(
+                            noteId = newId,
+                            isNew = true,
+                            folderId = folderId,
+                            favorite = isFavorite,
+                        ),
+                    )
+                },
+                onOpenNote = { noteId ->
+                    navController.navigate(
+                        FolioRoutes.editorRoute(noteId = noteId, isNew = false),
+                    )
+                },
+                onOpenSettings = {
+                    navController.navigate(FolioRoutes.SETTINGS)
+                },
+            )
+        }
+
+        composable(
+            route = FolioRoutes.EDITOR_PATTERN,
+            arguments = listOf(
+                navArgument("noteId") { type = NavType.StringType },
+                navArgument("isNew") {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
+                navArgument("folderId") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                },
+                navArgument("favorite") {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
+            ),
+        ) { backStackEntry ->
+            val noteId = backStackEntry.arguments?.getString("noteId").orEmpty()
+            val isNew = backStackEntry.arguments?.getBoolean("isNew") ?: false
+            val rawFolder = backStackEntry.arguments?.getString("folderId").orEmpty()
+            val initialFolderId = rawFolder.ifEmpty { null }
+            val initialFavorite = backStackEntry.arguments?.getBoolean("favorite") ?: false
+
+            val editorViewModel: EditorViewModel = viewModel(
+                viewModelStoreOwner = backStackEntry,
+                key = "editor_$noteId",
+                factory = object : ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return EditorViewModel(
+                            noteId = noteId,
+                            isNewDraft = isNew,
+                            initialFolderId = initialFolderId,
+                            initialFavorite = initialFavorite,
+                            notesRepository = container.notesRepository,
+                            reminderService = container.reminderService,
+                            markdownEngine = container.markdownEngine,
+                            clock = container.clock,
+                            applicationScope = container.applicationScope,
+                        ) as T
+                    }
+                },
+            )
+
+            val editorUiState by editorViewModel.uiState.collectAsStateWithLifecycle()
+            var showFolderSheet by remember { mutableStateOf(false) }
+            var showReminderSheet by remember { mutableStateOf(false) }
+            val editorSnackbarHostState = remember { SnackbarHostState() }
+
+            val resolvedFolderName = remember(editorUiState.folderId, folders) {
+                editorUiState.folderId?.let { id ->
+                    folders.firstOrNull { it.folder.id == id }?.folder?.name
+                }
+            }
+
+            fun showEditorMessage(message: String, undoAction: (() -> Unit)? = null) {
+                coroutineScope.launch {
+                    val host = if (navController.currentDestination?.route == FolioRoutes.LIBRARY) {
+                        librarySnackbarHostState
+                    } else {
+                        editorSnackbarHostState
+                    }
+                    host.currentSnackbarData?.dismiss()
+                    val result = host.showSnackbar(
+                        message = message,
+                        actionLabel = if (undoAction != null) {
+                            resources.getString(R.string.action_undo)
+                        } else {
+                            null
+                        },
+                        duration = SnackbarDuration.Short,
+                    )
+                    if (result == SnackbarResult.ActionPerformed) {
+                        undoAction?.invoke()
+                    }
+                }
+            }
+
+            Box(modifier = Modifier.fillMaxSize()) {
+                EditorScreen(
+                    viewModel = editorViewModel,
+                    editorTextSize = appearanceSettings.editorTextSize,
+                    folderName = resolvedFolderName,
+                    onNavigateBack = {
+                        coroutineScope.launch(Dispatchers.Main.immediate) {
+                            navController.popBackStack()
+                        }
+                    },
+                    onOpenFolderPicker = {
+                        coroutineScope.launch {
+                            editorViewModel.ensurePersistedForMetadataAction()
+                            showFolderSheet = true
+                        }
+                    },
+                    onOpenReminderSheet = {
+                        coroutineScope.launch {
+                            val persisted = editorViewModel.ensurePersistedForMetadataAction()
+                            if (persisted) {
+                                showReminderSheet = true
+                            } else {
+                                showEditorMessage(resources.getString(R.string.reminder_error_empty_note))
+                            }
+                        }
+                    },
+                    onShowSnackbar = { message, undoAction ->
+                        coroutineScope.launch {
+                            librarySnackbarHostState.currentSnackbarData?.dismiss()
+                            val result = librarySnackbarHostState.showSnackbar(
+                                message = message,
+                                actionLabel = if (undoAction != null) {
+                                    resources.getString(R.string.action_undo)
+                                } else {
+                                    null
+                                },
+                                duration = SnackbarDuration.Short,
+                            )
+                            if (result == SnackbarResult.ActionPerformed) {
+                                undoAction?.invoke()
+                            }
+                        }
+                    },
+                    onCopyText = { text ->
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("Folio", text))
+                        showEditorMessage(resources.getString(R.string.msg_copied_clipboard))
+                    },
+                    markdownEngine = container.markdownEngine,
+                )
+
+                SnackbarHost(
+                    hostState = editorSnackbarHostState,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .imePadding()
+                        .navigationBarsPadding(),
+                )
+            }
+
+            if (showFolderSheet) {
+                MoveToFolderSheet(
+                    currentFolderId = editorUiState.folderId,
+                    folders = folders,
+                    onSelectFolder = { folderId, folderName ->
+                        editorViewModel.setFolder(folderId)
+                        showEditorMessage(resources.getString(R.string.msg_note_moved, folderName))
+                    },
+                    onDismiss = { showFolderSheet = false },
+                )
+            }
+
+            if (showReminderSheet) {
+                ReminderPickerSheet(
+                    noteId = noteId,
+                    existingReminder = editorUiState.reminder,
+                    reminderService = container.reminderService,
+                    clock = container.clock,
+                    onDismiss = { showReminderSheet = false },
+                    onResultMessage = { message -> showEditorMessage(message) },
+                )
+            }
+        }
+
+        composable(route = FolioRoutes.SETTINGS) {
+            SettingsScreen(
+                appearanceStore = container.appearanceStore,
+                onNavigateBack = { navController.popBackStack() },
+            )
+        }
+    }
+}

@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Folio</string>
+
+    <!-- Navigation & Scopes -->
+    <string name="scope_all">Todas las notas</string>
+    <string name="scope_favorites">Favoritas</string>
+    <string name="scope_reminders">Recordatorios</string>
+    <string name="scope_archive">Archivo</string>
+    <string name="scope_trash">Papelera</string>
+    <string name="scope_unfiled">Sin carpeta</string>
+    <string name="drawer_folders_header">Carpetas</string>
+    <string name="drawer_settings">Ajustes</string>
+    <string name="cd_open_menu">Abrir menú de navegación</string>
+    <string name="cd_back">Volver</string>
+
+    <!-- Library Top Bar & View Switch -->
+    <string name="cd_search_notes">Buscar notas</string>
+    <string name="search_placeholder">Buscar en %1$s</string>
+    <string name="search_scope_label">Buscando en: %1$s</string>
+    <string name="cd_clear_search">Limpiar búsqueda</string>
+    <string name="view_grid">Cuadrícula</string>
+    <string name="view_list">Lista</string>
+    <string name="cd_view_grid">Vista en cuadrícula</string>
+    <string name="cd_view_list">Vista en lista</string>
+
+    <!-- Library Sections & Cards -->
+    <string name="section_pinned">Fijadas</string>
+    <string name="section_other">Otras</string>
+    <string name="section_overdue">Vencidos</string>
+    <string name="section_upcoming">Próximos</string>
+    <string name="note_untitled">Sin título</string>
+    <string name="note_tasks_progress">%1$d de %2$d</string>
+    <string name="cd_tasks_progress">%1$d de %2$d tareas completadas</string>
+    <string name="cd_note_actions">Más acciones para la nota</string>
+    <string name="cd_note_pinned">Nota fijada</string>
+    <string name="cd_note_favorite">Nota favorita</string>
+    <string name="cd_note_reminder">Tiene recordatorio</string>
+    <string name="fab_new_note">Nueva nota</string>
+
+    <!-- Empty & Error States -->
+    <string name="empty_all_title">Escribe tu primera nota</string>
+    <string name="empty_all_subtitle">Tus notas se guardan en este dispositivo y están listas al instante.</string>
+    <string name="empty_folder_title">Esta carpeta está vacía</string>
+    <string name="empty_folder_subtitle">Crea una nota nueva aquí o mueve notas existentes.</string>
+    <string name="empty_unfiled_title">No hay notas sin carpeta</string>
+    <string name="empty_unfiled_subtitle">Las notas que no asignes a una carpeta aparecerán aquí.</string>
+    <string name="empty_favorites_title">Sin favoritas todavía</string>
+    <string name="empty_favorites_subtitle">Marca tus notas importantes o crea una favorita nueva.</string>
+    <string name="empty_reminders_title">Sin recordatorios activos</string>
+    <string name="empty_reminders_subtitle">Programa un aviso desde cualquier nota para verlo aquí.</string>
+    <string name="empty_archive_title">El archivo está vacío</string>
+    <string name="empty_archive_subtitle">Las notas archivadas se conservan aquí fuera de la lista principal.</string>
+    <string name="empty_trash_title">La papelera está vacía</string>
+    <string name="empty_trash_subtitle">Las notas eliminadas permanecen aquí hasta que las restaures o las borres definitivamente.</string>
+    <string name="empty_search_title">Sin coincidencias</string>
+    <string name="empty_search_subtitle">No se encontraron notas para «%1$s» en %2$s.</string>
+    <string name="action_clear_search">Limpiar búsqueda</string>
+    <string name="error_load_notes">No se pudieron cargar las notas</string>
+    <string name="action_retry">Reintentar</string>
+
+    <!-- Note Actions & Organization -->
+    <string name="action_pin">Fijar</string>
+    <string name="action_unpin">Desfijar</string>
+    <string name="action_favorite">Añadir a favoritas</string>
+    <string name="action_unfavorite">Quitar de favoritas</string>
+    <string name="action_move_folder">Mover a carpeta</string>
+    <string name="action_reminder">Recordatorio</string>
+    <string name="action_archive">Archivar</string>
+    <string name="action_unarchive">Desarchivar</string>
+    <string name="action_move_to_trash">Enviar a la papelera</string>
+    <string name="action_restore">Restaurar</string>
+    <string name="action_delete_permanently">Eliminar definitivamente</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_confirm">Confirmar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_create">Crear</string>
+    <string name="action_rename">Renombrar</string>
+    <string name="action_delete">Quitar</string>
+
+    <!-- Feedback Snackbars & Confirmations -->
+    <string name="msg_note_pinned">Nota fijada</string>
+    <string name="msg_note_unpinned">Nota desfijada</string>
+    <string name="msg_note_favorited">Añadida a favoritas</string>
+    <string name="msg_note_unfavorited">Quitada de favoritas</string>
+    <string name="msg_note_moved">Nota movida a %1$s</string>
+    <string name="msg_note_archived">Nota archivada</string>
+    <string name="msg_note_archived_with_reminder">Nota archivada. Su recordatorio sigue activo.</string>
+    <string name="msg_note_unarchived">Nota devuelta a la biblioteca</string>
+    <string name="msg_note_trashed">Nota enviada a la papelera</string>
+    <string name="msg_note_trashed_with_reminder">Enviada a la papelera. El aviso se canceló.</string>
+    <string name="msg_note_restored">Nota restaurada</string>
+    <string name="msg_note_restored_archive">Nota restaurada en Archivo</string>
+    <string name="msg_note_deleted_permanently">Nota eliminada definitivamente</string>
+    <string name="msg_note_not_found">La nota ya no existe</string>
+    <string name="msg_copied_clipboard">Texto copiado al portapapeles</string>
+
+    <string name="dialog_trash_reminder_title">¿Enviar a la papelera?</string>
+    <string name="dialog_trash_reminder_body">Esta nota tiene un recordatorio programado. Al enviarla a la papelera el aviso se cancelará y no se reactivará si la restauras.</string>
+    <string name="dialog_permanent_delete_title">¿Eliminar definitivamente?</string>
+    <string name="dialog_permanent_delete_body">Esta acción borra la nota y sus datos de forma permanente. No se puede deshacer.</string>
+
+    <!-- Folders -->
+    <string name="folder_new_title">Nueva carpeta</string>
+    <string name="folder_rename_title">Renombrar carpeta</string>
+    <string name="folder_name_label">Nombre de la carpeta</string>
+    <string name="folder_error_empty">Escribe un nombre para la carpeta.</string>
+    <string name="folder_error_duplicate">Ya existe una carpeta con ese nombre.</string>
+    <string name="folder_delete_title">¿Quitar la carpeta «%1$s»?</string>
+    <string name="folder_delete_body">Las notas de esta carpeta no se borrarán; pasarán a «Sin carpeta», incluidas las archivadas y las de la papelera.</string>
+    <string name="cd_create_folder">Crear carpeta</string>
+    <string name="cd_folder_options">Opciones de la carpeta %1$s</string>
+    <string name="move_folder_title">Mover a carpeta</string>
+
+    <!-- Reminder Picker & Status -->
+    <string name="reminder_sheet_title">Recordatorio</string>
+    <string name="reminder_pick_date">Fecha</string>
+    <string name="reminder_pick_time">Hora</string>
+    <string name="reminder_inexact_notice">Android puede retrasar el aviso para ahorrar batería.</string>
+    <string name="reminder_no_notification_badge">Sin notificación</string>
+    <string name="reminder_overdue_badge">Vencido</string>
+    <string name="reminder_open_settings">Abrir ajustes</string>
+    <string name="reminder_permission_blocked_body">Las notificaciones o el canal «Recordatorios» están bloqueados. Folio guarda la fecha, pero el sistema no mostrará el aviso hasta que los habilites.</string>
+    <string name="reminder_error_empty_note">Escribe un título o texto antes de programar un aviso.</string>
+    <string name="reminder_error_past">Elige una fecha y hora futuras.</string>
+    <string name="reminder_error_dst_gap">Esa hora no existe por el cambio de horario de verano. La siguiente hora válida es %1$s.</string>
+    <string name="reminder_dst_overlap_title">Hora repetida por cambio de horario</string>
+    <string name="reminder_dst_overlap_earlier">Primera ocurrencia (%1$s)</string>
+    <string name="reminder_dst_overlap_later">Segunda ocurrencia (%1$s)</string>
+    <string name="reminder_action_schedule">Programar aviso</string>
+    <string name="reminder_action_update">Actualizar aviso</string>
+    <string name="reminder_action_remove">Quitar aviso</string>
+    <string name="reminder_confirm_preview">Se avisará el %1$s</string>
+    <string name="reminder_saved_scheduled">Recordatorio programado para el %1$s</string>
+    <string name="reminder_saved_no_notif">Fecha guardada sin notificación del sistema</string>
+    <string name="reminder_removed">Recordatorio quitado</string>
+
+    <!-- Settings (T32) -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_preview_section">Vista previa</string>
+    <string name="settings_preview_note_title">Entrega del viernes</string>
+    <string name="settings_preview_note_body">Revisar el informe y subir el PDF antes de salir.</string>
+    <string name="settings_preview_note_tasks">1 de 2</string>
+    <string name="settings_appearance_section">Apariencia</string>
+    <string name="settings_reading_section">Lectura y biblioteca</string>
+    <string name="settings_theme_label">Tema</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_dynamic_color_title">Material You</string>
+    <string name="settings_dynamic_color_subtitle">Usa los colores del dispositivo. Tu paleta manual (%1$s) se conserva si lo desactivas.</string>
+    <string name="settings_dynamic_color_unavailable">Disponible en Android 12 o superior. Se aplica la paleta manual seleccionada.</string>
+    <string name="settings_palette_label">Paleta manual</string>
+    <string name="settings_palette_preserved_hint">Desactiva Material You para aplicar la paleta manual guardada.</string>
+    <string name="palette_indigo">Índigo</string>
+    <string name="palette_green">Verde</string>
+    <string name="palette_rose">Rosa</string>
+    <string name="palette_amber">Ámbar</string>
+    <string name="settings_layout_label">Presentación</string>
+    <string name="settings_density_label">Densidad</string>
+    <string name="density_comfortable">Cómoda</string>
+    <string name="density_compact">Compacta</string>
+    <string name="settings_editor_text_size_label">Texto del editor</string>
+    <string name="editor_text_small">Pequeño</string>
+    <string name="editor_text_normal">Normal</string>
+    <string name="editor_text_large">Grande</string>
+    <string name="settings_reset_action">Restablecer apariencia</string>
+    <string name="settings_reset_dialog_title">¿Restablecer la apariencia?</string>
+    <string name="settings_reset_dialog_body">Volverán los valores iniciales de tema, color, vista, densidad y texto del editor. Tus notas y carpetas no se modificarán.</string>
+    <string name="settings_reset_done">Apariencia restablecida</string>
+    <string name="settings_load_error">No se pudieron leer las preferencias guardadas.</string>
+
+    <!-- Plurals -->
+    <plurals name="folder_note_count">
+        <item quantity="one">%1$d nota</item>
+        <item quantity="other">%1$d notas</item>
+    </plurals>
+</resources>

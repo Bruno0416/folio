@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel_name">Recordatorios</string>
+    <string name="reminders_channel_description">Avisos locales para tus notas con recordatorio</string>
+    <string name="reminders_notification_public_title">Recordatorio de Folio</string>
+    <string name="reminders_notification_public_text">Tienes un recordatorio pendiente</string>
+    <string name="reminders_notification_untitled_note">Nota sin título</string>
+    <string name="reminders_notification_content_text">Toca para abrir la nota</string>
+</resources>

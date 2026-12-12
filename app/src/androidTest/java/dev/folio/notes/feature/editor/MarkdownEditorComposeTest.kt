@@ -1,0 +1,371 @@
+package dev.folio.notes.feature.editor
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.text.TextRange
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import dev.folio.notes.core.contracts.NotesRepository
+import dev.folio.notes.core.contracts.ReminderService
+import dev.folio.notes.core.contracts.SaveContentResult
+import dev.folio.notes.core.contracts.TrashNoteResult
+import dev.folio.notes.core.model.AlarmFireOutcome
+import dev.folio.notes.core.model.EditorTextSize
+import dev.folio.notes.core.model.FolioClock
+import dev.folio.notes.core.model.LocalDateTimeResolution
+import dev.folio.notes.core.model.Note
+import dev.folio.notes.core.model.NoteScope
+import dev.folio.notes.core.model.NoteSummary
+import dev.folio.notes.core.model.NotificationAvailability
+import dev.folio.notes.core.model.ReconcileTrigger
+import dev.folio.notes.core.model.Reminder
+import dev.folio.notes.core.model.ReminderScheduleResult
+import dev.folio.notes.editor.DefaultMarkdownEngine
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+@RunWith(AndroidJUnit4::class)
+class MarkdownEditorComposeTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val engine = DefaultMarkdownEngine()
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun typingSelectionAndBoldToggle_wrapsAndUnwrapsWithoutDuplication() {
+        val repo = InMemoryEditorNotesRepository()
+        val viewModel = createViewModel(
+            noteId = "draft-1",
+            isNewDraft = true,
+            repo = repo,
+        )
+
+        composeRule.setContent {
+            MaterialTheme {
+                EditorScreen(
+                    viewModel = viewModel,
+                    editorTextSize = EditorTextSize.NORMAL,
+                    folderName = null,
+                    onNavigateBack = {},
+                    onOpenFolderPicker = {},
+                    onOpenReminderSheet = {},
+                    onShowSnackbar = { _, _ -> },
+                    onCopyText = {},
+                    markdownEngine = engine,
+                )
+            }
+        }
+
+        val bodyField = composeRule.onNodeWithTag(EDITOR_BODY_FIELD_TAG)
+        bodyField.performTextInput("Revisar el informe")
+        composeRule.waitForIdle()
+        assertEquals("Revisar el informe", viewModel.uiState.value.bodyMarkdown)
+
+        // Select "informe" (indices 11..18) and toggle Bold via formatting toolbar
+        bodyField.performTextInputSelection(TextRange(11, 18))
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(EDITOR_TOOLBAR_BOLD_TAG).performClick()
+        composeRule.waitForIdle()
+        assertEquals("Revisar el **informe**", viewModel.uiState.value.bodyMarkdown)
+        assertTrue(viewModel.uiState.value.activeFormatting.isBold)
+
+        // Toggling Bold a second time unwraps cleanly without duplicating delimiters
+        composeRule.onNodeWithTag(EDITOR_TOOLBAR_BOLD_TAG).performClick()
+        composeRule.waitForIdle()
+        assertEquals("Revisar el informe", viewModel.uiState.value.bodyMarkdown)
+    }
+
+    @Test
+    fun universidadReferenceNote_checkboxTogglePreservesOtherStateAndUpdatesTaskSummary() {
+        val universidadMarkdown = """
+            ## Antes de salir
+            - [ ] Revisar el **informe**
+            - [ ] Subir el PDF
+            > Llevar el adaptador
+        """.trimIndent()
+
+        val existingNote = Note(
+            id = "uni-note",
+            title = "Universidad",
+            bodyMarkdown = universidadMarkdown,
+            folderId = "folder-uni",
+            createdAtEpochMillis = 1_000L,
+            contentUpdatedAtEpochMillis = 1_000L,
+        )
+        val repo = InMemoryEditorNotesRepository(initialNotes = listOf(existingNote))
+        val viewModel = createViewModel(
+            noteId = "uni-note",
+            isNewDraft = false,
+            repo = repo,
+        )
+
+        composeRule.setContent {
+            MaterialTheme {
+                EditorScreen(
+                    viewModel = viewModel,
+                    editorTextSize = EditorTextSize.NORMAL,
+                    folderName = "Universidad",
+                    onNavigateBack = {},
+                    onOpenFolderPicker = {},
+                    onOpenReminderSheet = {},
+                    onShowSnackbar = { _, _ -> },
+                    onCopyText = {},
+                    markdownEngine = engine,
+                )
+            }
+        }
+
+        composeRule.waitForIdle()
+
+        // Verify initial Universidad task summary (0 / 2)
+        assertEquals(0, viewModel.uiState.value.documentLayout.taskSummary.completed)
+        assertEquals(2, viewModel.uiState.value.documentLayout.taskSummary.total)
+
+        val firstCheckbox = composeRule.onNodeWithTag("${EDITOR_CHECKBOX_TAG_PREFIX}1")
+        val secondCheckbox = composeRule.onNodeWithTag("${EDITOR_CHECKBOX_TAG_PREFIX}2")
+        firstCheckbox.assertIsDisplayed().assertIsOff()
+        secondCheckbox.assertIsDisplayed().assertIsOff()
+
+        // Tap first checkbox without losing title or other lines
+        firstCheckbox.performClick()
+        composeRule.waitForIdle()
+
+        firstCheckbox.assertIsOn()
+        secondCheckbox.assertIsOff()
+        assertEquals("Universidad", viewModel.uiState.value.title)
+        assertEquals(1, viewModel.uiState.value.documentLayout.taskSummary.completed)
+        assertEquals(2, viewModel.uiState.value.documentLayout.taskSummary.total)
+        assertEquals(
+            """
+                ## Antes de salir
+                - [x] Revisar el **informe**
+                - [ ] Subir el PDF
+                > Llevar el adaptador
+            """.trimIndent(),
+            viewModel.uiState.value.bodyMarkdown,
+        )
+
+        // Undo reverses the single checkbox tap atomically
+        composeRule.onNodeWithTag(EDITOR_TOOLBAR_UNDO_TAG).performClick()
+        composeRule.waitForIdle()
+        firstCheckbox.assertIsOff()
+        assertEquals(0, viewModel.uiState.value.documentLayout.taskSummary.completed)
+    }
+
+    @Test
+    fun trashedNote_displaysReadOnlyBannerAndHidesFormattingToolbar() {
+        val trashedNote = Note(
+            id = "trashed-1",
+            title = "Borrador viejo",
+            bodyMarkdown = "Texto de solo lectura",
+            folderId = null,
+            createdAtEpochMillis = 1_000L,
+            contentUpdatedAtEpochMillis = 1_000L,
+            isTrashed = true,
+            trashedAtEpochMillis = 2_000L,
+        )
+        val repo = InMemoryEditorNotesRepository(initialNotes = listOf(trashedNote))
+        val viewModel = createViewModel(
+            noteId = "trashed-1",
+            isNewDraft = false,
+            repo = repo,
+        )
+
+        composeRule.setContent {
+            MaterialTheme {
+                EditorScreen(
+                    viewModel = viewModel,
+                    editorTextSize = EditorTextSize.NORMAL,
+                    folderName = null,
+                    onNavigateBack = {},
+                    onOpenFolderPicker = {},
+                    onOpenReminderSheet = {},
+                    onShowSnackbar = { _, _ -> },
+                    onCopyText = {},
+                    markdownEngine = engine,
+                )
+            }
+        }
+
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(EDITOR_TRASH_BANNER_TAG).assertIsDisplayed()
+        composeRule.onNodeWithText("Restaurar").assertIsDisplayed()
+        composeRule.onNodeWithTag(EDITOR_TOOLBAR_TAG).assertDoesNotExist()
+    }
+
+    private fun createViewModel(
+        noteId: String,
+        isNewDraft: Boolean,
+        repo: NotesRepository,
+    ): EditorViewModel {
+        val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        return EditorViewModel(
+            noteId = noteId,
+            isNewDraft = isNewDraft,
+            initialFolderId = null,
+            initialFavorite = false,
+            notesRepository = repo,
+            reminderService = NoOpReminderService(),
+            markdownEngine = engine,
+            clock = FixedComposeClock(10_000L),
+            applicationScope = appScope,
+            autosaveDebounceMs = 300L,
+            periodicFlushMs = 2000L,
+        )
+    }
+}
+
+private class FixedComposeClock(private var now: Long) : FolioClock {
+    override fun nowEpochMillis(): Long = now
+    override fun zoneId(): ZoneId = ZoneOffset.UTC
+}
+
+private class InMemoryEditorNotesRepository(
+    initialNotes: List<Note> = emptyList(),
+) : NotesRepository {
+    private val notesFlow = MutableStateFlow(initialNotes.associateBy { it.id })
+
+    override fun observeNotes(scope: NoteScope, query: String): Flow<List<NoteSummary>> =
+        flowOf(emptyList())
+
+    override fun observeNote(noteId: String): Flow<Note?> =
+        notesFlow.map { it[noteId] }
+
+    override suspend fun getNote(noteId: String): Note? = notesFlow.value[noteId]
+
+    override suspend fun createNote(
+        id: String,
+        title: String,
+        bodyMarkdown: String,
+        folderId: String?,
+        isFavorite: Boolean,
+    ): Note {
+        val note = Note(
+            id = id,
+            title = title,
+            bodyMarkdown = bodyMarkdown,
+            folderId = folderId,
+            createdAtEpochMillis = 1_000L,
+            contentUpdatedAtEpochMillis = 1_000L,
+            isFavorite = isFavorite,
+        )
+        notesFlow.value = notesFlow.value + (id to note)
+        return note
+    }
+
+    override suspend fun saveNoteContent(
+        noteId: String,
+        title: String,
+        bodyMarkdown: String,
+        allowCreate: Boolean,
+        initialFolderId: String?,
+        initialFavorite: Boolean,
+    ): SaveContentResult {
+        val existing = notesFlow.value[noteId]
+        if (existing == null) {
+            if (!allowCreate) return SaveContentResult.NoteNotFound
+            if (title.isBlank() && bodyMarkdown.isBlank()) {
+                return SaveContentResult.IgnoredEmptyNewDraft
+            }
+            val created = createNote(noteId, title, bodyMarkdown, initialFolderId, initialFavorite)
+            return SaveContentResult.Saved(created)
+        }
+        val updated = existing.copy(
+            title = title,
+            bodyMarkdown = bodyMarkdown,
+            contentUpdatedAtEpochMillis = existing.contentUpdatedAtEpochMillis + 1L,
+        )
+        notesFlow.value = notesFlow.value + (noteId to updated)
+        return SaveContentResult.Saved(updated)
+    }
+
+    override suspend fun discardEmptyNewDraft(noteId: String): Boolean {
+        val existing = notesFlow.value[noteId] ?: return false
+        if (existing.title.isNotBlank() || existing.bodyMarkdown.isNotBlank()) return false
+        notesFlow.value = notesFlow.value - noteId
+        return true
+    }
+
+    override suspend fun setPinned(noteId: String, pinned: Boolean) {
+        notesFlow.value[noteId]?.let {
+            notesFlow.value = notesFlow.value + (noteId to it.copy(isPinned = pinned))
+        }
+    }
+
+    override suspend fun setFavorite(noteId: String, favorite: Boolean) {
+        notesFlow.value[noteId]?.let {
+            notesFlow.value = notesFlow.value + (noteId to it.copy(isFavorite = favorite))
+        }
+    }
+
+    override suspend fun moveToFolder(noteId: String, folderId: String?) {
+        notesFlow.value[noteId]?.let {
+            notesFlow.value = notesFlow.value + (noteId to it.copy(folderId = folderId))
+        }
+    }
+
+    override suspend fun setArchived(noteId: String, archived: Boolean) {
+        notesFlow.value[noteId]?.let {
+            notesFlow.value = notesFlow.value + (noteId to it.copy(isArchived = archived))
+        }
+    }
+
+    override suspend fun moveToTrash(noteId: String): TrashNoteResult {
+        val existing = notesFlow.value[noteId] ?: return TrashNoteResult(false, false, false)
+        notesFlow.value = notesFlow.value + (noteId to existing.copy(isTrashed = true))
+        return TrashNoteResult(trashed = true, hadReminder = false, wasArchived = existing.isArchived)
+    }
+
+    override suspend fun restoreFromTrash(noteId: String) {
+        notesFlow.value[noteId]?.let {
+            notesFlow.value = notesFlow.value + (noteId to it.copy(isTrashed = false))
+        }
+    }
+
+    override suspend fun deletePermanently(noteId: String) {
+        notesFlow.value = notesFlow.value - noteId
+    }
+}
+
+private class NoOpReminderService : ReminderService {
+    private val availability = MutableStateFlow(NotificationAvailability.AVAILABLE)
+
+    override fun observeReminder(noteId: String): Flow<Reminder?> = flowOf(null)
+    override fun observeAllReminders(): Flow<List<Reminder>> = flowOf(emptyList())
+    override fun observeNotificationAvailability(): StateFlow<NotificationAvailability> = availability
+    override fun refreshNotificationAvailability(): NotificationAvailability = NotificationAvailability.AVAILABLE
+    override fun resolveLocalDateTime(localDate: LocalDate, localTime: LocalTime, zoneId: ZoneId): LocalDateTimeResolution =
+        LocalDateTimeResolution.Unique(0L, ZoneOffset.UTC)
+    override suspend fun scheduleReminder(noteId: String, triggerAtEpochMillis: Long, createdZoneId: ZoneId): ReminderScheduleResult =
+        ReminderScheduleResult.NoteMissingOrEmpty
+    override suspend fun cancelReminder(noteId: String) = Unit
+    override suspend fun reconcileReminders(trigger: ReconcileTrigger) = Unit
+    override suspend fun onAlarmFired(noteId: String, scheduleVersion: Long): AlarmFireOutcome =
+        AlarmFireOutcome.IGNORED_MISSING_OR_TRASHED
+}

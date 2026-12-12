@@ -1,0 +1,64 @@
+package dev.folio.notes.app
+
+import android.content.Context
+import dev.folio.notes.core.contracts.AppearanceStore
+import dev.folio.notes.core.contracts.FoldersRepository
+import dev.folio.notes.core.contracts.MarkdownEngine
+import dev.folio.notes.core.contracts.NotesRepository
+import dev.folio.notes.core.contracts.ReminderService
+import dev.folio.notes.core.model.FolioClock
+import dev.folio.notes.core.model.SystemFolioClock
+import dev.folio.notes.data.DataStoreAppearanceStore
+import dev.folio.notes.data.RoomFoldersRepository
+import dev.folio.notes.data.RoomNotesRepository
+import dev.folio.notes.data.db.FolioDatabase
+import dev.folio.notes.editor.DefaultMarkdownEngine
+import dev.folio.notes.reminders.AlarmScheduler
+import dev.folio.notes.reminders.AndroidAlarmScheduler
+import dev.folio.notes.reminders.AndroidNotificationController
+import dev.folio.notes.reminders.DefaultReminderService
+import dev.folio.notes.reminders.NotificationController
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+
+class AppContainer(
+    context: Context,
+    val clock: FolioClock = SystemFolioClock,
+) {
+    private val appContext = context.applicationContext
+
+    val applicationScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    val database: FolioDatabase = FolioDatabase.create(appContext)
+    val markdownEngine: MarkdownEngine = DefaultMarkdownEngine()
+    val alarmScheduler: AlarmScheduler = AndroidAlarmScheduler(appContext)
+    val notificationController: NotificationController = AndroidNotificationController(appContext)
+
+    val appearanceStore: AppearanceStore = DataStoreAppearanceStore(
+        context = appContext,
+        scope = applicationScope,
+    )
+
+    val notesRepository: NotesRepository = RoomNotesRepository(
+        database = database,
+        markdownEngine = markdownEngine,
+        clock = clock,
+        onCancelReminderArtifacts = { noteId, version ->
+            alarmScheduler.cancel(noteId, version)
+            notificationController.cancelNotification(noteId)
+        },
+    )
+
+    val foldersRepository: FoldersRepository = RoomFoldersRepository(
+        database = database,
+        clock = clock,
+    )
+
+    val reminderService: ReminderService = DefaultReminderService(
+        database = database,
+        alarmScheduler = alarmScheduler,
+        notificationController = notificationController,
+        clock = clock,
+    )
+}
