@@ -18,6 +18,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.folio.notes.R
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -26,6 +28,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class FolioSnackbarHostTest {
     @get:Rule val compose = createComposeRule()
+    private val closeLabel get() = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.dismiss_message)
     private val state = SnackbarHostState()
     private val results = mutableListOf<SnackbarResult>()
 
@@ -80,13 +83,13 @@ class FolioSnackbarHostTest {
         compose.onNodeWithText(message).assertIsDisplayed()
         compose.runOnIdle { dark.value = true }
         compose.onNodeWithText(message).assertIsDisplayed()
-        compose.onNodeWithContentDescription("Cerrar mensaje").performClick()
+        compose.onNodeWithContentDescription(closeLabel).performClick()
         compose.runOnIdle { assertEquals(listOf(SnackbarResult.Dismissed), results) }
     }
 
     @Test fun closeAdvancesQueueWithoutUndo() {
         showMessages()
-        compose.onNodeWithContentDescription("Cerrar mensaje").performClick()
+        compose.onNodeWithContentDescription(closeLabel).performClick()
         assertFirstResult(SnackbarResult.Dismissed)
     }
 

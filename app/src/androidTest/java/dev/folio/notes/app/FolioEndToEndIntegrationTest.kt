@@ -205,7 +205,7 @@ class FolioEndToEndIntegrationTest {
             .performClick()
         composeRule.waitForIdle()
 
-        // Verify card shows title, clean text, and "1 de 2"
+        // Verify card shows title, clean text, and context.getString(R.string.note_tasks_progress, 1, 2)
         composeRule.waitUntil(5_000L) {
             composeRule.onAllNodesWithContentDescription(context.getString(R.string.fab_new_note))
                 .fetchSemanticsNodes().isNotEmpty()
@@ -222,10 +222,10 @@ class FolioEndToEndIntegrationTest {
         assertEquals(1, notes.single().completedTasks)
         assertEquals(2, notes.single().totalTasks)
         composeRule.waitUntil(5_000L) {
-            composeRule.onAllNodesWithText("1 de 2").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText(context.getString(R.string.note_tasks_progress, 1, 2)).fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("Entrega del viernes").assertIsDisplayed()
-        composeRule.onNodeWithText("1 de 2").assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.note_tasks_progress, 1, 2)).assertIsDisplayed()
     }
 
     @Test

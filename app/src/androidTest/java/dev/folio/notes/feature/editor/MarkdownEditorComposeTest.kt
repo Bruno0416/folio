@@ -307,7 +307,7 @@ class MarkdownEditorComposeTest {
 
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(EDITOR_TRASH_BANNER_TAG).assertIsDisplayed()
-        composeRule.onNodeWithText("Restaurar").assertIsDisplayed()
+        composeRule.onNodeWithText(InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.editor_trash_action_restore)).assertIsDisplayed()
         composeRule.onNodeWithTag(EDITOR_TOOLBAR_TAG).assertDoesNotExist()
     }
 
