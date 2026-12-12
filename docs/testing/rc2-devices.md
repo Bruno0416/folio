@@ -35,3 +35,53 @@ The first R8 rendering prototype on a fresh matched AVD measured medians of 127 
 ## API 37 infrastructure
 
 The RC1 emulator log recorded the QEMU main loop missing its watchdog for 17.7 and 15.2 seconds before the disconnect. Those diagnostics do not establish an application exception. RC2 serializes emulator use and retains the guest fingerprint, preflight memory snapshot, crash buffer, AndroidJUnitRunner output and APK hashes for the full run.
+
+## Delivered R8 results
+
+Five independent rounds per size on the dedicated API 26 AVD produced these results for the shipped review APK at ba4fcc8. Android reported 1,530,892 KiB of guest RAM. The same 400 visible input operations and persistence checks were used for both releases.
+
+| UTF-16 units | Observed / attempted | Median ms | P95 ms | P99 ms | Max ms | Median PSS MiB | Janky / frames | Median process CPU ticks / round |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1000 | 100 / 100 | 44.0 | 48 | 49 | 88 | 34.2 | 1 / 790 | 86 |
+| 20000 | 100 / 100 | 45.0 | 60 | 77 | 78 | 37.5 | 56 / 785 | 141 |
+| 100000 | 100 / 100 | 63.0 | 83 | 114 | 128 | 45.9 | 628 / 877 | 311 |
+| 500000 | 100 / 100 | 158.0 | 181 | 192 | 197 | 88.5 | 710 / 1132 | 1148 |
+
+The medians meet the four targets. At 500,000 units, median latency fell from 828 to 158 ms and median process CPU ticks per round fell from 2,888 to 1,148. Janky frames still occurred during sampled rounds, particularly in long documents. Visible-ink latency measures individual characters typed at the end of the reference document. It does not characterize every interaction, input method or document shape.
+
+## Additional document shapes
+
+Each cell reports the median of five visible insertions at the end of the note, in milliseconds. The smaller sample is exploratory. The probe reads the complete persisted source after each round. An empty cell indicates an unmeasured combination.
+
+| Fixture | 20k | 100k | 500k |
+|---|---:|---:|---:|
+| headings | 43 | 102 | — |
+| lists | 63 | 61 | — |
+| long | 43 | 60 | — |
+| plain | 46 | 48 | 110 |
+| short | 33 | 78 | — |
+| tasks | 44 | 74 | — |
+| unicode | 64 | 250 | 1061 |
+
+The repeated Unicode fixture mixes Arabic, combining accents and emoji sequences. Its 500k median was 1,061 ms (maximum 3,539 ms). Input integrity passed. The long-document responsiveness criterion remains open despite the improvement on the matched reference fixture. No matched RC1 result is available for these additional shapes.
+
+The first supplementary plain-text fixture briefly had an empty body because the tap that created the note preceded editor focus. QA focused the body, repeated the fixture paste, and verified the entire expected SQLite source before measuring input. Setup time is excluded from the visible-ink measurements. Across the completed supplementary rounds the probe detected all 80 measured glyphs.
+
+## Upgrade and regression runs
+
+The API 26 validation used separate Folio AVD userdata for the R8 review installation, the MVP upgrade and the RC1 upgrade. API 33 used its own Folio AVD and ADB server. The real APK updates ran with matching debug certificates. Both preserved the three populated note fixtures, organization, reminder and appearance preference. RC1 also retained its pending 15-minute early notification. SQLite quick_check returned ok. The release smoke verified the installed base APK against the distributed hash, created and checked a task, added it to favorites, scheduled a reminder with early notice, opened settings and reopened the note after stopping the process.
+
+| Frozen test target | Result | Observation |
+|---|---:|---|
+| JVM | 96/96 | Zero failures or skips. |
+| API 26 | 38/40 | Undo after a task split and scrolling a focused editor failed. Isolated Undo passed. The scroll failure reproduced in isolation. |
+| API 33, first full run | 39/40 | Undo after a task split failed. Isolated repetitions produced both outcomes. |
+| API 37 | 40/40 | Full suite against ba4fcc8, 87.57 s. |
+
+The scroll test invokes ScrollBy(0, 1600) and checks that the resulting vertical position increases by more than 800 after idle. The assertion failed twice on API 26. The runner did not record the final coordinates. This test used Compose semantics. The separate physical Predictive Back and assisted spoken TalkBack validation are documented in the visual and accessibility reports. TalkBack audio was recorded at 4051601; spoken output was not re-recorded on ba4fcc8.
+
+On API 33 the exact frozen diagnostic APK subsequently passed a second full run (40/40 in 72.563 s). The single test failed once and passed three times across four isolated attempts. A separate build with diagnostic logging passed all eight isolated runs, three class runs and its full suite. In the logged successful cases Undo restored the source and cursor. No failing callback trace established the root cause. The later green run does not erase the initial failure.
+
+## Unicode rendering trace
+
+On the exact R8 APK, a separate system trace captured six verified edits in the 500k Unicode fixture. The Android main thread recorded 31 Choreographer#doFrame spans (median 477 ms) and 30 Record View#draw() spans (median 474 ms). Drawing accounted for 11.389 s within 11.515 s of observed frame work. These are nested spans. The ART method trace was empty, so this evidence locates the cost in frame drawing but cannot identify a particular Android or application method.

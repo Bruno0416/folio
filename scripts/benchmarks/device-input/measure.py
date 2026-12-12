@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Measure visible ink and verify durable source on an isolated API 26 Folio AVD."""
 import argparse
+import base64
 import hashlib
 import json
 import math
@@ -18,6 +19,18 @@ parser.add_argument("--out", required=True, type=Path)
 parser.add_argument("--sizes", default="1000,20000,100000,500000")
 parser.add_argument("--rounds", default=5, type=int)
 parser.add_argument("--samples", default=20, type=int)
+parser.add_argument("--new-note-at", nargs=2, type=int, metavar=("X", "Y"),
+                    help="Use a New note control verified in a 540 × 1200 reference screenshot")
+units = {
+    "plain": "A long plain paragraph with spaces. ",
+    "short": "A short paragraph.\n\n",
+    "long": "A longer sentence. " * 100 + "\n",
+    "lists": "1. First item\n2. Second item\n",
+    "tasks": "- [ ] Pending item\n- [x] Done\n",
+    "headings": "# Morning\n## Afternoon\n### Evening\n",
+    "unicode": "Café e\u0301 🌻 👨‍👩‍👧‍👦 العربية\n",
+}
+parser.add_argument("--shape", choices=["mixed", *units], default="mixed")
 args = parser.parse_args()
 args.out.mkdir(parents=True, exist_ok=True)
 db = "/data/data/dev.folio.notes/databases/folio_notes.db"
@@ -81,6 +94,13 @@ marker = "\n- [ ] Final stop marker\n"
 for length in map(int, args.sizes.split(",")):
     samples = []
     source = (paragraph * (length // len(paragraph) + 1))[:length - len(marker)] + marker
+    shape_args = []
+    if args.shape != "mixed":
+        unit = units[args.shape]
+        count = len(unit.encode("utf-16-le")) // 2
+        repeats, padding = divmod(length - len(marker), count)
+        source = unit * repeats + " " * padding + marker
+        shape_args = ["--es", "fixture64", base64.b64encode(unit.encode()).decode()]
     for number in range(1, args.rounds + 1):
         prefix = f"{length}-r{number}"
         record = args.out / f"{prefix}.json"
@@ -89,11 +109,17 @@ for length in map(int, args.sizes.split(",")):
             continue
         shell("am", "force-stop", package)
         shell("am", "start", "-W", "-n", f"{package}/.app.MainActivity")
-        shell("am", "start", "-W", "-n", "dev.folio.qa.input/.FixtureClipboard", "--ei", "length", str(length))
+        shell("am", "start", "-W", "-n", "dev.folio.qa.input/.FixtureClipboard", "--ei", "length", str(length), *shape_args)
         time.sleep(0.7)
         previous = int(query("select ifnull(max(rowid),0) from notes"))
         row = f"where rowid > {previous} order by rowid desc limit 1"
-        tap("Nueva nota")
+        if args.new_note_at:
+            if shell("wm", "size") != "Physical size: 540x1200":
+                raise RuntimeError("The verified control coordinates require the reference display")
+            shell("input", "tap", *map(str, args.new_note_at))
+            time.sleep(0.6)
+        else:
+            tap("Nueva nota")
         before_paste = time.perf_counter()
         shell("input", "keyevent", "279")
         verify_source(source, row)
@@ -115,7 +141,7 @@ for length in map(int, args.sizes.split(",")):
             raise RuntimeError("Input probe failed")
         digest = verify_source(source + "".join(line[1] for line in results), row)
         valid = [int(t) for i, _, t, pixels, _ in results if int(i) >= warmup and int(pixels) >= 10]
-        result = dict(length=length, round=number, warmup=warmup, observations=valid,
+        result = dict(length=length, shape=args.shape, round=number, warmup=warmup, observations=valid,
                       unobserved=args.samples - len(valid), persistedSHA256=digest, pasteToDurableMs=paste_ms,
                       processCpuTicks=end_ticks - start_ticks)
         record.write_text(json.dumps(result, indent=2) + "\n")
