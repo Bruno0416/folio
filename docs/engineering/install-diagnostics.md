@@ -51,3 +51,7 @@ RC1's different certificate was ad3d8da0e58811ec2b0df568349db0c14b2672338a88ad1d
 ## Read-only physical follow-up
 
 With an explicitly authorized physical serial, read the device model, SDK, ABI list, page size and free space. Check dev.folio.notes and dev.folio.notes.review for each relevant Android user. Pull only a base APK identified by pm path and compare its apksigner certificate, package name and version with the intended file. Existing note databases are unnecessary for this inspection. If no compatible update is established, preserve the installation and collect the installer error. Record the exact Package Manager result before assigning a cause.
+
+## Side-by-side installation on a clean laboratory AVD
+
+On a dedicated API 33 emulator, Android installed the archived, signed RC1 APK. Installing the unmodified RC2 APK with the normal update flag returned INSTALL_FAILED_UPDATE_INCOMPATIBLE with the detail “Existing package dev.folio.notes signatures do not match newer version”. Installing the optimized dev.folio.notes.review APK then succeeded. Android assigned separate UIDs, launched the review activity, and accepted a same-signer reinstall of the review APK. These observations reproduce one cause on a known baseline. No physical OnePlus transport was present to establish whether its installer encountered that error. Local receipts are under build/rc21/install/lab-*.txt.
