@@ -460,7 +460,9 @@ fun MarkdownTextField(
                     onTextLayoutChanged(null, applied.plan)
                 } else if (result.layoutInput.text.length == applied.plan.transformedLength) {
                     val previous = measurement
-                    if (previous?.result !== result || previous.projection !== applied) {
+                    // Compose can return a fresh, equal layout when only draw attributes change.
+                    // Republishing it would trigger this callback again on the next recomposition.
+                    if (previous?.result != result || previous.projection !== applied) {
                         measurement = MarkdownMeasurement(result, applied)
                         onTextLayoutChanged(result, applied.plan)
                     }
