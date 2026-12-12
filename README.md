@@ -4,17 +4,17 @@ Capture a thought, turn a shopping list into checkboxes, or leave yourself a rem
 
 ## Your notebook
 
-Tap the pencil to start writing. Notes save as you type. Pin something you need today, collect related notes in folders, or use favorites to keep frequently used notes close. Switch between a grid and a compact list. Search matches partial text in titles, bodies and folder names, including words typed without accents.
+Tap the pencil to start writing. The first line becomes the title. Select and edit across the whole note, including the title, in one Markdown field. Notes save as you type. Pin something you need today, collect related notes in folders, or use favorites to keep frequently used notes close. Switch between a grid and a compact list. Search matches partial text in titles, bodies and folder names, including words typed without accents.
 
 Select a few lines and tap the checkbox tool to make a checklist. Enter continues a task with an unchecked box, even after a completed item. An empty item ends the list. The formatting bar also supports headings, quotes, numbered lists and inline styles. Undo restores a structural edit in one step.
 
 Use the bell in the editor to schedule a reminder and optionally receive an earlier alert. Android may delay delivery to save battery. On a new installation running Android 13 or later, Folio asks for notification permission once. You can keep writing and save local reminders if you decline. Open the reminder settings to enable delivery later.
 
-Follow your device's light or dark mode, use Android's system colors on Android 12 and later, or choose indigo, green, rose or amber. Your manual palette is remembered.
+Follow your device's light or dark mode, use Android's system colors on Android 12 and later, or choose indigo, green, rose or amber. Your manual palette is remembered. Under Appearance, you can also choose the Android system typeface.
 
 ## Locked notes
 
-Open **Locked** in the drawer to set a local passphrase. Create a private note there, or choose **Lock note** from an existing note. Private notes have their own library, search and trash. Settings lets you change the passphrase or enable strong biometrics on supported devices. Keep the passphrase somewhere safe. Folio cannot recover it if you also lose biometric access.
+Open **Locked** to create a local PIN of four to six digits. Existing password-protected notebooks keep their password until you choose to switch. Create a private note directly or authenticate to move an existing note. Locked notes have their own search and trash. You can change your PIN and enable strong biometrics in Settings. Folio asks for your enrolled biometrics when you enter. Keep your PIN safe. Folio has no recovery service.
 
 ## Screenshots
 

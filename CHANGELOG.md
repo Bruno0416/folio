@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 — Local review
+
+- Edit the title and body in one continuous Markdown surface, including across the first line.
+- Create a device-bound PIN, migrate an existing password voluntarily and authenticate before moving a public note into Locked.
+- Open enrolled strong biometrics on entry, with manual retry after cancellation.
+- Choose the Android system typeface independently of appearance and editor size. Settings, folder choices and note actions use grouped expressive rows.
+
 ## 0.3.0 — Local review
 
 - Added a password-protected notebook with encrypted content, private search and trash, plus optional strong biometric unlocking.
