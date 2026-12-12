@@ -208,6 +208,34 @@ class LibraryViewModelTest {
         browsing.cancel()
     }
 
+    @Test
+    fun leavingLibraryDropsPublicPreviewsBeforeAHiddenNoteCanBeReplayed() = runTest {
+        val publicNotes = MutableStateFlow(listOf(fakeSummary(id = "move", title = "Synthetic private title")))
+        val vm = LibraryViewModel(FakeNotesRepo(publicNotes), FakeFoldersRepo(), FakeReminderService(),
+            FakeAppearanceStore(), FakeClock(0))
+        val browse = backgroundScope.launch { vm.contentState.collect { } }
+        val search = backgroundScope.launch { vm.searchResult.collect { } }
+        vm.openSearch()
+        vm.updateSearchQuery("Synthetic")
+        advanceUntilIdle()
+        assertTrue(vm.contentState.value is LibraryContentState.Content)
+        assertTrue(vm.searchResult.value?.state is LibraryContentState.Content)
+
+        browse.cancel()
+        search.cancel()
+        testDispatcher.scheduler.advanceTimeBy(6_000L)
+        testDispatcher.scheduler.runCurrent()
+        publicNotes.value = emptyList()
+        assertEquals(LibraryContentState.InitialLoading, vm.contentState.value)
+        assertNull(vm.searchResult.value)
+
+        val returned = backgroundScope.launch { vm.contentState.collect { } }
+        testDispatcher.scheduler.runCurrent()
+        advanceUntilIdle()
+        assertEquals(LibraryContentState.Empty, vm.contentState.value)
+        returned.cancel()
+    }
+
     private fun fakeSummary(
         id: String,
         title: String,

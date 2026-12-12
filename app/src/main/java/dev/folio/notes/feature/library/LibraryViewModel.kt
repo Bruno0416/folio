@@ -62,11 +62,13 @@ class LibraryViewModel(
             initialValue = emptyList(),
         )
 
+    private val whileVisible = SharingStarted.WhileSubscribed(stopTimeoutMillis = 0, replayExpirationMillis = 0)
+
     // Keep the visible library observed during search so Back can display its current
     // contents immediately, including changes made in the editor or the vault.
     val contentState: StateFlow<LibraryContentState> = combine(_currentScope, _retryTrigger) { scope, _ -> scope }
         .flatMapLatest { scope -> observeContent(scope, "") }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryContentState.InitialLoading)
+        .stateIn(viewModelScope, whileVisible, LibraryContentState.InitialLoading)
 
     internal data class SearchResult(val scope: NoteScope, val query: String, val state: LibraryContentState)
 
@@ -77,7 +79,7 @@ class LibraryViewModel(
             if (query.isBlank()) flowOf(null)
             else observeContent(scope, query).map { state -> SearchResult(scope, query, state) }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, whileVisible, null)
 
     private fun observeContent(scope: NoteScope, query: String) =
         notesRepository.observeNotes(scope, query).map<List<NoteSummary>, LibraryContentState> { notes ->
