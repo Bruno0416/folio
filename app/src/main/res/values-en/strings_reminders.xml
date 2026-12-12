@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">Reminders</string>
+    <string name="reminders_channel_description">Local alerts for your note reminders</string>
+    <string name="reminders_notification_public_title">Folio reminder</string>
+    <string name="reminders_notification_public_text">You have a reminder</string>
+    <string name="reminders_notification_untitled_note">Untitled note</string>
+    <string name="reminders_notification_content_text">Tap to open the note</string>
+    <string name="reminder_early_label">Early notification</string>
+    <string name="reminder_early_none">None</string>
+    <string name="reminder_early_custom">Custom</string>
+    <string name="reminder_early_amount">Amount</string>
+    <string name="reminder_early_past">The early notification time has passed.</string>
+    <string name="reminder_early_hours">%1$d h before</string>
+    <string name="reminder_early_day">1 day before</string>
+    <string name="reminder_early_minutes">%1$d min before</string>
+    <string name="reminder_unit_minutes">Minutes</string>
+    <string name="reminder_unit_hours">Hours</string>
+    <string name="reminder_unit_days">Days</string>
+    <string name="reminder_early_notification">Early notification · Tap to open the note</string>
+</resources>
