@@ -221,57 +221,70 @@ fun LibraryScreen(
                         onClose = viewModel::closeSearch,
                     )
                 } else {
-                    TopAppBar(
-                        title = {
+                    val stackTitle = LocalDensity.current.fontScale >= 1.5f
+                    Column {
+                        TopAppBar(
+                            title = {
+                                if (!stackTitle) Text(
+                                    text = scopeTitle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
+                            navigationIcon = {
+                                IconButton(
+                                    onClick = { scope.launch { drawerState.open() } },
+                                ) {
+                                    Icon(
+                                        imageVector = AppIcons.Menu,
+                                        contentDescription = stringResource(R.string.cd_open_menu),
+                                    )
+                                }
+                            },
+                            actions = {
+                                IconButton(onClick = viewModel::openSearch) {
+                                    Icon(
+                                        imageVector = AppIcons.Search,
+                                        contentDescription = stringResource(R.string.cd_search_notes),
+                                    )
+                                }
+                                ExpressiveSegmentedGroup(
+                                    options = listOf(
+                                        SegmentedOption(
+                                            value = LibraryLayoutMode.GRID,
+                                            label = stringResource(R.string.view_grid),
+                                            icon = AppIcons.GridView,
+                                            contentDescription = stringResource(R.string.cd_view_grid),
+                                        ),
+                                        SegmentedOption(
+                                            value = LibraryLayoutMode.LIST,
+                                            label = stringResource(R.string.view_list),
+                                            icon = AppIcons.ViewList,
+                                            contentDescription = stringResource(R.string.cd_view_list),
+                                        ),
+                                    ),
+                                    selected = appearanceSettings.layoutMode,
+                                    onSelect = viewModel::setLayoutMode,
+                                    iconOnly = true,
+                                    modifier = Modifier.padding(end = 8.dp),
+                                )
+                            },
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                            ),
+                        )
+                        if (stackTitle) {
                             Text(
                                 text = scopeTitle,
                                 style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                                    .semantics { heading() },
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                        },
-                        navigationIcon = {
-                            IconButton(
-                                onClick = { scope.launch { drawerState.open() } },
-                            ) {
-                                Icon(
-                                    imageVector = AppIcons.Menu,
-                                    contentDescription = stringResource(R.string.cd_open_menu),
-                                )
-                            }
-                        },
-                        actions = {
-                            IconButton(onClick = viewModel::openSearch) {
-                                Icon(
-                                    imageVector = AppIcons.Search,
-                                    contentDescription = stringResource(R.string.cd_search_notes),
-                                )
-                            }
-                            ExpressiveSegmentedGroup(
-                                options = listOf(
-                                    SegmentedOption(
-                                        value = LibraryLayoutMode.GRID,
-                                        label = stringResource(R.string.view_grid),
-                                        icon = AppIcons.GridView,
-                                        contentDescription = stringResource(R.string.cd_view_grid),
-                                    ),
-                                    SegmentedOption(
-                                        value = LibraryLayoutMode.LIST,
-                                        label = stringResource(R.string.view_list),
-                                        icon = AppIcons.ViewList,
-                                        contentDescription = stringResource(R.string.cd_view_list),
-                                    ),
-                                ),
-                                selected = appearanceSettings.layoutMode,
-                                onSelect = viewModel::setLayoutMode,
-                                iconOnly = true,
-                                modifier = Modifier.padding(end = 8.dp),
-                            )
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                        ),
-                    )
+                        }
+                    }
                 }
             },
             floatingActionButton = {
