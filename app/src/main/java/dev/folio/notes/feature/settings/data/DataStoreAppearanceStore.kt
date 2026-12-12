@@ -1,5 +1,6 @@
 package dev.folio.notes.feature.settings.data
 
+import dev.folio.notes.core.model.AppFont
 import android.content.Context
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.DataStore
@@ -65,6 +66,10 @@ class DataStoreAppearanceStore(
         firstSignal.await()
     }
 
+    override suspend fun setFont(font: AppFont) {
+        updatePreferences { it[Keys.FONT] = font.name }
+    }
+
     override suspend fun setThemeMode(mode: ThemeMode) {
         updatePreferences { prefs ->
             prefs[Keys.THEME_MODE] = mode.name
@@ -103,6 +108,7 @@ class DataStoreAppearanceStore(
 
     override suspend fun resetAppearance() {
         updatePreferences { prefs ->
+            prefs.remove(Keys.FONT)
             prefs.remove(Keys.THEME_MODE)
             prefs.remove(Keys.USE_DYNAMIC_COLOR)
             prefs.remove(Keys.MANUAL_PALETTE)
@@ -158,6 +164,7 @@ class DataStoreAppearanceStore(
     private fun Preferences.toAppearanceSettings(): AppearanceSettings {
         val defaults = AppearanceSettings()
         return AppearanceSettings(
+            font = parseEnum(this[Keys.FONT], defaults.font),
             themeMode = parseEnum(this[Keys.THEME_MODE], defaults.themeMode),
             useDynamicColor = this[Keys.USE_DYNAMIC_COLOR] ?: defaults.useDynamicColor,
             manualPalette = parseEnum(this[Keys.MANUAL_PALETTE], defaults.manualPalette),
@@ -171,6 +178,7 @@ class DataStoreAppearanceStore(
         if (raw == null) fallback else enumValues<T>().firstOrNull { it.name == raw } ?: fallback
 
     private object Keys {
+        val FONT = stringPreferencesKey("font")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val USE_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
         val MANUAL_PALETTE = stringPreferencesKey("manual_palette")

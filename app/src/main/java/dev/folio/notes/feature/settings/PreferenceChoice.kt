@@ -14,12 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.selection.selectable
+import dev.folio.notes.design.ExpressiveRadioListItem
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Surface
@@ -29,7 +29,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -114,19 +113,21 @@ internal fun <T> PreferenceChoice(
         val sheet = rememberBottomSheetState(initialValue = SheetValue.Hidden)
         val scope = rememberCoroutineScope()
         ModalBottomSheet(sheetState = sheet, onDismissRequest = { open = false }) {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(title, Modifier.padding(horizontal = 24.dp), style = MaterialTheme.typography.titleLarge)
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(title, Modifier.padding(start = 4.dp, bottom = 10.dp), style = MaterialTheme.typography.titleLarge)
                 options.forEachIndexed { index, option ->
-                    ListItem(
-                        modifier = Modifier.selectable(selected == option, role = Role.RadioButton) {
+                    ExpressiveRadioListItem(
+                        label = stringResource(labels[index]),
+                        selected = selected == option,
+                        index = index,
+                        count = options.size,
+                        onSelect = {
                             onSelect(option)
-                            scope.launch {
-                                sheet.hide()
-                                open = false
-                            }
+                            scope.launch { sheet.hide(); open = false }
                         },
-                        headlineContent = { Text(stringResource(labels[index])) },
-                        trailingContent = { RadioButton(selected == option, onClick = null) },
                     )
                 }
                 Spacer(Modifier.height(16.dp))

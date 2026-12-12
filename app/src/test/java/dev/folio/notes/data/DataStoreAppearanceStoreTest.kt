@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
+import dev.folio.notes.core.model.AppFont
 import dev.folio.notes.core.model.AppearanceSettings
 import dev.folio.notes.core.model.ContentDensity
 import dev.folio.notes.core.model.EditorTextSize
@@ -64,6 +65,7 @@ class DataStoreAppearanceStoreTest {
         )
         withTimeout(5_000L) { store.isLoaded.first { it } }
 
+        store.setFont(AppFont.SYSTEM)
         store.setThemeMode(ThemeMode.DARK)
         store.setUseDynamicColor(false)
         store.setManualPalette(ManualPalette.ROSE)
@@ -72,6 +74,7 @@ class DataStoreAppearanceStoreTest {
         store.setEditorTextSize(EditorTextSize.LARGE)
 
         val expected = AppearanceSettings(
+            font = AppFont.SYSTEM,
             themeMode = ThemeMode.DARK,
             useDynamicColor = false,
             manualPalette = ManualPalette.ROSE,

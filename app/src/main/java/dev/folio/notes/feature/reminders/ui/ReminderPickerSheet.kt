@@ -51,7 +51,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.RadioButton
+import dev.folio.notes.design.ExpressiveRadioListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -277,27 +277,17 @@ fun ReminderPickerSheet(
                     Text(stringResource(R.string.reminder_early_label), style = MaterialTheme.typography.titleLarge)
                 }
                 Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    for (option in presets + -1) {
-                        val selected = option == interval || (option == -1 && interval !in presets)
-                        val top = if (option == 0) 20.dp else 4.dp
-                        val bottom = if (option == -1) 20.dp else 4.dp
-                        val shape = RoundedCornerShape(top, top, bottom, bottom)
-                        Surface(
-                            color = if (selected) colors.primaryContainer else colors.surfaceVariant,
-                            contentColor = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                            shape = shape,
-                            modifier = Modifier.clip(shape).selectable(selected, role = Role.RadioButton) {
+                    val options = presets + -1
+                    options.forEachIndexed { index, option ->
+                        ExpressiveRadioListItem(
+                            label = earlyIntervalLabel(option),
+                            selected = option == interval || (option == -1 && interval !in presets),
+                            index = index, count = options.size,
+                            onSelect = {
                                 if (option == -1) showCustom = true else interval = option
                                 showIntervals = false
                             },
-                        ) {
-                            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 16.dp),
-                                verticalAlignment = Alignment.CenterVertically) {
-                                Text(earlyIntervalLabel(option), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                                if (selected) Icon(AppIcons.Check, null, Modifier.size(20.dp))
-                                if (option == -1) Icon(AppIcons.OpenChoice, null, Modifier.size(20.dp))
-                            }
-                        }
+                        )
                     }
                 }
             }
@@ -412,43 +402,11 @@ fun ReminderPickerSheet(
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                             )
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 48.dp)
-                                    .clickable { useEarlierOverlap = true },
-                            ) {
-                                RadioButton(
-                                    selected = useEarlierOverlap,
-                                    onClick = { useEarlierOverlap = true },
-                                )
-                                Text(
-                                    text = stringResource(
-                                        R.string.reminder_dst_overlap_earlier,
-                                        resolution.earlierOffset.id,
-                                    ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 48.dp)
-                                    .clickable { useEarlierOverlap = false },
-                            ) {
-                                RadioButton(
-                                    selected = !useEarlierOverlap,
-                                    onClick = { useEarlierOverlap = false },
-                                )
-                                Text(
-                                    text = stringResource(
-                                        R.string.reminder_dst_overlap_later,
-                                        resolution.laterOffset.id,
-                                    ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
+                            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                ExpressiveRadioListItem(stringResource(R.string.reminder_dst_overlap_earlier, resolution.earlierOffset.id),
+                                    useEarlierOverlap, 0, 2, { useEarlierOverlap = true })
+                                ExpressiveRadioListItem(stringResource(R.string.reminder_dst_overlap_later, resolution.laterOffset.id),
+                                    !useEarlierOverlap, 1, 2, { useEarlierOverlap = false })
                             }
                         }
                     }

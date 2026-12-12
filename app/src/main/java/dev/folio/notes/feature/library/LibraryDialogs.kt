@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.selectableGroup
+import dev.folio.notes.design.ExpressiveRadioListItem
+import dev.folio.notes.design.ExpressiveSheetAction
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -88,128 +91,36 @@ fun NoteActionsBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 24.dp),
+                .padding(horizontal = 16.dp).padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             val (displayTitle, _) = note.displayTitleAndPreview()
             Text(
                 text = displayTitle ?: stringResource(R.string.note_untitled),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
             )
 
-            if (!note.isTrashed) {
-                SheetActionItem(
-                    icon = AppIcons.Lock,
-                    label = stringResource(R.string.action_lock_note),
-                    onClick = { finish(onLockNote) },
-                )
-            }
             if (note.isTrashed) {
-                SheetActionItem(
-                    icon = AppIcons.RestoreFromTrash,
-                    label = stringResource(R.string.action_restore),
-                    onClick = { finish(onRestore) },
-                )
-                SheetActionItem(
-                    icon = AppIcons.DeleteForever,
-                    label = stringResource(R.string.action_delete_permanently),
-                    isDestructive = true,
-                    onClick = { finish(onDeletePermanently) },
-                )
-            } else if (note.isArchived) {
-                SheetActionItem(
-                    icon = AppIcons.Unarchive,
-                    label = stringResource(R.string.action_unarchive),
-                    onClick = { finish(onToggleArchive) },
-                )
-                SheetActionItem(
-                    icon = AppIcons.NotificationsActive,
-                    label = stringResource(R.string.action_reminder),
-                    onClick = { finish(onReminder) },
-                )
-                SheetActionItem(
-                    icon = AppIcons.Delete,
-                    label = stringResource(R.string.action_move_to_trash),
-                    isDestructive = true,
-                    onClick = { finish(onMoveToTrash) },
-                )
+                ExpressiveSheetAction(stringResource(R.string.action_restore), AppIcons.RestoreFromTrash, 0, 2, { finish(onRestore) })
+                ExpressiveSheetAction(stringResource(R.string.action_delete_permanently), AppIcons.DeleteForever, 1, 2, { finish(onDeletePermanently) }, destructive = true)
             } else {
-                SheetActionItem(
-                    icon = AppIcons.PushPin,
-                    label = if (note.isPinned) {
-                        stringResource(R.string.action_unpin)
-                    } else {
-                        stringResource(R.string.action_pin)
-                    },
-                    onClick = { finish(onTogglePin) },
-                )
-                SheetActionItem(
-                    icon = if (note.isFavorite) AppIcons.Star else AppIcons.StarOutline,
-                    label = if (note.isFavorite) {
-                        stringResource(R.string.action_unfavorite)
-                    } else {
-                        stringResource(R.string.action_favorite)
-                    },
-                    onClick = { finish(onToggleFavorite) },
-                )
-                SheetActionItem(
-                    icon = AppIcons.DriveFileMove,
-                    label = stringResource(R.string.action_move_folder),
-                    onClick = { finish(onMoveFolder) },
-                )
-                SheetActionItem(
-                    icon = AppIcons.NotificationsActive,
-                    label = stringResource(R.string.action_reminder),
-                    onClick = { finish(onReminder) },
-                )
-                SheetActionItem(
-                    icon = AppIcons.Archive,
-                    label = stringResource(R.string.action_archive),
-                    onClick = { finish(onToggleArchive) },
-                )
-                SheetActionItem(
-                    icon = AppIcons.Delete,
-                    label = stringResource(R.string.action_move_to_trash),
-                    isDestructive = true,
-                    onClick = { finish(onMoveToTrash) },
-                )
+                if (!note.isArchived) {
+                    ExpressiveSheetAction(stringResource(if (note.isPinned) R.string.action_unpin else R.string.action_pin), AppIcons.PushPin, 0, 4, { finish(onTogglePin) })
+                    ExpressiveSheetAction(stringResource(if (note.isFavorite) R.string.action_unfavorite else R.string.action_favorite),
+                        if (note.isFavorite) AppIcons.Star else AppIcons.StarOutline, 1, 4, { finish(onToggleFavorite) })
+                    ExpressiveSheetAction(stringResource(R.string.action_move_folder), AppIcons.DriveFileMove, 2, 4, { finish(onMoveFolder) })
+                }
+                ExpressiveSheetAction(stringResource(R.string.action_reminder), AppIcons.NotificationsActive,
+                    if (note.isArchived) 0 else 3, if (note.isArchived) 1 else 4, { finish(onReminder) })
+                Spacer(Modifier.height(6.dp))
+                ExpressiveSheetAction(stringResource(R.string.action_lock_note), AppIcons.Lock, 0, 1, { finish(onLockNote) })
+                Spacer(Modifier.height(6.dp))
+                ExpressiveSheetAction(stringResource(if (note.isArchived) R.string.action_unarchive else R.string.action_archive),
+                    if (note.isArchived) AppIcons.Unarchive else AppIcons.Archive, 0, 2, { finish(onToggleArchive) })
+                ExpressiveSheetAction(stringResource(R.string.action_move_to_trash), AppIcons.Delete, 1, 2, { finish(onMoveToTrash) }, destructive = true)
             }
         }
-    }
-}
-
-@Composable
-private fun SheetActionItem(
-    icon: ImageVector,
-    label: String,
-    isDestructive: Boolean = false,
-    onClick: () -> Unit,
-) {
-    val contentColor = if (isDestructive) {
-        MaterialTheme.colorScheme.error
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier.size(22.dp),
-        )
-        Spacer(modifier = Modifier.width(16.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = contentColor,
-        )
     }
 }
 
@@ -226,68 +137,32 @@ fun MoveToFolderSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 24.dp),
+                .padding(horizontal = 16.dp).padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
                 text = stringResource(R.string.move_folder_title),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
             )
-            LazyColumn {
+            LazyColumn(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 item(key = "unfiled") {
-                    FolderPickRow(
-                        icon = AppIcons.FolderOff,
+                    ExpressiveRadioListItem(
+                        index = 0, count = folders.size + 1, icon = AppIcons.FolderOff,
                         label = unfiledName,
                         selected = currentFolderId == null,
-                        onClick = { finish { onSelectFolder(null, unfiledName) } },
+                        onSelect = { finish { onSelectFolder(null, unfiledName) } },
                     )
                 }
-                items(folders, key = { it.folder.id }) { item ->
-                    FolderPickRow(
-                        icon = AppIcons.Folder,
+                itemsIndexed(folders, key = { _, item -> item.folder.id }) { index, item ->
+                    ExpressiveRadioListItem(
+                        index = index + 1, count = folders.size + 1, icon = AppIcons.Folder,
                         label = item.folder.name,
                         selected = currentFolderId == item.folder.id,
-                        onClick = { finish { onSelectFolder(item.folder.id, item.folder.name) } },
+                        onSelect = { finish { onSelectFolder(item.folder.id, item.folder.name) } },
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun FolderPickRow(
-    icon: ImageVector,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.width(16.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
-        )
-        if (selected) {
-            Icon(
-                imageVector = AppIcons.Check,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-            )
         }
     }
 }

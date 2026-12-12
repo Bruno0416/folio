@@ -29,6 +29,8 @@ enum class EditorTextSize {
     LARGE,
 }
 
+enum class AppFont { FOLIO, SYSTEM }
+
 data class AppearanceSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val useDynamicColor: Boolean = true,
@@ -36,4 +38,5 @@ data class AppearanceSettings(
     val layoutMode: LibraryLayoutMode = LibraryLayoutMode.GRID,
     val density: ContentDensity = ContentDensity.COMFORTABLE,
     val editorTextSize: EditorTextSize = EditorTextSize.NORMAL,
+    val font: AppFont = AppFont.FOLIO,
 )

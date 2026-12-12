@@ -1,5 +1,6 @@
 package dev.folio.notes.feature.library
 
+import dev.folio.notes.core.model.AppFont
 import dev.folio.notes.core.contracts.AppearanceStore
 import dev.folio.notes.core.contracts.FolderActionResult
 import dev.folio.notes.core.contracts.FoldersRepository
@@ -318,6 +319,7 @@ class LibraryViewModelTest {
         override val isLoaded: StateFlow<Boolean> = MutableStateFlow(true).asStateFlow()
         override val loadError: StateFlow<String?> = MutableStateFlow(null).asStateFlow()
         override suspend fun retryLoad() = Unit
+        override suspend fun setFont(font: AppFont) { _settings.value = _settings.value.copy(font = font) }
         override suspend fun setThemeMode(mode: ThemeMode) { _settings.value = _settings.value.copy(themeMode = mode) }
         override suspend fun setUseDynamicColor(enabled: Boolean) { _settings.value = _settings.value.copy(useDynamicColor = enabled) }
         override suspend fun setManualPalette(palette: ManualPalette) { _settings.value = _settings.value.copy(manualPalette = palette) }

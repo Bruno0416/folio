@@ -1,5 +1,6 @@
 package dev.folio.notes.core.contracts
 
+import dev.folio.notes.core.model.AppFont
 import dev.folio.notes.core.model.AlarmFireOutcome
 import dev.folio.notes.core.model.AppearanceSettings
 import dev.folio.notes.core.model.ContentDensity
@@ -48,6 +49,7 @@ interface AppearanceStore {
     val loadError: StateFlow<String?>
 
     suspend fun retryLoad()
+    suspend fun setFont(font: AppFont)
     suspend fun setThemeMode(mode: ThemeMode)
     suspend fun setUseDynamicColor(enabled: Boolean)
     suspend fun setManualPalette(palette: ManualPalette)

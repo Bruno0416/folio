@@ -1,5 +1,6 @@
 package dev.folio.notes.feature.settings
 
+import dev.folio.notes.core.model.AppFont
 import dev.folio.notes.design.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -167,9 +168,19 @@ fun SettingsScreen(
                     selected = settings.manualPalette,
                     options = ManualPalette.entries,
                     labels = listOf(R.string.palette_indigo, R.string.palette_green, R.string.palette_rose, R.string.palette_amber),
-                    position = GroupPosition.Last,
+                    position = GroupPosition.Middle,
                     enabled = !dynamicActive,
                     onSelect = { scope.launch { appearanceStore.setManualPalette(it) } },
+                )
+                PreferenceChoice(
+                    title = stringResource(R.string.settings_font),
+                    description = stringResource(R.string.settings_font_description),
+                    icon = AppIcons.Title,
+                    selected = settings.font,
+                    options = AppFont.entries,
+                    labels = listOf(R.string.font_folio, R.string.font_system),
+                    position = GroupPosition.Last,
+                    onSelect = { scope.launch { appearanceStore.setFont(it) } },
                 )
             }
             SettingsSectionHeader(title = stringResource(R.string.settings_reading_section))

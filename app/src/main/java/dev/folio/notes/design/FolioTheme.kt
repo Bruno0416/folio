@@ -1,5 +1,6 @@
 package dev.folio.notes.design
 
+import dev.folio.notes.core.model.AppFont
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -128,6 +129,27 @@ val FolioTypography = Typography(
     ),
 )
 
+
+private val systemTypography = FolioTypography.run {
+    copy(
+        displayLarge = displayLarge.copy(fontFamily = FontFamily.Default),
+        displayMedium = displayMedium.copy(fontFamily = FontFamily.Default),
+        displaySmall = displaySmall.copy(fontFamily = FontFamily.Default),
+        headlineLarge = headlineLarge.copy(fontFamily = FontFamily.Default),
+        headlineMedium = headlineMedium.copy(fontFamily = FontFamily.Default),
+        headlineSmall = headlineSmall.copy(fontFamily = FontFamily.Default),
+        titleLarge = titleLarge.copy(fontFamily = FontFamily.Default),
+        titleMedium = titleMedium.copy(fontFamily = FontFamily.Default),
+        titleSmall = titleSmall.copy(fontFamily = FontFamily.Default),
+        bodyLarge = bodyLarge.copy(fontFamily = FontFamily.Default),
+        bodyMedium = bodyMedium.copy(fontFamily = FontFamily.Default),
+        bodySmall = bodySmall.copy(fontFamily = FontFamily.Default),
+        labelLarge = labelLarge.copy(fontFamily = FontFamily.Default),
+        labelMedium = labelMedium.copy(fontFamily = FontFamily.Default),
+        labelSmall = labelSmall.copy(fontFamily = FontFamily.Default),
+    )
+}
+
 fun isDarkThemeFor(themeMode: ThemeMode, systemInDarkTheme: Boolean): Boolean =
     when (themeMode) {
         ThemeMode.SYSTEM -> systemInDarkTheme
@@ -166,7 +188,7 @@ fun FolioTheme(
             colorScheme = colorScheme,
             motionScheme = MotionScheme.expressive(),
             shapes = FolioShapes,
-            typography = FolioTypography,
+            typography = if (settings.font == AppFont.SYSTEM) systemTypography else FolioTypography,
             content = content,
         )
     }
