@@ -70,10 +70,12 @@ internal fun PrivateEditor(
                 return
             }
         }
+        val previousLineCount = layout.lines.size
         if (next.text != body.text) layout = engine.analyzeEdit(body.text, layout, next.text)
         if (record) {
             val snap = EditorSnapshot(next.text, TextSelectionRange(next.selection.start, next.selection.end))
-            if (discrete) history.recordDiscreteChange(snap) else history.recordTyping(snap)
+            if (discrete) history.recordDiscreteChange(snap)
+            else history.recordTyping(snap, lineCountChanged = previousLineCount != layout.lines.size)
         }
         body = next
     }
