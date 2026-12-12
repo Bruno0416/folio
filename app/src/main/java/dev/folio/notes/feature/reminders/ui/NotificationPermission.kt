@@ -33,7 +33,6 @@ internal fun eligibleForFirstPrompt(
 
 @Composable
 internal fun FirstNotificationPermission(onResult: () -> Unit) {
-    if (Build.VERSION.SDK_INT < 33) return
     val activity = LocalActivity.current ?: return
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val permission = Manifest.permission.POST_NOTIFICATIONS
@@ -56,13 +55,19 @@ internal fun FirstNotificationPermission(onResult: () -> Unit) {
                 @Suppress("DEPRECATION")
                 val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
                 synchronized(NotificationPromptLock) {
-                    eligibleForFirstPrompt(
-                        Build.VERSION.SDK_INT,
-                        activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED,
-                        prefs.contains("first_result"),
-                        info.firstInstallTime,
-                        info.lastUpdateTime,
-                    ) && prefs.edit().putString("first_result", "requested").commit()
+                    if (prefs.contains("first_result")) return@synchronized false
+                    val supported = Build.VERSION.SDK_INT >= 33
+                    val granted = supported && activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+                    val shouldPrompt = eligibleForFirstPrompt(
+                        Build.VERSION.SDK_INT, granted, false, info.firstInstallTime, info.lastUpdateTime,
+                    ) && !activity.shouldShowRequestPermissionRationale(permission)
+                    val state = when {
+                        !supported -> "not_applicable"
+                        granted -> "already_granted"
+                        shouldPrompt -> "requested"
+                        else -> "existing_installation"
+                    }
+                    prefs.edit().putString("first_result", state).commit() && shouldPrompt
                 }
             }
             if (claimed) launcher.launch(permission)
