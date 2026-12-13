@@ -10,7 +10,7 @@ Select a few lines and tap the checkbox tool to make a checklist. Enter continue
 
 Use the bell in the editor to schedule a reminder and optionally receive an earlier alert. Android may delay delivery to save battery. On a new installation running Android 13 or later, Folio asks for notification permission once. You can keep writing and save local reminders if you decline. Open the reminder settings to enable delivery later.
 
-Follow your device's light or dark mode, use Android's system colors on Android 12 and later, or choose indigo, green, rose or amber. Your manual palette is remembered. Under Appearance, you can also choose the Android system typeface.
+Follow your device's light or dark mode, use Android's system colors on Android 12 and later, or choose indigo, green, rose or amber. Your manual palette is remembered. Under Appearance, you can also choose the Android system typeface or a true black AMOLED theme. Settings › Accessibility lets you reduce motion and turn haptic feedback off. Settings › Language offers 20 languages, or follows your device.
 
 ## Locked notes
 
@@ -44,6 +44,7 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Android
 - [Architecture](docs/architecture/overview.md)
 - [Editor measurements and runtime decision](docs/decisions/0001-editor-runtime.md)
 - [MVP baseline](docs/engineering/baseline.md)
+- [Design system](docs/design/design-system.md), [motion](docs/design/motion.md), [haptics](docs/design/haptics.md), [localization](docs/design/localization.md) and [accessibility](docs/design/accessibility.md)
 - [Security](SECURITY.md)
 - [Android validation and visual comparison](docs/testing/device-validation.md)
 - [Release verification](docs/release/validation.md)

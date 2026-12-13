@@ -1,11 +1,15 @@
 package dev.folio.notes.design
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -31,7 +35,7 @@ class FolioTextFieldTest {
 
     @Test fun typingUpdatesValueAndClearRemovesIt() {
         var current = ""
-        compose.setContent {
+        host {
             var text by remember { mutableStateOf("") }
             FolioTheme {
                 CompositionLocalProvider(LocalReducedMotion provides true) {
@@ -48,13 +52,17 @@ class FolioTextFieldTest {
         compose.onNodeWithContentDescription(CLEAR).assertDoesNotExist()
         compose.onNode(field).performTextInput("Hello")
         compose.runOnIdle { assertEquals("Hello", current) }
-        compose.onNodeWithContentDescription(CLEAR).assertIsDisplayed().performClick()
+        // The clear button fades in; wait for the enter transition instead of sampling its first frame.
+        compose.waitUntil(3_000) {
+            runCatching { compose.onNodeWithContentDescription(CLEAR).assertIsDisplayed() }.isSuccess
+        }
+        compose.onNodeWithContentDescription(CLEAR).performClick()
         compose.runOnIdle { assertEquals("", current) }
         compose.onNodeWithContentDescription(CLEAR).assertDoesNotExist()
     }
 
     @Test fun errorExposesLabelAndErrorSemantics() {
-        compose.setContent {
+        host {
             FolioTheme {
                 FolioTextField(
                     value = "x",
@@ -70,16 +78,18 @@ class FolioTextFieldTest {
     }
 
     @Test fun disabledFieldIsNotEditable() {
-        compose.setContent {
+        host {
             FolioTheme {
                 FolioTextField(value = "", onValueChange = {}, label = LABEL, enabled = false)
             }
         }
-        compose.onNode(field).assertIsNotEnabled()
+        // A disabled field exposes its label but no editing actions.
+        compose.onNode(hasContentDescription(LABEL) and hasSetTextAction()).assertDoesNotExist()
+        compose.onNodeWithContentDescription(LABEL).assertIsNotEnabled()
     }
 
     @Test fun rendersInRightToLeft() {
-        compose.setContent {
+        host {
             FolioTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     FolioTextField(
@@ -95,6 +105,14 @@ class FolioTextFieldTest {
             }
         }
         compose.onNode(field).assertIsDisplayed()
+    }
+
+    /**
+     * ComponentActivity hosts content in a wrap-content ComposeView. Filling the screen keeps the
+     * visibility check consistent with the window offset that the status bar introduces.
+     */
+    private fun host(content: @Composable () -> Unit) {
+        compose.setContent { Box(Modifier.fillMaxSize()) { content() } }
     }
 
     private companion object {

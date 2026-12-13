@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.2 — Local review
+
+- Pressed cards, rows and checklist boxes now show feedback inside their rounded shapes instead of a rectangle. Adjacent checklist targets no longer overlap.
+- Settings rows use equal padding and concentric corners. Settings adds an Accessibility section with **Reduce motion** and **Haptic feedback**, and a **Language** choice with 20 languages.
+- Added an AMOLED theme with true black surfaces that works with system and manual colours. The cold start no longer flashes.
+- Search, folder names, reminder intervals and the legacy password field share one expressive text field.
+- Dialogs, sheets, the snackbar and library state changes animate consistently, and reduce their motion when requested.
+- Locked notes use the same cards as the library and have search in the top bar. The search clears on lock. Locked notes also gain a new empty state, and their security settings are grouped with biometric explanations.
+- The editor's more-options menu moves to the top bar, and pin and favorite indicators share the card header with the actions button.
+- Semantic haptics confirm toggles, selections, confirmations and errors without revealing PIN input.
+
 ## 0.3.1 — Local review
 
 - Edit the title and body in one continuous Markdown surface, including across the first line.

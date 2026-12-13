@@ -12,6 +12,23 @@ Use four spaces for Kotlin and Gradle Kotlin DSL, two for YAML, descriptive Pasc
 
 Markdown source is authoritative. Preserve directional selection, IME composition and unrelated text. Group each structural command into one undo transaction. Keep storage changes explicit and additive where possible. Export every Room schema and test migrations from the MVP with populated synthetic data. No destructive migrations, application ID changes, deleted user data or production placeholders. Save content independently from note organization.
 
+## Interface rules
+
+These rules are permanent. Each one has a shared implementation in the design package. See docs/design for details.
+
+1. Clip every pressable surface's feedback to its visible shape. Use shapedClickable or a Surface click overload, never a clickable outside the clip.
+2. Keep radii concentric. The outer radius equals the inner radius plus the padding. Settings and sheet rows use SettingsGeometry with equal padding on all four sides.
+3. Render notes only through NoteCard, in both the public and the Locked libraries.
+4. Use FolioTextField (Filled for search, Outlined for forms) for every text input except the Markdown editor and the PIN keypad.
+5. Use FolioAlertDialog for dialogs. Apply the confirmed action first, then let the exit animation play.
+6. Read motion only from LocalMotionMode and rememberMotionSpec. Reduced and Disabled modes keep the state change and remove scale, slide and overshoot.
+7. Fire haptics only through LocalFolioHaptics with a semantic AppHaptic. Never call the Vibrator or performHapticFeedback directly.
+8. PIN feedback must reveal nothing about the credential. Use identical pulses for every key and Reject only after a complete attempt.
+9. Respect both Folio's haptic setting and Android's touch-feedback setting. Accessibility preferences survive the appearance reset.
+10. Add every string to all 20 locales, with positional placeholders and complete CLDR plurals. Run scripts/check-translations.py.
+11. Lay out with start and end, use auto-mirrored directional icons and check each changed screen in Arabic.
+12. Keep private queries, decrypted content and search state out of logs and persistence. Clear private search on lock and keep FLAG_SECURE.
+
 ## Validation and delivery
 
 Use the wrapper with JDK 21 and SDK 37. Run ./gradlew testDebugUnitTest lintDebug assembleDebug before review. Use ./gradlew connectedDebugAndroidTest only on a disposable emulator. Review resolved dependencies and update fixed catalog versions deliberately. No alpha, dynamic or silent upgrades. Keep credentials, notes, signing material and device captures containing personal information out of Git.

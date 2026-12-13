@@ -1,5 +1,7 @@
 package dev.folio.notes.app
 
+import android.Manifest
+import android.os.Build
 import androidx.activity.BackEventCompat
 import android.content.Context
 import android.os.Bundle
@@ -41,6 +43,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
+import org.junit.rules.TestRule
+import org.junit.runners.model.Statement
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.system.measureTimeMillis
@@ -48,7 +52,26 @@ import kotlin.system.measureTimeMillis
 @RunWith(AndroidJUnit4::class)
 class FolioEndToEndIntegrationTest {
 
-    @get:Rule
+    /**
+     * Grants notification permission before the activity starts. Otherwise the onboarding system
+     * dialog covers the first test after installation and the result depends on class order.
+     */
+    @get:Rule(order = 0)
+    val notificationPermission = TestRule { base, _ ->
+        object : Statement() {
+            override fun evaluate() {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(
+                        InstrumentationRegistry.getInstrumentation().targetContext.packageName,
+                        Manifest.permission.POST_NOTIFICATIONS,
+                    )
+                }
+                base.evaluate()
+            }
+        }
+    }
+
+    @get:Rule(order = 1)
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     private lateinit var context: Context
