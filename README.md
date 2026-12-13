@@ -48,3 +48,4 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Android
 - [Security](SECURITY.md)
 - [Android validation and visual comparison](docs/testing/device-validation.md)
 - [Release verification](docs/release/validation.md)
+- [0.3.2 review evidence](docs/testing/v032-qa.md)
