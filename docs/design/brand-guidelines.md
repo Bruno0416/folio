@@ -10,7 +10,7 @@ Folio is a private, local-first Markdown notebook. The identity is a single docu
 
 ### Construction and master
 
-The mark is a document with a softly integrated top-right fold (one curved crease, 14 units wide on a 512 grid) and three interior lines in a long-long-short rhythm. Geometry is approved and frozen; see `branding/logo/master/construction.md`.
+The mark is a document with a softly integrated top-right fold (in colour, a pale flap on a solid coral page with no gap; in one-colour marks, one curved crease 14 units wide on a 512 grid) and three interior lines in a long-long-short rhythm. Geometry is approved and frozen; see `branding/logo/master/construction.md`.
 
 | File | Use |
 |---|---|

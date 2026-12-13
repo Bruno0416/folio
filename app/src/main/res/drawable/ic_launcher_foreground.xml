@@ -14,8 +14,8 @@
         <path
             android:name="document"
             android:fillColor="#FF817B"
-            android:fillType="evenOdd"
-            android:pathData="M168 41H246Q276 41 297.21 62.21L406.79 171.79Q428 193 428 223V411C428 448 405 471 368 471H144C107 471 84 448 84 411V125C84 73 116 41 168 41ZM269 90V149A51 51 0 0 0 320 200H390A7 7 0 0 0 390 186H320A37 37 0 0 1 283 149V90A7 7 0 0 0 269 90Z" />
+            android:fillType="nonZero"
+            android:pathData="M168 41H246Q270 41 288.37 54.57L292 62.7L407.3 178L415.75 182.48Q428 200.2 428 223V411C428 448 405 471 368 471H144C107 471 84 448 84 411V125C84 73 116 41 168 41Z" />
         <path
             android:name="fold"
             android:fillColor="#FFD0CC"

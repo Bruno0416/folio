@@ -9,7 +9,7 @@ A soft, upright page whose top-right corner turns over along one fine curved cre
 The mark evolves the Fluent `document_text_24_filled` glyph that Folio uses for **All Notes** in the drawer. That glyph is an upright filled page with a detached triangular flap and three equal lines. Folio's mark keeps the upright page, the top-right fold and the writing lines. It changes the following:
 
 - an 0.80 width-to-height body with a generous top-left squircle (84) and softer bottom corners (60);
-- a fold cut on a 45° diagonal from the silhouette, with one crease channel 14 units wide. The channel stops short of both outer edges, so the flap stays joined to the page;
+- a fold cut on a 45° diagonal (in the colour mark the flap is a second tone on the solid page with no gap; one-colour marks keep a crease channel so the fold still reads) from the silhouette, with one crease channel 14 units wide. The channel stops short of both outer edges, so the flap stays joined to the page;
 - concentric crease radii (51 on the page side, 37 on the flap side, both around the same centre) give the turn a soft, paper-like curve;
 - capsule lines 32 thick, with a long, long, short rhythm.
 
@@ -20,7 +20,7 @@ No Fluent path or coordinate was reused or traced. The geometry is new and is re
 | Path | Content |
 |---|---|
 | `logo/master/folio-mark.svg` | One-colour master on a 512 grid. The crease and lines are evenodd holes. |
-| `logo/master/folio-mark-layered.svg` | Page, attached flap and lines as separate shapes (`document`, `fold`, `lines > line-top, line-middle, line-bottom`). This is the official colour version and is ready for later animation. |
+| `logo/master/folio-mark-layered.svg` | Solid page, flap painted over it with no gap, and lines as separate shapes (`document`, `fold`, `lines > line-top, line-middle, line-bottom`). This is the official colour version and is ready for later animation. |
 | `logo/master/folio-mark-small.svg` | Small-size cut: two lines 40 thick and a crease 22 wide. |
 | `logo/master/iterations/` | v1–v8, kept for review. v1–v4 have a detached leaf (rejected). v5–v8 have an integrated fold. |
 | `logo/{color,light,dark,monochrome,inverse}/` | Applications of the same mark, each with a `-small` cut. |
