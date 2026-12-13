@@ -42,11 +42,13 @@ import androidx.compose.ui.unit.dp
 import dev.folio.notes.R
 import dev.folio.notes.design.AppHaptic
 import dev.folio.notes.design.FolioAlertDialog
+import dev.folio.notes.design.FolioDialogScope
 import dev.folio.notes.design.FolioTextField
 import dev.folio.notes.design.FolioTextFieldVariant
 import dev.folio.notes.design.LocalFolioHaptics
 import dev.folio.notes.design.selection
 import dev.folio.notes.design.toggle
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.focus.FocusRequester
@@ -195,6 +197,24 @@ fun FolderNameDialog(
     val haptics = LocalFolioHaptics.current
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
+    var submitting by remember { mutableStateOf(false) }
+    // Shared by the confirm button and the keyboard's Done action; one request at a time.
+    fun FolioDialogScope.submit() {
+        if (submitting) return
+        submitting = true
+        scope.launch {
+            try {
+                when (onSubmit(name)) {
+                    is FolderActionResult.Success -> dismiss { haptics.perform(AppHaptic.Confirm) }
+                    FolderActionResult.EmptyName -> { errorRes = R.string.folder_error_empty; haptics.perform(AppHaptic.Reject) }
+                    FolderActionResult.DuplicateName -> { errorRes = R.string.folder_error_duplicate; haptics.perform(AppHaptic.Reject) }
+                    FolderActionResult.NotFound -> dismiss()
+                }
+            } finally {
+                submitting = false
+            }
+        }
+    }
 
     FolioAlertDialog(
         onDismissRequest = onDismiss,
@@ -212,23 +232,15 @@ fun FolderNameDialog(
                 isError = errorRes != null,
                 supportingText = errorRes?.let { stringResource(it) },
                 onClear = { name = ""; errorRes = null },
-                clearContentDescription = stringResource(R.string.cd_clear_search),
+                clearContentDescription = stringResource(R.string.cd_clear_text),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { submit() }),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp).focusRequester(focus),
             )
         },
         confirmButton = {
             TextButton(
-                onClick = {
-                    scope.launch {
-                        when (onSubmit(name)) {
-                            is FolderActionResult.Success -> dismiss { haptics.perform(AppHaptic.Confirm) }
-                            FolderActionResult.EmptyName -> { errorRes = R.string.folder_error_empty; haptics.perform(AppHaptic.Reject) }
-                            FolderActionResult.DuplicateName -> { errorRes = R.string.folder_error_duplicate; haptics.perform(AppHaptic.Reject) }
-                            FolderActionResult.NotFound -> dismiss()
-                        }
-                    }
-                },
+                onClick = { submit() },
             ) {
                 Text(text = confirmLabel)
             }

@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">Выключено. PIN-код по-прежнему работает</string>
     <string name="private_bio_none_enrolled">Добавьте надёжный отпечаток пальца или лицо в настройках Android, чтобы использовать их здесь.</string>
     <string name="private_bio_no_hardware">На этом устройстве нет поддерживаемой надёжной биометрии.</string>
+    <string name="cd_clear_text">Очистить текст</string>
 </resources>

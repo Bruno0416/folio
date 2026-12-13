@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">Đang tắt. Mã PIN vẫn dùng được</string>
     <string name="private_bio_none_enrolled">Hãy đăng ký vân tay hoặc khuôn mặt mạnh trong cài đặt Android để dùng tại đây.</string>
     <string name="private_bio_no_hardware">Thiết bị này không có sinh trắc học mạnh được hỗ trợ.</string>
+    <string name="cd_clear_text">Xóa văn bản</string>
 </resources>

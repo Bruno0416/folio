@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">Nonaktif. PIN Anda tetap berfungsi</string>
     <string name="private_bio_none_enrolled">Daftarkan sidik jari atau wajah yang kuat di setelan Android untuk menggunakannya di sini.</string>
     <string name="private_bio_no_hardware">Perangkat ini tidak memiliki biometrik kuat yang didukung.</string>
+    <string name="cd_clear_text">Hapus teks</string>
 </resources>

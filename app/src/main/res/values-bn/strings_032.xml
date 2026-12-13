@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">বন্ধ। আপনার PIN এখনও কাজ করে</string>
     <string name="private_bio_none_enrolled">এখানে ব্যবহার করতে Android সেটিংসে একটি শক্তিশালী আঙুলের ছাপ বা মুখ যোগ করুন।</string>
     <string name="private_bio_no_hardware">এই ডিভাইসে সমর্থিত কোনো শক্তিশালী বায়োমেট্রিক নেই।</string>
+    <string name="cd_clear_text">টেক্সট মুছুন</string>
 </resources>

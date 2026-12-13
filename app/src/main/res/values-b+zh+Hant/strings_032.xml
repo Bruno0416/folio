@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">已關閉。仍可使用 PIN 碼</string>
     <string name="private_bio_none_enrolled">請先在 Android 設定中登錄高強度的指紋或臉孔，才能在此使用。</string>
     <string name="private_bio_no_hardware">此裝置不支援高強度生物辨識。</string>
+    <string name="cd_clear_text">清除文字</string>
 </resources>

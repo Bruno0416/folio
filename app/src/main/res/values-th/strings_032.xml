@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">ปิดอยู่ ยังใช้รหัส PIN ได้</string>
     <string name="private_bio_none_enrolled">ลงทะเบียนลายนิ้วมือหรือใบหน้าระดับความปลอดภัยสูงในการตั้งค่า Android เพื่อใช้งานที่นี่</string>
     <string name="private_bio_no_hardware">อุปกรณ์นี้ไม่รองรับชีวมิติระดับความปลอดภัยสูง</string>
+    <string name="cd_clear_text">ล้างข้อความ</string>
 </resources>

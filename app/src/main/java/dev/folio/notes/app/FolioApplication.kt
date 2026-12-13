@@ -20,6 +20,7 @@ class FolioApplication : Application(), ReminderServiceEntryPoint {
 
     override fun onCreate() {
         super.onCreate()
+        AppLocales.migrateLegacyChoice(this)
         container = AppContainer(this)
         container.notificationController.ensureChannel()
         container.applicationScope.launch {

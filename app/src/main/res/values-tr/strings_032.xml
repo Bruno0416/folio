@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">Kapalı. PIN\'iniz yine de çalışır</string>
     <string name="private_bio_none_enrolled">Burada kullanmak için Android ayarlarında güçlü bir parmak izi veya yüz kaydedin.</string>
     <string name="private_bio_no_hardware">Bu cihazda desteklenen güçlü biyometri yok.</string>
+    <string name="cd_clear_text">Metni temizle</string>
 </resources>

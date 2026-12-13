@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -93,6 +94,8 @@ internal fun <T> PreferenceChoice(
     if (open && enabled) {
         val sheet = rememberBottomSheetState(initialValue = SheetValue.Hidden)
         val scope = rememberCoroutineScope()
+        // The options stay tappable while the sheet hides; only the first choice applies.
+        var chosen by remember { mutableStateOf(false) }
         ModalBottomSheet(sheetState = sheet, onDismissRequest = { open = false }) {
             Column(
                 Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).selectableGroup(),
@@ -110,7 +113,9 @@ internal fun <T> PreferenceChoice(
                         index = index,
                         count = options.size,
                         supporting = supportingFor(option),
-                        onSelect = {
+                        onSelect = select@{
+                            if (chosen) return@select
+                            chosen = true
                             haptics.selection(selected, option)
                             val changed = option != selected
                             if (changed && !applyAfterClose) onSelect(option)

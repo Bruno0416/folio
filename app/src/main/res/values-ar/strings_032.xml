@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">متوقف. يظل رمز PIN يعمل</string>
     <string name="private_bio_none_enrolled">سجّل بصمة إصبع أو وجهًا قويًا في إعدادات Android لاستخدامه هنا.</string>
     <string name="private_bio_no_hardware">لا يدعم هذا الجهاز القياسات الحيوية القوية.</string>
+    <string name="cd_clear_text">مسح النص</string>
 </resources>

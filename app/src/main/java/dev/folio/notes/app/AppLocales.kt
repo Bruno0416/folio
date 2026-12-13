@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
 import androidx.core.content.edit
@@ -25,6 +26,7 @@ object AppLocales {
 
     private const val PREFS = "folio_locale"
     private const val KEY = "language_tag"
+    private val LEGACY_LANGUAGES = mapOf("in" to "id", "iw" to "he", "ji" to "yi")
 
     fun current(context: Context): String? =
         if (Build.VERSION.SDK_INT >= 33) {
@@ -52,11 +54,29 @@ object AppLocales {
     /** Wraps a base context on Android 12 and earlier. Later versions are handled by the system. */
     fun wrap(base: Context): Context {
         if (Build.VERSION.SDK_INT >= 33) return base
-        val tag = base.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null) ?: return base
+        val tag = base.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
+        if (tag == null) {
+            // Returning to "System" must also restore formatting that reads the default locale.
+            Locale.setDefault(Resources.getSystem().configuration.locales.get(0))
+            return base
+        }
         val locale = Locale.forLanguageTag(tag)
         Locale.setDefault(locale)
         val configuration = Configuration(base.resources.configuration).apply { setLocales(LocaleList(locale)) }
         return base.createConfigurationContext(configuration)
+    }
+
+    /**
+     * Moves a choice made on Android 12 or earlier into the system per-app locale service after an
+     * upgrade to Android 13 or later, so the user's language survives the OS update.
+     */
+    fun migrateLegacyChoice(context: Context) {
+        if (Build.VERSION.SDK_INT < 33) return
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val tag = prefs.getString(KEY, null) ?: return
+        val manager = context.getSystemService(LocaleManager::class.java)
+        if (manager.applicationLocales.isEmpty) manager.applicationLocales = LocaleList.forLanguageTags(tag)
+        prefs.edit { remove(KEY) }
     }
 
     /** Native name of a language, written in that language, for example "Deutsch". */
@@ -68,14 +88,16 @@ object AppLocales {
     /** Maps platform tags such as zh-Hans-CN or pt-BR-u-... to a supported tag when one matches. */
     internal fun normalize(tag: String): String {
         if (tag in supported) return tag
-        val locale = Locale.forLanguageTag(tag)
-        val script = locale.script.ifEmpty {
-            if (locale.language == "zh") if (locale.country in setOf("TW", "HK", "MO")) "Hant" else "Hans" else ""
+        val parsed = Locale.forLanguageTag(tag)
+        // Android reports Indonesian and Hebrew with their legacy ISO 639 codes.
+        val language = LEGACY_LANGUAGES[parsed.language] ?: parsed.language
+        val script = parsed.script.ifEmpty {
+            if (language == "zh") if (parsed.country in setOf("TW", "HK", "MO")) "Hant" else "Hans" else ""
         }
         val candidates = listOf(
-            listOf(locale.language, script).filter { it.isNotEmpty() }.joinToString("-"),
-            listOf(locale.language, locale.country).filter { it.isNotEmpty() }.joinToString("-"),
-            locale.language,
+            listOf(language, script).filter { it.isNotEmpty() }.joinToString("-"),
+            listOf(language, parsed.country).filter { it.isNotEmpty() }.joinToString("-"),
+            language,
         )
         return candidates.firstOrNull { it in supported } ?: tag
     }

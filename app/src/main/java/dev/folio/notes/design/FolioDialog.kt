@@ -47,12 +47,17 @@ import io.github.bruno0416.motion.rememberMotionSpec
 class FolioDialogScope internal constructor(private val close: () -> Unit) {
     /**
      * Runs [action] immediately, so state and privacy changes are never delayed, then plays the
-     * exit motion. The caller's `onDismissRequest` is invoked after the exit finishes.
+     * exit motion. The caller's `onDismissRequest` is invoked after the exit finishes. Buttons stay
+     * composed during the exit, so only the first dismissal runs its action.
      */
     fun dismiss(action: () -> Unit = {}) {
+        if (dismissed) return
+        dismissed = true
         action()
         close()
     }
+
+    private var dismissed = false
 }
 
 /**

@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">Désactivé. Votre code PIN fonctionne toujours</string>
     <string name="private_bio_none_enrolled">Enregistrez une empreinte ou un visage fort dans les paramètres Android pour l\'utiliser ici.</string>
     <string name="private_bio_no_hardware">Cet appareil n\'a pas de biométrie forte prise en charge.</string>
+    <string name="cd_clear_text">Effacer le texte</string>
 </resources>

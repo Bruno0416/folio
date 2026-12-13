@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">Desativado. O PIN continua funcionando</string>
     <string name="private_bio_none_enrolled">Cadastre uma impressão digital ou rosto forte nas configurações do Android para usá-lo aqui.</string>
     <string name="private_bio_no_hardware">Este dispositivo não tem biometria forte compatível.</string>
+    <string name="cd_clear_text">Limpar texto</string>
 </resources>

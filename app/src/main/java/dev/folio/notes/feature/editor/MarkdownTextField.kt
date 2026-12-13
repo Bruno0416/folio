@@ -535,6 +535,7 @@ fun MarkdownTextField(
         if (currentLayoutResult != null) {
             val layoutTextLen = currentLayoutResult.layoutInput.text.length
             val touchSizePx = with(density) { 48.dp.toPx() }
+            val minTouchHeightPx = with(density) { 24.dp.toPx() }
             val horizontalOffsetPx = with(density) { (-14).dp.toPx().roundToInt() }
 
             for (index in decoratedLines) {
@@ -557,7 +558,9 @@ fun MarkdownTextField(
                 val lineCenterY = (lineTop + lineBottom) / 2f
                 // Targets keep 48 dp of width but never extend into the next or previous line, so a
                 // press between two tasks cannot toggle the neighbour.
-                val touchHeightPx = minOf(touchSizePx, lineBottom - lineTop)
+                // Below 24 dp line heights the band keeps the WCAG minimum and overlaps the
+                // neighbouring lines slightly; at normal sizes it stays within its own line.
+                val touchHeightPx = (lineBottom - lineTop).coerceIn(minTouchHeightPx, touchSizePx)
                 val offsetY = (lineCenterY - touchSizePx / 2f).roundToInt()
                 val touchHeight = with(density) { touchHeightPx.toDp() }
 

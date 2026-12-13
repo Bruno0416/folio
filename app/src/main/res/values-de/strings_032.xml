@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">Aus. Deine PIN funktioniert weiterhin</string>
     <string name="private_bio_none_enrolled">Richte in den Android-Einstellungen einen starken Fingerabdruck oder ein starkes Gesicht ein, um sie hier zu verwenden.</string>
     <string name="private_bio_no_hardware">Dieses Gerät unterstützt keine starke Biometrie.</string>
+    <string name="cd_clear_text">Text löschen</string>
 </resources>

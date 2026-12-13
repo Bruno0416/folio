@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">Off. Your PIN still works</string>
     <string name="private_bio_none_enrolled">Enroll a strong fingerprint or face in Android settings to use it here.</string>
     <string name="private_bio_no_hardware">This device has no supported strong biometrics.</string>
+    <string name="cd_clear_text">Clear text</string>
 </resources>

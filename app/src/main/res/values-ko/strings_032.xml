@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">꺼짐. PIN은 계속 사용할 수 있습니다</string>
     <string name="private_bio_none_enrolled">여기에서 사용하려면 Android 설정에서 강력한 지문 또는 얼굴을 등록하세요.</string>
     <string name="private_bio_no_hardware">이 기기는 지원되는 강력한 생체 인증을 제공하지 않습니다.</string>
+    <string name="cd_clear_text">텍스트 지우기</string>
 </resources>

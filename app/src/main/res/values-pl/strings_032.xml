@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">Wyłączone. Kod PIN nadal działa</string>
     <string name="private_bio_none_enrolled">Zarejestruj silny odcisk palca lub twarz w ustawieniach Androida, aby używać ich tutaj.</string>
     <string name="private_bio_no_hardware">To urządzenie nie obsługuje silnej biometrii.</string>
+    <string name="cd_clear_text">Wyczyść tekst</string>
 </resources>

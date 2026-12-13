@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">オフ。PIN は引き続き使用できます</string>
     <string name="private_bio_none_enrolled">ここで使うには、Android の設定で強力な指紋または顔を登録してください。</string>
     <string name="private_bio_no_hardware">このデバイスは対応する強力な生体認証に非対応です。</string>
+    <string name="cd_clear_text">テキストを消去</string>
 </resources>

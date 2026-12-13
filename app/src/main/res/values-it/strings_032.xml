@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">Disattivata. Il PIN continua a funzionare</string>
     <string name="private_bio_none_enrolled">Registra un\'impronta digitale o un volto forte nelle impostazioni di Android per usarli qui.</string>
     <string name="private_bio_no_hardware">Questo dispositivo non supporta la biometria forte.</string>
+    <string name="cd_clear_text">Cancella testo</string>
 </resources>

@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">Uit. Je PIN werkt nog steeds</string>
     <string name="private_bio_none_enrolled">Registreer een sterke vingerafdruk of gezichtsherkenning in de Android-instellingen om die hier te gebruiken.</string>
     <string name="private_bio_no_hardware">Dit apparaat ondersteunt geen sterke biometrie.</string>
+    <string name="cd_clear_text">Tekst wissen</string>
 </resources>

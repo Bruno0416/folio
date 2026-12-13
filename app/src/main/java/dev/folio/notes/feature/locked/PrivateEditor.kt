@@ -100,7 +100,7 @@ internal fun PrivateEditor(
             } finally { leaving = false }
         }
     }
-    DisposableEffect(actions) {
+    DisposableEffect(actions, id) {
         actions.publish = { publish = true }
         actions.trash = { organize(false) }
         onDispose { actions.publish = null; actions.trash = null }

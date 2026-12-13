@@ -25,4 +25,5 @@
     <string name="private_bio_row_off">Desactivado. Tu PIN seguirá funcionando</string>
     <string name="private_bio_none_enrolled">Registra una huella o un rostro seguro en los ajustes de Android para usarlo aquí.</string>
     <string name="private_bio_no_hardware">Este dispositivo no tiene biometría segura compatible.</string>
+    <string name="cd_clear_text">Borrar texto</string>
 </resources>

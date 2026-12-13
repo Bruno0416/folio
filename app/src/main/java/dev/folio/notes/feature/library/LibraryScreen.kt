@@ -439,14 +439,15 @@ fun LibraryScreen(
 
                 // Fade through when the scope, layout or kind of content changes. Item changes within the
                 // same content keep their per-item placement animation instead of a full transition.
+                // The scope and layout travel with each state, so the outgoing and incoming keys differ.
                 AnimatedContent(
-                    targetState = contentState,
-                    contentKey = { Triple(currentScope, appearanceSettings.layoutMode, it::class) },
+                    targetState = LibraryContentFrame(currentScope, appearanceSettings.layoutMode, contentState),
+                    contentKey = { Triple(it.scope, it.layout, it.state::class) },
                     transitionSpec = { MotionNavigation.fadeThrough(motion.reducedMotion) },
                     label = "Library content",
                     modifier = Modifier.weight(1f),
-                ) { animatedState ->
-                when (val state = animatedState) {
+                ) { frame ->
+                when (val state = frame.state) {
                     LibraryContentState.InitialLoading -> {
                         FolioLoadingState(modifier = Modifier.fillMaxSize())
                     }
@@ -512,8 +513,8 @@ fun LibraryScreen(
                             if (state.previousContent != null) {
                                 LibraryNotesCollection(
                                     content = state.previousContent,
-                                    currentScope = currentScope,
-                                    layoutMode = appearanceSettings.layoutMode,
+                                    currentScope = frame.scope,
+                                    layoutMode = frame.layout,
                                     anchorNoteId = if (filtered) null else anchorNoteId,
                                     gridState = if (filtered) searchGrid else libraryGrid,
                                     listState = if (filtered) searchList else libraryList,
@@ -530,8 +531,8 @@ fun LibraryScreen(
                     is LibraryContentState.Content -> {
                         LibraryNotesCollection(
                             content = state,
-                            currentScope = currentScope,
-                            layoutMode = appearanceSettings.layoutMode,
+                            currentScope = frame.scope,
+                            layoutMode = frame.layout,
                             anchorNoteId = if (filtered) null else anchorNoteId,
                             gridState = if (filtered) searchGrid else libraryGrid,
                             listState = if (filtered) searchList else libraryList,
@@ -1380,3 +1381,10 @@ private fun resolveScopeTitle(
     is NoteScope.Folder -> folders.firstOrNull { it.folder.id == scope.folderId }?.folder?.name
         ?: stringResource(R.string.drawer_folders_header)
 }
+
+/** Library content together with the scope and layout it was produced for, used as a transition key. */
+private data class LibraryContentFrame(
+    val scope: NoteScope,
+    val layout: LibraryLayoutMode,
+    val state: LibraryContentState,
+)

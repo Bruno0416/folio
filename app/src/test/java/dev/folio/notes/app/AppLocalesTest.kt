@@ -20,6 +20,9 @@ class AppLocalesTest {
         assertEquals("zh-Hans", AppLocales.normalize("zh-CN"))
         assertEquals("de", AppLocales.normalize("de-AT"))
         assertEquals("ar", AppLocales.normalize("ar-EG"))
+        // Android reports Indonesian with its legacy code.
+        assertEquals("id", AppLocales.normalize("in-ID"))
+        assertEquals("id", AppLocales.normalize("id-ID"))
     }
 
     @Test

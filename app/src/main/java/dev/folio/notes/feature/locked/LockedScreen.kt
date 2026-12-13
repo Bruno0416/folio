@@ -216,6 +216,18 @@ fun LockedScreen(
                 }
             }
             fun closeSearch() { searching = false; query = "" }
+            // The vault locks on stop; drop the private query at the same moment instead of waiting for
+            // the next frame, which Compose does not produce while the activity is in the background.
+            DisposableEffect(activity) {
+                val observer = LifecycleEventObserver { _, event ->
+                    if (event == Lifecycle.Event.ON_STOP && !activity.isChangingConfigurations) closeSearch()
+                }
+                activity.lifecycle.addObserver(observer)
+                onDispose {
+                    activity.lifecycle.removeObserver(observer)
+                    closeSearch()
+                }
+            }
             fun leave() { closeSearch(); model.clear(); vault.lock(); writes.flushForStop(); onExit() }
             fun lockNow() { closeSearch(); vault.lock(); writes.flushForStop(); gate() }
             fun back() {
