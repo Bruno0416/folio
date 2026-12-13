@@ -74,7 +74,8 @@ internal fun PinKeypad(
                             modifier = Modifier.size(cell), shape = CircleShape, contentPadding = PaddingValues(0.dp),
                         ) { Text(number.toString(), style = MaterialTheme.typography.headlineSmall) }
                         // IconButton clips its ripple to its circular shape.
-                        number == -2 -> IconButton(onClick = ::delete, enabled = enabled && canDelete, modifier = Modifier.size(cell)) {
+                        number == -2 -> IconButton(onClick = ::delete, enabled = enabled && canDelete, modifier = Modifier.size(cell),
+                            colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)) {
                             Icon(AppIcons.Backspace, stringResource(R.string.pin_delete_digit), Modifier.size(28.dp))
                         }
                         onBiometric != null -> FilledTonalIconButton(onClick = haptics.withFeedback(AppHaptic.Tap, onBiometric), enabled = enabled, modifier = Modifier.size(cell)) {

@@ -40,7 +40,7 @@ internal fun GateHeading(text: String, compact: Boolean = false) {
         }
         Spacer(Modifier.height(14.dp))
     }
-    Text(text, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
+    Text(text, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.semantics { heading() })
 }
 

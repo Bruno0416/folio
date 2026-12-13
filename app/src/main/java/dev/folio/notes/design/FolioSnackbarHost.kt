@@ -70,14 +70,17 @@ internal fun FolioSnackbarHost(hostState: SnackbarHostState, modifier: Modifier 
             delay(accessibility?.calculateRecommendedTimeoutMillis(duration, true, true, true) ?: duration)
             data.dismiss()
         }
+        // The caller's modifier carries the alignment and vertical insets, so it must sit on the
+        // outermost node; on an inner node it would be ignored by the parent Box's layout.
         AnimatedVisibility(
             visibleState = entered,
+            modifier = modifier,
             enter = motion.enter { fadeIn(motion.effects()) + slideInVertically(motion.spatial()) { it / 2 } },
         ) {
         SwipeToDismissBox(
             // Horizontal safe-drawing only: vertical placement belongs to the host's parent (Scaffold or
             // the editor box), which already applies and consumes the bottom/top insets once.
-            modifier = modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .pointerInput(data) {
                 awaitPointerEventScope {
                     while (true) touched = awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed }
