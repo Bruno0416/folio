@@ -7,7 +7,6 @@ import dev.folio.notes.core.model.ContentDensity
 import dev.folio.notes.core.model.EditorTextSize
 import dev.folio.notes.core.model.LibraryLayoutMode
 import dev.folio.notes.core.model.LocalDateTimeResolution
-import dev.folio.notes.core.model.ManualPalette
 import dev.folio.notes.core.model.NotificationAvailability
 import dev.folio.notes.core.model.ReconcileTrigger
 import dev.folio.notes.core.model.Reminder
@@ -52,7 +51,6 @@ interface AppearanceStore {
     suspend fun setFont(font: AppFont)
     suspend fun setThemeMode(mode: ThemeMode)
     suspend fun setUseDynamicColor(enabled: Boolean)
-    suspend fun setManualPalette(palette: ManualPalette)
     suspend fun setLayoutMode(mode: LibraryLayoutMode)
     suspend fun setDensity(density: ContentDensity)
     suspend fun setEditorTextSize(size: EditorTextSize)

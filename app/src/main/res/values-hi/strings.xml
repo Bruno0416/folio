@@ -128,12 +128,7 @@
     <string name="settings_theme_light">लाइट</string>
     <string name="settings_theme_dark">डार्क</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">Android 12 और उसके बाद के वर्शन पर उपलब्ध। आपका चुना हुआ मैन्युअल पैलेट सक्रिय है।</string>
-    <string name="settings_palette_label">मैन्युअल पैलेट</string>
-    <string name="palette_indigo">नील</string>
-    <string name="palette_green">हरा</string>
-    <string name="palette_rose">गुलाबी</string>
-    <string name="palette_amber">एम्बर</string>
+    <string name="settings_dynamic_color_unavailable">Android 12 और उसके बाद के वर्शन पर उपलब्ध। Folio के रंग इस्तेमाल हो रहे हैं।</string>
     <string name="settings_layout_label">लेआउट</string>
     <string name="settings_density_label">घनत्व</string>
     <string name="density_comfortable">आरामदायक</string>
@@ -156,8 +151,8 @@
     <string name="drawer_application">ऐप्लिकेशन</string>
     <string name="settings_editor_section">एडिटर और प्राथमिकताएँ</string>
     <string name="settings_theme_description">लाइट, डार्क या सिस्टम</string>
-    <string name="settings_dynamic_color_description">डिवाइस के रंग इस्तेमाल करें</string>
-    <string name="settings_palette_description">ऐप का रंग चुनें</string>
+    <string name="settings_dynamic_color_off">Folio के रंगों की जगह डिवाइस के रंग इस्तेमाल करें</string>
+    <string name="settings_dynamic_color_on">रंग आपके डिवाइस की थीम के हिसाब से बदलते हैं</string>
     <string name="settings_layout_description">आपके नोट का मुख्य व्यू</string>
     <string name="settings_density_description">कार्ड के बीच की जगह</string>
     <string name="settings_editor_text_size_description">मुख्य टेक्स्ट और शीर्षक</string>

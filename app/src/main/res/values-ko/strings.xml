@@ -127,12 +127,7 @@
     <string name="settings_theme_light">라이트</string>
     <string name="settings_theme_dark">다크</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">Android 12 이상에서 사용할 수 있습니다. 선택한 수동 팔레트가 적용되어 있습니다.</string>
-    <string name="settings_palette_label">수동 팔레트</string>
-    <string name="palette_indigo">인디고</string>
-    <string name="palette_green">초록</string>
-    <string name="palette_rose">로즈</string>
-    <string name="palette_amber">앰버</string>
+    <string name="settings_dynamic_color_unavailable">Android 12 이상에서 사용할 수 있습니다. Folio 색상이 적용되어 있습니다.</string>
     <string name="settings_layout_label">레이아웃</string>
     <string name="settings_density_label">밀도</string>
     <string name="density_comfortable">여유롭게</string>
@@ -154,8 +149,8 @@
     <string name="drawer_application">앱</string>
     <string name="settings_editor_section">편집기 및 환경설정</string>
     <string name="settings_theme_description">라이트, 다크 또는 시스템</string>
-    <string name="settings_dynamic_color_description">기기 색상 사용</string>
-    <string name="settings_palette_description">앱 색상 선택</string>
+    <string name="settings_dynamic_color_off">Folio 색상 대신 기기 색상 사용</string>
+    <string name="settings_dynamic_color_on">색상이 기기 테마에 맞춰 바뀝니다</string>
     <string name="settings_layout_description">메모의 기본 보기</string>
     <string name="settings_density_description">카드 사이 간격</string>
     <string name="settings_editor_text_size_description">본문과 제목</string>

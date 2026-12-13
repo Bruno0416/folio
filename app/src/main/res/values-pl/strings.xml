@@ -130,12 +130,7 @@
     <string name="settings_theme_light">Jasny</string>
     <string name="settings_theme_dark">Ciemny</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">Dostępne od Androida 12. Aktywna jest wybrana ręcznie paleta.</string>
-    <string name="settings_palette_label">Paleta ręczna</string>
-    <string name="palette_indigo">Indygo</string>
-    <string name="palette_green">Zielony</string>
-    <string name="palette_rose">Różowy</string>
-    <string name="palette_amber">Bursztynowy</string>
+    <string name="settings_dynamic_color_unavailable">Dostępne od Androida 12. Używane są kolory Folio.</string>
     <string name="settings_layout_label">Układ</string>
     <string name="settings_density_label">Gęstość</string>
     <string name="density_comfortable">Wygodna</string>
@@ -160,8 +155,8 @@
     <string name="drawer_application">Aplikacja</string>
     <string name="settings_editor_section">Edytor i preferencje</string>
     <string name="settings_theme_description">Jasny, ciemny lub systemowy</string>
-    <string name="settings_dynamic_color_description">Użyj kolorów urządzenia</string>
-    <string name="settings_palette_description">Wybierz kolor aplikacji</string>
+    <string name="settings_dynamic_color_off">Użyj kolorów urządzenia zamiast kolorów Folio</string>
+    <string name="settings_dynamic_color_on">Kolory dopasowują się do motywu urządzenia</string>
     <string name="settings_layout_description">Główny widok notatek</string>
     <string name="settings_density_description">Odstęp między kartami</string>
     <string name="settings_editor_text_size_description">Tekst podstawowy i nagłówki</string>

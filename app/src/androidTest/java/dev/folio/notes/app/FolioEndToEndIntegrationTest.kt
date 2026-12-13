@@ -30,7 +30,6 @@ import dev.folio.notes.core.model.AppearanceSettings
 import dev.folio.notes.core.model.ContentDensity
 import dev.folio.notes.core.model.EditorTextSize
 import dev.folio.notes.core.model.LibraryLayoutMode
-import dev.folio.notes.core.model.ManualPalette
 import dev.folio.notes.core.model.NoteScope
 import dev.folio.notes.core.model.ThemeMode
 import dev.folio.notes.feature.library.data.RoomNotesRepository
@@ -272,7 +271,7 @@ class FolioEndToEndIntegrationTest {
         composeRule.waitForIdle()
         assertEquals(LibraryLayoutMode.LIST, container.appearanceStore.settings.value.layoutMode)
 
-        // Navigate to Settings and exercise Theme, Palette, Density, Text Size
+        // Navigate to Settings and exercise Theme, Material You, Density, Text Size
         composeRule.onNodeWithContentDescription(context.getString(R.string.cd_open_menu))
             .performClick()
         composeRule.waitForIdle()
@@ -284,15 +283,13 @@ class FolioEndToEndIntegrationTest {
             .performScrollTo()
             .performClick()
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-            composeRule.onNodeWithText(context.getString(R.string.settings_dynamic_color_title))
-                .performScrollTo()
-                .performClick()
+            // The official Folio theme is the default; Material You turns on and back off.
+            val dynamicColor = composeRule.onNodeWithText(context.getString(R.string.settings_dynamic_color_title))
+            dynamicColor.performScrollTo().performClick()
+            composeRule.waitUntil(5_000L) { container.appearanceStore.settings.value.useDynamicColor }
+            dynamicColor.performScrollTo().performClick()
             composeRule.waitUntil(5_000L) { !container.appearanceStore.settings.value.useDynamicColor }
         }
-        composeRule.onNodeWithText(context.getString(R.string.settings_palette_label)).performScrollTo().performClick()
-        composeRule.onNodeWithText(context.getString(R.string.palette_amber))
-            .performScrollTo()
-            .performClick()
         composeRule.onNodeWithText(context.getString(R.string.settings_density_label)).performScrollTo().performClick()
         composeRule.onNodeWithText(context.getString(R.string.density_compact))
             .performScrollTo()
@@ -307,7 +304,7 @@ class FolioEndToEndIntegrationTest {
 
         val updated = container.appearanceStore.settings.value
         assertEquals(ThemeMode.DARK, updated.themeMode)
-        assertEquals(ManualPalette.AMBER, updated.manualPalette)
+        assertEquals(false, updated.useDynamicColor)
         assertEquals(ContentDensity.COMPACT, updated.density)
         assertEquals(EditorTextSize.LARGE, updated.editorTextSize)
     }

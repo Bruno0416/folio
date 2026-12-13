@@ -127,12 +127,7 @@
     <string name="settings_theme_light">Sáng</string>
     <string name="settings_theme_dark">Tối</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">Có trên Android 12 trở lên. Bảng màu thủ công bạn đã chọn đang được dùng.</string>
-    <string name="settings_palette_label">Bảng màu thủ công</string>
-    <string name="palette_indigo">Chàm</string>
-    <string name="palette_green">Xanh lục</string>
-    <string name="palette_rose">Hồng</string>
-    <string name="palette_amber">Hổ phách</string>
+    <string name="settings_dynamic_color_unavailable">Có trên Android 12 trở lên. Đang dùng màu của Folio.</string>
     <string name="settings_layout_label">Bố cục</string>
     <string name="settings_density_label">Mật độ</string>
     <string name="density_comfortable">Thoải mái</string>
@@ -154,8 +149,8 @@
     <string name="drawer_application">Ứng dụng</string>
     <string name="settings_editor_section">Trình soạn thảo và tùy chọn</string>
     <string name="settings_theme_description">Sáng, tối hoặc theo hệ thống</string>
-    <string name="settings_dynamic_color_description">Dùng màu của thiết bị</string>
-    <string name="settings_palette_description">Chọn màu của ứng dụng</string>
+    <string name="settings_dynamic_color_off">Dùng màu của thiết bị thay cho màu của Folio</string>
+    <string name="settings_dynamic_color_on">Màu sắc thay đổi theo giao diện thiết bị</string>
     <string name="settings_layout_description">Chế độ xem chính của ghi chú</string>
     <string name="settings_density_description">Khoảng cách giữa các thẻ</string>
     <string name="settings_editor_text_size_description">Nội dung và tiêu đề</string>

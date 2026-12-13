@@ -127,12 +127,7 @@
     <string name="settings_theme_light">浅色</string>
     <string name="settings_theme_dark">深色</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">适用于 Android 12 及更高版本。当前使用你选择的手动配色。</string>
-    <string name="settings_palette_label">手动配色</string>
-    <string name="palette_indigo">靛蓝</string>
-    <string name="palette_green">绿色</string>
-    <string name="palette_rose">玫红</string>
-    <string name="palette_amber">琥珀</string>
+    <string name="settings_dynamic_color_unavailable">适用于 Android 12 及更高版本。当前使用 Folio 配色。</string>
     <string name="settings_layout_label">布局</string>
     <string name="settings_density_label">密度</string>
     <string name="density_comfortable">宽松</string>
@@ -154,8 +149,8 @@
     <string name="drawer_application">应用</string>
     <string name="settings_editor_section">编辑器和偏好设置</string>
     <string name="settings_theme_description">浅色、深色或跟随系统</string>
-    <string name="settings_dynamic_color_description">使用设备配色</string>
-    <string name="settings_palette_description">选择应用颜色</string>
+    <string name="settings_dynamic_color_off">使用设备配色，而非 Folio 配色</string>
+    <string name="settings_dynamic_color_on">配色会随设备主题变化</string>
     <string name="settings_layout_description">笔记的主视图</string>
     <string name="settings_density_description">卡片之间的间距</string>
     <string name="settings_editor_text_size_description">正文和标题</string>

@@ -127,12 +127,7 @@
     <string name="settings_theme_light">Terang</string>
     <string name="settings_theme_dark">Gelap</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">Tersedia di Android 12 dan yang lebih baru. Palet manual pilihan Anda sedang aktif.</string>
-    <string name="settings_palette_label">Palet manual</string>
-    <string name="palette_indigo">Nila</string>
-    <string name="palette_green">Hijau</string>
-    <string name="palette_rose">Mawar</string>
-    <string name="palette_amber">Ambar</string>
+    <string name="settings_dynamic_color_unavailable">Tersedia di Android 12 dan yang lebih baru. Warna Folio sedang digunakan.</string>
     <string name="settings_layout_label">Tata letak</string>
     <string name="settings_density_label">Kepadatan</string>
     <string name="density_comfortable">Nyaman</string>
@@ -154,8 +149,8 @@
     <string name="drawer_application">Aplikasi</string>
     <string name="settings_editor_section">Editor dan preferensi</string>
     <string name="settings_theme_description">Terang, gelap, atau sistem</string>
-    <string name="settings_dynamic_color_description">Gunakan warna perangkat</string>
-    <string name="settings_palette_description">Pilih warna aplikasi</string>
+    <string name="settings_dynamic_color_off">Gunakan warna perangkat, bukan warna Folio</string>
+    <string name="settings_dynamic_color_on">Warna menyesuaikan tema perangkat Anda</string>
     <string name="settings_layout_description">Tampilan utama untuk catatan Anda</string>
     <string name="settings_density_description">Jarak antar kartu</string>
     <string name="settings_editor_text_size_description">Teks isi dan judul</string>

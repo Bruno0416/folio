@@ -132,12 +132,7 @@
     <string name="settings_theme_light">فاتح</string>
     <string name="settings_theme_dark">داكن</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">متاح على Android 12 والإصدارات الأحدث. لوحة الألوان اليدوية التي اخترتها مفعّلة.</string>
-    <string name="settings_palette_label">لوحة ألوان يدوية</string>
-    <string name="palette_indigo">نيلي</string>
-    <string name="palette_green">أخضر</string>
-    <string name="palette_rose">وردي</string>
-    <string name="palette_amber">كهرماني</string>
+    <string name="settings_dynamic_color_unavailable">متاح على Android 12 والإصدارات الأحدث. ألوان Folio مستخدمة حاليًا.</string>
     <string name="settings_layout_label">التخطيط</string>
     <string name="settings_density_label">الكثافة</string>
     <string name="density_comfortable">مريحة</string>
@@ -164,8 +159,8 @@
     <string name="drawer_application">التطبيق</string>
     <string name="settings_editor_section">المحرر والتفضيلات</string>
     <string name="settings_theme_description">فاتح أو داكن أو حسب النظام</string>
-    <string name="settings_dynamic_color_description">استخدام ألوان الجهاز</string>
-    <string name="settings_palette_description">اختر لون التطبيق</string>
+    <string name="settings_dynamic_color_off">استخدام ألوان الجهاز بدلاً من ألوان Folio</string>
+    <string name="settings_dynamic_color_on">تتكيّف الألوان مع مظهر جهازك</string>
     <string name="settings_layout_description">العرض الرئيسي لملاحظاتك</string>
     <string name="settings_density_description">المسافة بين البطاقات</string>
     <string name="settings_editor_text_size_description">نص المحتوى والعناوين</string>

@@ -128,12 +128,7 @@
     <string name="settings_theme_light">লাইট</string>
     <string name="settings_theme_dark">ডার্ক</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">Android 12 ও তার পরের সংস্করণে উপলব্ধ। আপনার বেছে নেওয়া ম্যানুয়াল প্যালেট সক্রিয় আছে।</string>
-    <string name="settings_palette_label">ম্যানুয়াল প্যালেট</string>
-    <string name="palette_indigo">নীল</string>
-    <string name="palette_green">সবুজ</string>
-    <string name="palette_rose">গোলাপি</string>
-    <string name="palette_amber">অ্যাম্বার</string>
+    <string name="settings_dynamic_color_unavailable">Android 12 ও তার পরের সংস্করণে উপলব্ধ। Folio-র রং ব্যবহার করা হচ্ছে।</string>
     <string name="settings_layout_label">লেআউট</string>
     <string name="settings_density_label">ঘনত্ব</string>
     <string name="density_comfortable">স্বাচ্ছন্দ্যময়</string>
@@ -156,8 +151,8 @@
     <string name="drawer_application">অ্যাপ্লিকেশন</string>
     <string name="settings_editor_section">এডিটর ও পছন্দ</string>
     <string name="settings_theme_description">লাইট, ডার্ক বা সিস্টেম</string>
-    <string name="settings_dynamic_color_description">ডিভাইসের রং ব্যবহার করুন</string>
-    <string name="settings_palette_description">অ্যাপের রং বেছে নিন</string>
+    <string name="settings_dynamic_color_off">Folio-র রঙের বদলে ডিভাইসের রং ব্যবহার করুন</string>
+    <string name="settings_dynamic_color_on">রং আপনার ডিভাইসের থিমের সঙ্গে মানিয়ে যায়</string>
     <string name="settings_layout_description">আপনার নোটের মূল ভিউ</string>
     <string name="settings_density_description">কার্ডের মধ্যে ফাঁকা জায়গা</string>
     <string name="settings_editor_text_size_description">মূল লেখা ও শিরোনাম</string>

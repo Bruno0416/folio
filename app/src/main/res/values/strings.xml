@@ -149,12 +149,7 @@
     <string name="settings_theme_light">Claro</string>
     <string name="settings_theme_dark">Oscuro</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">Disponible en Android 12 o superior. Se aplica la paleta manual seleccionada.</string>
-    <string name="settings_palette_label">Paleta manual</string>
-    <string name="palette_indigo">Índigo</string>
-    <string name="palette_green">Verde</string>
-    <string name="palette_rose">Rosa</string>
-    <string name="palette_amber">Ámbar</string>
+    <string name="settings_dynamic_color_unavailable">Disponible en Android 12 o superior. Se usan los colores de Folio.</string>
     <string name="settings_layout_label">Presentación</string>
     <string name="settings_density_label">Densidad</string>
     <string name="density_comfortable">Cómoda</string>
@@ -180,8 +175,8 @@
     <string name="drawer_application">Aplicación</string>
     <string name="settings_editor_section">Editor y preferencias</string>
     <string name="settings_theme_description">Claro, oscuro o sistema</string>
-    <string name="settings_dynamic_color_description">Usar los colores del dispositivo</string>
-    <string name="settings_palette_description">Color manual de la app</string>
+    <string name="settings_dynamic_color_off">Usar los colores del dispositivo en lugar de los colores de Folio</string>
+    <string name="settings_dynamic_color_on">Los colores se adaptan al tema de tu dispositivo</string>
     <string name="settings_layout_description">Vista principal de notas</string>
     <string name="settings_density_description">Espaciado de tarjetas</string>
     <string name="settings_editor_text_size_description">Cuerpo y títulos del editor</string>

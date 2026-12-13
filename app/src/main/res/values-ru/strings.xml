@@ -130,12 +130,7 @@
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">Доступно на Android 12 и новее. Используется выбранная вручную палитра.</string>
-    <string name="settings_palette_label">Палитра вручную</string>
-    <string name="palette_indigo">Индиго</string>
-    <string name="palette_green">Зелёная</string>
-    <string name="palette_rose">Розовая</string>
-    <string name="palette_amber">Янтарная</string>
+    <string name="settings_dynamic_color_unavailable">Доступно на Android 12 и новее. Используются цвета Folio.</string>
     <string name="settings_layout_label">Вид</string>
     <string name="settings_density_label">Плотность</string>
     <string name="density_comfortable">Свободная</string>
@@ -160,8 +155,8 @@
     <string name="drawer_application">Приложение</string>
     <string name="settings_editor_section">Редактор и настройки</string>
     <string name="settings_theme_description">Светлая, тёмная или системная</string>
-    <string name="settings_dynamic_color_description">Использовать цвета устройства</string>
-    <string name="settings_palette_description">Выберите цвет приложения</string>
+    <string name="settings_dynamic_color_off">Использовать цвета устройства вместо цветов Folio</string>
+    <string name="settings_dynamic_color_on">Цвета подстраиваются под тему устройства</string>
     <string name="settings_layout_description">Основной вид заметок</string>
     <string name="settings_density_description">Расстояние между карточками</string>
     <string name="settings_editor_text_size_description">Основной текст и заголовки</string>

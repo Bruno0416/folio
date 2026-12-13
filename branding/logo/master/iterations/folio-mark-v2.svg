@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="t">
+  <title id="t">Folio mark v2</title>
+  <g id="folio-mark" fill="#000">
+    <path id="document" fill-rule="evenodd" d="M164 41H270A26 26 0 0 1 296 67V147A26 26 0 0 0 322 173H402A26 26 0 0 1 428 199V411A60 60 0 0 1 368 471H144A60 60 0 0 1 84 411V121A80 80 0 0 1 164 41ZM164 264H348A16 16 0 0 1 348 296H164A16 16 0 0 1 164 264ZM164 324H348A16 16 0 0 1 348 356H164A16 16 0 0 1 164 324ZM164 384H276A16 16 0 0 1 276 416H164A16 16 0 0 1 164 384Z"/>
+    <path id="fold" d="M322 157H399Q412 157 407.69 144.74A150 150 0 0 0 324.26 61.31Q312 57 312 70V147Q312 157 322 157Z"/>
+  </g>
+</svg>

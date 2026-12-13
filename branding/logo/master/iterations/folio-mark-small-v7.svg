@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="t">
+  <title id="t">Folio mark, small-size cut</title>
+  <g id="folio-mark" fill="#000">
+    <path id="document" fill-rule="evenodd" d="M168 41H246Q276 41 297.21 62.21L406.79 171.79Q428 193 428 223V411C428 448 405 471 368 471H144C107 471 84 448 84 411V125C84 73 116 41 168 41ZM263 98V149A57 57 0 0 0 320 206H382A13 13 0 0 0 382 180H320A31 31 0 0 1 289 149V98A13 13 0 0 0 263 98ZM164 304H344A20 20 0 0 1 344 344H164A20 20 0 0 1 164 304ZM164 380H268A20 20 0 0 1 268 420H164A20 20 0 0 1 164 380Z"/>
+  </g>
+</svg>

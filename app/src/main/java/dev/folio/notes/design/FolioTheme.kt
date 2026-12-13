@@ -173,7 +173,7 @@ fun resolveFolioColorScheme(
     val scheme = if (settings.useDynamicColor && supportsDynamicColor()) {
         if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else {
-        FolioPalettes.colorSchemeFor(settings.manualPalette, darkTheme)
+        FolioBrandColors.colorScheme(darkTheme)
     }
     return if (settings.themeMode == ThemeMode.AMOLED) scheme.toAmoled() else scheme
 }

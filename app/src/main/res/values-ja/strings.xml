@@ -127,12 +127,7 @@
     <string name="settings_theme_light">ライト</string>
     <string name="settings_theme_dark">ダーク</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">Android 12 以降で利用できます。選択した手動パレットが適用されています。</string>
-    <string name="settings_palette_label">手動パレット</string>
-    <string name="palette_indigo">インディゴ</string>
-    <string name="palette_green">グリーン</string>
-    <string name="palette_rose">ローズ</string>
-    <string name="palette_amber">アンバー</string>
+    <string name="settings_dynamic_color_unavailable">Android 12 以降で利用できます。Folio の色が適用されています。</string>
     <string name="settings_layout_label">レイアウト</string>
     <string name="settings_density_label">密度</string>
     <string name="density_comfortable">ゆったり</string>
@@ -154,8 +149,8 @@
     <string name="drawer_application">アプリ</string>
     <string name="settings_editor_section">エディタと設定</string>
     <string name="settings_theme_description">ライト、ダーク、またはシステム</string>
-    <string name="settings_dynamic_color_description">デバイスの色を使用</string>
-    <string name="settings_palette_description">アプリの色を選択</string>
+    <string name="settings_dynamic_color_off">Folio の色の代わりにデバイスの色を使用</string>
+    <string name="settings_dynamic_color_on">色がデバイスのテーマに合わせて変わります</string>
     <string name="settings_layout_description">ノートのメイン表示</string>
     <string name="settings_density_description">カードの間隔</string>
     <string name="settings_editor_text_size_description">本文と見出し</string>

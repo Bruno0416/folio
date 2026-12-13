@@ -9,13 +9,6 @@ enum class ThemeMode {
     AMOLED,
 }
 
-enum class ManualPalette {
-    INDIGO,
-    GREEN,
-    ROSE,
-    AMBER,
-}
-
 enum class LibraryLayoutMode {
     GRID,
     LIST,
@@ -36,8 +29,11 @@ enum class AppFont { FOLIO, SYSTEM }
 
 data class AppearanceSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val useDynamicColor: Boolean = true,
-    val manualPalette: ManualPalette = ManualPalette.INDIGO,
+    /**
+     * Material You colours instead of Folio's official theme. Off for new installs so the brand
+     * theme is the first impression; an explicit earlier choice is kept.
+     */
+    val useDynamicColor: Boolean = false,
     val layoutMode: LibraryLayoutMode = LibraryLayoutMode.GRID,
     val density: ContentDensity = ContentDensity.COMFORTABLE,
     val editorTextSize: EditorTextSize = EditorTextSize.NORMAL,

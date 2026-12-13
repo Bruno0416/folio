@@ -129,12 +129,7 @@
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">Disponible à partir d\'Android 12. La palette manuelle sélectionnée est active.</string>
-    <string name="settings_palette_label">Palette manuelle</string>
-    <string name="palette_indigo">Indigo</string>
-    <string name="palette_green">Vert</string>
-    <string name="palette_rose">Rose</string>
-    <string name="palette_amber">Ambre</string>
+    <string name="settings_dynamic_color_unavailable">Disponible à partir d\'Android 12. Les couleurs de Folio sont utilisées.</string>
     <string name="settings_layout_label">Disposition</string>
     <string name="settings_density_label">Densité</string>
     <string name="density_comfortable">Confortable</string>
@@ -158,8 +153,8 @@
     <string name="drawer_application">Application</string>
     <string name="settings_editor_section">Éditeur et préférences</string>
     <string name="settings_theme_description">Clair, sombre ou système</string>
-    <string name="settings_dynamic_color_description">Utiliser les couleurs de l\'appareil</string>
-    <string name="settings_palette_description">Choisir la couleur de l\'application</string>
+    <string name="settings_dynamic_color_off">Utiliser les couleurs de l\'appareil au lieu de celles de Folio</string>
+    <string name="settings_dynamic_color_on">Les couleurs s\'adaptent au thème de votre appareil</string>
     <string name="settings_layout_description">Affichage principal de vos notes</string>
     <string name="settings_density_description">Espace entre les cartes</string>
     <string name="settings_editor_text_size_description">Texte du corps et titres</string>

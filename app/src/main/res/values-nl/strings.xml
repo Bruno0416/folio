@@ -128,12 +128,7 @@
     <string name="settings_theme_light">Licht</string>
     <string name="settings_theme_dark">Donker</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">Beschikbaar vanaf Android 12. Je gekozen handmatige palet is actief.</string>
-    <string name="settings_palette_label">Handmatig palet</string>
-    <string name="palette_indigo">Indigo</string>
-    <string name="palette_green">Groen</string>
-    <string name="palette_rose">Roze</string>
-    <string name="palette_amber">Amber</string>
+    <string name="settings_dynamic_color_unavailable">Beschikbaar vanaf Android 12. Folio-kleuren worden gebruikt.</string>
     <string name="settings_layout_label">Indeling</string>
     <string name="settings_density_label">Dichtheid</string>
     <string name="density_comfortable">Ruim</string>
@@ -156,8 +151,8 @@
     <string name="drawer_application">App</string>
     <string name="settings_editor_section">Editor en voorkeuren</string>
     <string name="settings_theme_description">Licht, donker of systeem</string>
-    <string name="settings_dynamic_color_description">Apparaatkleuren gebruiken</string>
-    <string name="settings_palette_description">Kies de kleur van de app</string>
+    <string name="settings_dynamic_color_off">Apparaatkleuren gebruiken in plaats van Folio-kleuren</string>
+    <string name="settings_dynamic_color_on">Kleuren passen zich aan het thema van je apparaat aan</string>
     <string name="settings_layout_description">Hoofdweergave voor je notities</string>
     <string name="settings_density_description">Ruimte tussen kaarten</string>
     <string name="settings_editor_text_size_description">Lopende tekst en koppen</string>

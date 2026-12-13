@@ -1,0 +1,608 @@
+{
+  "light": [
+    {
+      "fg": "onPrimary",
+      "bg": "primary",
+      "use": "Filled button / FAB label",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#006B58",
+      "ratio": 6.47,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onPrimaryContainer",
+      "bg": "primaryContainer",
+      "use": "Tonal / FAB container label",
+      "fgHex": "#00382C",
+      "bgHex": "#27F5CC",
+      "ratio": 9.38,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSecondaryContainer",
+      "bg": "secondaryContainer",
+      "use": "Selected chip, drawer item, nav indicator",
+      "fgHex": "#2F4C47",
+      "bgHex": "#C9E9E2",
+      "ratio": 7.23,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSecondary",
+      "bg": "secondary",
+      "use": "Secondary filled",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#46645E",
+      "ratio": 6.47,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onTertiaryContainer",
+      "bg": "tertiaryContainer",
+      "use": "Tertiary container",
+      "fgHex": "#214B5F",
+      "bgHex": "#C1E8FF",
+      "ratio": 7.27,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSurface",
+      "bg": "surface",
+      "use": "Body text",
+      "fgHex": "#171D1B",
+      "bgHex": "#F5FBF7",
+      "ratio": 16.31,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSurfaceVariant",
+      "bg": "surface",
+      "use": "Metadata / supporting text",
+      "fgHex": "#3D4945",
+      "bgHex": "#F5FBF7",
+      "ratio": 8.95,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSurface",
+      "bg": "surfaceContainerHigh",
+      "use": "Card / sheet text",
+      "fgHex": "#171D1B",
+      "bgHex": "#E3EAE6",
+      "ratio": 13.99,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSurfaceVariant",
+      "bg": "surfaceContainerHighest",
+      "use": "Filled field / search text",
+      "fgHex": "#3D4945",
+      "bgHex": "#DEE4E0",
+      "ratio": 7.28,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "primary",
+      "bg": "surface",
+      "use": "Switch, radio, checkbox, cursor, focus vs background",
+      "fgHex": "#006B58",
+      "bgHex": "#F5FBF7",
+      "ratio": 6.17,
+      "min": 3,
+      "pass": true
+    },
+    {
+      "fg": "primary",
+      "bg": "surfaceContainerHigh",
+      "use": "Selection controls on cards / sheets",
+      "fgHex": "#006B58",
+      "bgHex": "#E3EAE6",
+      "ratio": 5.3,
+      "min": 3,
+      "pass": true
+    },
+    {
+      "fg": "primary",
+      "bg": "surfaceContainer",
+      "use": "Primary text buttons on containers",
+      "fgHex": "#006B58",
+      "bgHex": "#E9EFEB",
+      "ratio": 5.55,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "outline",
+      "bg": "surface",
+      "use": "Outlined field / unchecked control border",
+      "fgHex": "#6D7A75",
+      "bgHex": "#F5FBF7",
+      "ratio": 4.27,
+      "min": 3,
+      "pass": true
+    },
+    {
+      "fg": "outline",
+      "bg": "surfaceContainerHigh",
+      "use": "Outlined field border on sheets",
+      "fgHex": "#6D7A75",
+      "bgHex": "#E3EAE6",
+      "ratio": 3.66,
+      "min": 3,
+      "pass": true
+    },
+    {
+      "fg": "error",
+      "bg": "surface",
+      "use": "Error text",
+      "fgHex": "#BA1A1A",
+      "bgHex": "#F5FBF7",
+      "ratio": 6.16,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onError",
+      "bg": "error",
+      "use": "Error filled",
+      "fgHex": "#FFFFFF",
+      "bgHex": "#BA1A1A",
+      "ratio": 6.46,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onErrorContainer",
+      "bg": "errorContainer",
+      "use": "Error container",
+      "fgHex": "#93000A",
+      "bgHex": "#FFDAD6",
+      "ratio": 7.24,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "inverseOnSurface",
+      "bg": "inverseSurface",
+      "use": "Inverse surface text",
+      "fgHex": "#ECF2EE",
+      "bgHex": "#2B322F",
+      "ratio": 11.56,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "secondary",
+      "bg": "surface",
+      "use": "Secondary indicators",
+      "fgHex": "#46645E",
+      "bgHex": "#F5FBF7",
+      "ratio": 6.17,
+      "min": 3,
+      "pass": true
+    },
+    {
+      "fg": "tertiary",
+      "bg": "surface",
+      "use": "Tertiary accents",
+      "fgHex": "#3B6378",
+      "bgHex": "#F5FBF7",
+      "ratio": 6.18,
+      "min": 3,
+      "pass": true
+    }
+  ],
+  "dark": [
+    {
+      "fg": "onPrimary",
+      "bg": "primary",
+      "use": "Filled button / FAB label",
+      "fgHex": "#00382C",
+      "bgHex": "#27F5CC",
+      "ratio": 9.38,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onPrimaryContainer",
+      "bg": "primaryContainer",
+      "use": "Tonal / FAB container label",
+      "fgHex": "#39FED4",
+      "bgHex": "#005141",
+      "ratio": 7.23,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSecondaryContainer",
+      "bg": "secondaryContainer",
+      "use": "Selected chip, drawer item, nav indicator",
+      "fgHex": "#C9E9E2",
+      "bgHex": "#2F4C47",
+      "ratio": 7.23,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSecondary",
+      "bg": "secondary",
+      "use": "Secondary filled",
+      "fgHex": "#183531",
+      "bgHex": "#ADCDC6",
+      "ratio": 7.74,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onTertiaryContainer",
+      "bg": "tertiaryContainer",
+      "use": "Tertiary container",
+      "fgHex": "#C1E8FF",
+      "bgHex": "#214B5F",
+      "ratio": 7.27,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSurface",
+      "bg": "surface",
+      "use": "Body text",
+      "fgHex": "#DEE4E0",
+      "bgHex": "#0F1513",
+      "ratio": 14.32,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSurfaceVariant",
+      "bg": "surface",
+      "use": "Metadata / supporting text",
+      "fgHex": "#BCCAC3",
+      "bgHex": "#0F1513",
+      "ratio": 10.88,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSurface",
+      "bg": "surfaceContainerHigh",
+      "use": "Card / sheet text",
+      "fgHex": "#DEE4E0",
+      "bgHex": "#252B29",
+      "ratio": 11.18,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSurfaceVariant",
+      "bg": "surfaceContainerHighest",
+      "use": "Filled field / search text",
+      "fgHex": "#BCCAC3",
+      "bgHex": "#303634",
+      "ratio": 7.27,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "primary",
+      "bg": "surface",
+      "use": "Switch, radio, checkbox, cursor, focus vs background",
+      "fgHex": "#27F5CC",
+      "bgHex": "#0F1513",
+      "ratio": 13.21,
+      "min": 3,
+      "pass": true
+    },
+    {
+      "fg": "primary",
+      "bg": "surfaceContainerHigh",
+      "use": "Selection controls on cards / sheets",
+      "fgHex": "#27F5CC",
+      "bgHex": "#252B29",
+      "ratio": 10.31,
+      "min": 3,
+      "pass": true
+    },
+    {
+      "fg": "primary",
+      "bg": "surfaceContainer",
+      "use": "Primary text buttons on containers",
+      "fgHex": "#27F5CC",
+      "bgHex": "#1B211F",
+      "ratio": 11.7,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "outline",
+      "bg": "surface",
+      "use": "Outlined field / unchecked control border",
+      "fgHex": "#86948E",
+      "bgHex": "#0F1513",
+      "ratio": 5.84,
+      "min": 3,
+      "pass": true
+    },
+    {
+      "fg": "outline",
+      "bg": "surfaceContainerHigh",
+      "use": "Outlined field border on sheets",
+      "fgHex": "#86948E",
+      "bgHex": "#252B29",
+      "ratio": 4.56,
+      "min": 3,
+      "pass": true
+    },
+    {
+      "fg": "error",
+      "bg": "surface",
+      "use": "Error text",
+      "fgHex": "#FFB4AB",
+      "bgHex": "#0F1513",
+      "ratio": 10.88,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onError",
+      "bg": "error",
+      "use": "Error filled",
+      "fgHex": "#690005",
+      "bgHex": "#FFB4AB",
+      "ratio": 7.72,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onErrorContainer",
+      "bg": "errorContainer",
+      "use": "Error container",
+      "fgHex": "#FFDAD6",
+      "bgHex": "#93000A",
+      "ratio": 7.24,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "inverseOnSurface",
+      "bg": "inverseSurface",
+      "use": "Inverse surface text",
+      "fgHex": "#2B322F",
+      "bgHex": "#DEE4E0",
+      "ratio": 10.17,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "secondary",
+      "bg": "surface",
+      "use": "Secondary indicators",
+      "fgHex": "#ADCDC6",
+      "bgHex": "#0F1513",
+      "ratio": 10.84,
+      "min": 3,
+      "pass": true
+    },
+    {
+      "fg": "tertiary",
+      "bg": "surface",
+      "use": "Tertiary accents",
+      "fgHex": "#A3CCE4",
+      "bgHex": "#0F1513",
+      "ratio": 10.83,
+      "min": 3,
+      "pass": true
+    }
+  ],
+  "amoled": [
+    {
+      "fg": "onPrimary",
+      "bg": "primary",
+      "use": "Filled button / FAB label",
+      "fgHex": "#00382C",
+      "bgHex": "#27F5CC",
+      "ratio": 9.38,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onPrimaryContainer",
+      "bg": "primaryContainer",
+      "use": "Tonal / FAB container label",
+      "fgHex": "#39FED4",
+      "bgHex": "#005141",
+      "ratio": 7.23,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSecondaryContainer",
+      "bg": "secondaryContainer",
+      "use": "Selected chip, drawer item, nav indicator",
+      "fgHex": "#C9E9E2",
+      "bgHex": "#2F4C47",
+      "ratio": 7.23,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSecondary",
+      "bg": "secondary",
+      "use": "Secondary filled",
+      "fgHex": "#183531",
+      "bgHex": "#ADCDC6",
+      "ratio": 7.74,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onTertiaryContainer",
+      "bg": "tertiaryContainer",
+      "use": "Tertiary container",
+      "fgHex": "#C1E8FF",
+      "bgHex": "#214B5F",
+      "ratio": 7.27,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSurface",
+      "bg": "surface",
+      "use": "Body text",
+      "fgHex": "#DEE4E0",
+      "bgHex": "#000000",
+      "ratio": 16.28,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSurfaceVariant",
+      "bg": "surface",
+      "use": "Metadata / supporting text",
+      "fgHex": "#BCCAC3",
+      "bgHex": "#000000",
+      "ratio": 12.37,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSurface",
+      "bg": "surfaceContainerHigh",
+      "use": "Card / sheet text",
+      "fgHex": "#DEE4E0",
+      "bgHex": "#1F2523",
+      "ratio": 12.08,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onSurfaceVariant",
+      "bg": "surfaceContainerHighest",
+      "use": "Filled field / search text",
+      "fgHex": "#BCCAC3",
+      "bgHex": "#303634",
+      "ratio": 7.27,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "primary",
+      "bg": "surface",
+      "use": "Switch, radio, checkbox, cursor, focus vs background",
+      "fgHex": "#27F5CC",
+      "bgHex": "#000000",
+      "ratio": 15.02,
+      "min": 3,
+      "pass": true
+    },
+    {
+      "fg": "primary",
+      "bg": "surfaceContainerHigh",
+      "use": "Selection controls on cards / sheets",
+      "fgHex": "#27F5CC",
+      "bgHex": "#1F2523",
+      "ratio": 11.15,
+      "min": 3,
+      "pass": true
+    },
+    {
+      "fg": "primary",
+      "bg": "surfaceContainer",
+      "use": "Primary text buttons on containers",
+      "fgHex": "#27F5CC",
+      "bgHex": "#131716",
+      "ratio": 12.93,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "outline",
+      "bg": "surface",
+      "use": "Outlined field / unchecked control border",
+      "fgHex": "#86948E",
+      "bgHex": "#000000",
+      "ratio": 6.64,
+      "min": 3,
+      "pass": true
+    },
+    {
+      "fg": "outline",
+      "bg": "surfaceContainerHigh",
+      "use": "Outlined field border on sheets",
+      "fgHex": "#86948E",
+      "bgHex": "#1F2523",
+      "ratio": 4.93,
+      "min": 3,
+      "pass": true
+    },
+    {
+      "fg": "error",
+      "bg": "surface",
+      "use": "Error text",
+      "fgHex": "#FFB4AB",
+      "bgHex": "#000000",
+      "ratio": 12.37,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onError",
+      "bg": "error",
+      "use": "Error filled",
+      "fgHex": "#690005",
+      "bgHex": "#FFB4AB",
+      "ratio": 7.72,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "onErrorContainer",
+      "bg": "errorContainer",
+      "use": "Error container",
+      "fgHex": "#FFDAD6",
+      "bgHex": "#93000A",
+      "ratio": 7.24,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "inverseOnSurface",
+      "bg": "inverseSurface",
+      "use": "Inverse surface text",
+      "fgHex": "#2B322F",
+      "bgHex": "#DEE4E0",
+      "ratio": 10.17,
+      "min": 4.5,
+      "pass": true
+    },
+    {
+      "fg": "secondary",
+      "bg": "surface",
+      "use": "Secondary indicators",
+      "fgHex": "#ADCDC6",
+      "bgHex": "#000000",
+      "ratio": 12.32,
+      "min": 3,
+      "pass": true
+    },
+    {
+      "fg": "tertiary",
+      "bg": "surface",
+      "use": "Tertiary accents",
+      "fgHex": "#A3CCE4",
+      "bgHex": "#000000",
+      "ratio": 12.31,
+      "min": 3,
+      "pass": true
+    }
+  ]
+}

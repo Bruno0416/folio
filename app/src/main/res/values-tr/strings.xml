@@ -128,12 +128,7 @@
     <string name="settings_theme_light">Açık</string>
     <string name="settings_theme_dark">Koyu</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">Android 12 ve sonrasında kullanılabilir. Seçtiğiniz manuel palet etkin.</string>
-    <string name="settings_palette_label">Manuel palet</string>
-    <string name="palette_indigo">Çivit mavisi</string>
-    <string name="palette_green">Yeşil</string>
-    <string name="palette_rose">Gül</string>
-    <string name="palette_amber">Kehribar</string>
+    <string name="settings_dynamic_color_unavailable">Android 12 ve sonrasında kullanılabilir. Folio renkleri kullanılıyor.</string>
     <string name="settings_layout_label">Düzen</string>
     <string name="settings_density_label">Yoğunluk</string>
     <string name="density_comfortable">Rahat</string>
@@ -156,8 +151,8 @@
     <string name="drawer_application">Uygulama</string>
     <string name="settings_editor_section">Düzenleyici ve tercihler</string>
     <string name="settings_theme_description">Açık, koyu veya sistem</string>
-    <string name="settings_dynamic_color_description">Cihaz renklerini kullan</string>
-    <string name="settings_palette_description">Uygulama rengini seçin</string>
+    <string name="settings_dynamic_color_off">Folio renkleri yerine cihaz renklerini kullan</string>
+    <string name="settings_dynamic_color_on">Renkler cihaz temanıza uyum sağlar</string>
     <string name="settings_layout_description">Notlarınız için ana görünüm</string>
     <string name="settings_density_description">Kartlar arasındaki boşluk</string>
     <string name="settings_editor_text_size_description">Gövde metni ve başlıklar</string>

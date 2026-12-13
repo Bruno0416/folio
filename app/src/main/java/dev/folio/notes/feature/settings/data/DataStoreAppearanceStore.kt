@@ -14,7 +14,6 @@ import dev.folio.notes.core.model.AppearanceSettings
 import dev.folio.notes.core.model.ContentDensity
 import dev.folio.notes.core.model.EditorTextSize
 import dev.folio.notes.core.model.LibraryLayoutMode
-import dev.folio.notes.core.model.ManualPalette
 import dev.folio.notes.core.model.ThemeMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -82,12 +81,6 @@ class DataStoreAppearanceStore(
         }
     }
 
-    override suspend fun setManualPalette(palette: ManualPalette) {
-        updatePreferences { prefs ->
-            prefs[Keys.MANUAL_PALETTE] = palette.name
-        }
-    }
-
     override suspend fun setLayoutMode(mode: LibraryLayoutMode) {
         updatePreferences { prefs ->
             prefs[Keys.LAYOUT_MODE] = mode.name
@@ -119,7 +112,6 @@ class DataStoreAppearanceStore(
             prefs.remove(Keys.FONT)
             prefs.remove(Keys.THEME_MODE)
             prefs.remove(Keys.USE_DYNAMIC_COLOR)
-            prefs.remove(Keys.MANUAL_PALETTE)
             prefs.remove(Keys.LAYOUT_MODE)
             prefs.remove(Keys.DENSITY)
             prefs.remove(Keys.EDITOR_TEXT_SIZE)
@@ -156,7 +148,12 @@ class DataStoreAppearanceStore(
         transform: (androidx.datastore.preferences.core.MutablePreferences) -> Unit,
     ) {
         try {
-            val updated = dataStore.edit(transform)
+            val updated = dataStore.edit { prefs ->
+                // Folio 0.4.0 replaced the manual palettes with one official theme. The stale
+                // choice is ignored on read and dropped on the next write.
+                prefs.remove(Keys.LEGACY_MANUAL_PALETTE)
+                transform(prefs)
+            }
             _settings.value = updated.toAppearanceSettings()
             _loadError.value = null
             _isLoaded.value = true
@@ -175,7 +172,6 @@ class DataStoreAppearanceStore(
             font = parseEnum(this[Keys.FONT], defaults.font),
             themeMode = parseEnum(this[Keys.THEME_MODE], defaults.themeMode),
             useDynamicColor = this[Keys.USE_DYNAMIC_COLOR] ?: defaults.useDynamicColor,
-            manualPalette = parseEnum(this[Keys.MANUAL_PALETTE], defaults.manualPalette),
             layoutMode = parseEnum(this[Keys.LAYOUT_MODE], defaults.layoutMode),
             density = parseEnum(this[Keys.DENSITY], defaults.density),
             editorTextSize = parseEnum(this[Keys.EDITOR_TEXT_SIZE], defaults.editorTextSize),
@@ -191,7 +187,9 @@ class DataStoreAppearanceStore(
         val FONT = stringPreferencesKey("font")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val USE_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
-        val MANUAL_PALETTE = stringPreferencesKey("manual_palette")
+
+        /** Written by Folio 0.3.x and earlier; never read. */
+        val LEGACY_MANUAL_PALETTE = stringPreferencesKey("manual_palette")
         val LAYOUT_MODE = stringPreferencesKey("layout_mode")
         val DENSITY = stringPreferencesKey("density")
         val EDITOR_TEXT_SIZE = stringPreferencesKey("editor_text_size")

@@ -18,7 +18,6 @@ import dev.folio.notes.core.model.FolderWithCount
 import dev.folio.notes.core.model.LibraryContentState
 import dev.folio.notes.core.model.LibraryLayoutMode
 import dev.folio.notes.core.model.LocalDateTimeResolution
-import dev.folio.notes.core.model.ManualPalette
 import dev.folio.notes.core.model.Note
 import dev.folio.notes.core.model.NoteScope
 import dev.folio.notes.core.model.NoteSummary
@@ -322,7 +321,6 @@ class LibraryViewModelTest {
         override suspend fun setFont(font: AppFont) { _settings.value = _settings.value.copy(font = font) }
         override suspend fun setThemeMode(mode: ThemeMode) { _settings.value = _settings.value.copy(themeMode = mode) }
         override suspend fun setUseDynamicColor(enabled: Boolean) { _settings.value = _settings.value.copy(useDynamicColor = enabled) }
-        override suspend fun setManualPalette(palette: ManualPalette) { _settings.value = _settings.value.copy(manualPalette = palette) }
         override suspend fun setLayoutMode(mode: LibraryLayoutMode) { _settings.value = _settings.value.copy(layoutMode = mode) }
         override suspend fun setDensity(density: ContentDensity) { _settings.value = _settings.value.copy(density = density) }
         override suspend fun setEditorTextSize(size: EditorTextSize) { _settings.value = _settings.value.copy(editorTextSize = size) }

@@ -127,12 +127,7 @@
     <string name="settings_theme_light">สว่าง</string>
     <string name="settings_theme_dark">มืด</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">ใช้ได้บน Android 12 ขึ้นไป ขณะนี้ใช้จานสีที่คุณเลือกเอง</string>
-    <string name="settings_palette_label">จานสีกำหนดเอง</string>
-    <string name="palette_indigo">น้ำเงินคราม</string>
-    <string name="palette_green">เขียว</string>
-    <string name="palette_rose">ชมพูกุหลาบ</string>
-    <string name="palette_amber">เหลืองอำพัน</string>
+    <string name="settings_dynamic_color_unavailable">ใช้ได้บน Android 12 ขึ้นไป ขณะนี้ใช้สีของ Folio</string>
     <string name="settings_layout_label">เลย์เอาต์</string>
     <string name="settings_density_label">ความหนาแน่น</string>
     <string name="density_comfortable">สบายตา</string>
@@ -154,8 +149,8 @@
     <string name="drawer_application">แอป</string>
     <string name="settings_editor_section">ตัวแก้ไขและค่ากำหนด</string>
     <string name="settings_theme_description">สว่าง มืด หรือตามระบบ</string>
-    <string name="settings_dynamic_color_description">ใช้สีของอุปกรณ์</string>
-    <string name="settings_palette_description">เลือกสีของแอป</string>
+    <string name="settings_dynamic_color_off">ใช้สีของอุปกรณ์แทนสีของ Folio</string>
+    <string name="settings_dynamic_color_on">สีจะปรับตามธีมของอุปกรณ์</string>
     <string name="settings_layout_description">มุมมองหลักของโน้ต</string>
     <string name="settings_density_description">ระยะห่างระหว่างการ์ด</string>
     <string name="settings_editor_text_size_description">เนื้อหาและหัวข้อ</string>

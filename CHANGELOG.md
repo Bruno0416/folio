@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — Brand identity round 1 (proposal, pending approval)
+
+- Folio has an official aqua theme built from the brand colour `#27F5CC`, with complete light, dark and AMOLED colour roles.
+- Material You stays available as a switch under Appearance. It is off for new installs, and an explicit earlier choice is kept.
+- The indigo, green, rose and amber palettes were removed. A previously chosen palette now shows the official theme. Brightness, AMOLED and the other preferences are kept.
+- New launcher icon with a themed (monochrome) layer.
+
 ## 0.3.3 — Local review
 
 - **Reduce motion** now makes a clear difference, and it applies at once without restarting Folio:

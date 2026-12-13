@@ -50,7 +50,6 @@ import dev.folio.notes.core.model.AppearanceSettings
 import dev.folio.notes.core.model.ContentDensity
 import dev.folio.notes.core.model.EditorTextSize
 import dev.folio.notes.core.model.LibraryLayoutMode
-import dev.folio.notes.core.model.ManualPalette
 import dev.folio.notes.core.model.ThemeMode
 import dev.folio.notes.design.LocalFolioSpacing
 import dev.folio.notes.design.AppHaptic
@@ -170,23 +169,18 @@ fun SettingsScreen(
                 val dynamicActive = dynamicSupported && settings.useDynamicColor
                 SettingsListItem(
                     title = stringResource(R.string.settings_dynamic_color_title),
-                    supporting = if (dynamicSupported) stringResource(R.string.settings_dynamic_color_description) else stringResource(R.string.settings_dynamic_color_unavailable),
+                    supporting = stringResource(
+                        when {
+                            !dynamicSupported -> R.string.settings_dynamic_color_unavailable
+                            dynamicActive -> R.string.settings_dynamic_color_on
+                            else -> R.string.settings_dynamic_color_off
+                        },
+                    ),
                     icon = AppIcons.Palette,
                     position = GroupPosition.Middle,
                     enabled = dynamicSupported,
                     checked = dynamicActive,
                     onClick = { scope.launch { appearanceStore.setUseDynamicColor(!dynamicActive) } },
-                )
-                PreferenceChoice(
-                    title = stringResource(R.string.settings_palette_label),
-                    description = stringResource(R.string.settings_palette_description),
-                    icon = AppIcons.Palette,
-                    selected = settings.manualPalette,
-                    options = ManualPalette.entries,
-                    labels = listOf(R.string.palette_indigo, R.string.palette_green, R.string.palette_rose, R.string.palette_amber),
-                    position = GroupPosition.Middle,
-                    enabled = !dynamicActive,
-                    onSelect = { scope.launch { appearanceStore.setManualPalette(it) } },
                 )
                 PreferenceChoice(
                     title = stringResource(R.string.settings_font),

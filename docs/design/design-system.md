@@ -65,6 +65,10 @@ AMOLED is the dark scheme with these changes:
 
 - background, surface, `surfaceDim` and `surfaceContainerLowest` are true black (`0xFF000000`);
 - the low, default and high containers are blended towards black, so that they still form ordered tonal steps;
-- accents, the highest container and Material You or manual palettes are unchanged.
+- accents, the highest container and Material You or the official Folio theme are unchanged.
 
 The window background is stored in a small preference (`WindowBackgroundHint`) so the next cold start draws the right colour before Compose runs, with no white or grey flash.
+
+## Official colour identity (0.4.0 proposal)
+
+Folio has one official theme, derived from the brand seed `#27F5CC` and defined only in `design/FolioColors.kt` (`FolioBrandColors`). Material You is the single alternative colour source. Manual palettes were removed. AMOLED applies `toAmoled()` to either source. The roles, the generator and the measured contrast are in `branding/colors`, and the rationale is in `branding/guidelines/visual-identity.md`. Composables read `MaterialTheme.colorScheme` only.

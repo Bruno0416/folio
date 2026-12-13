@@ -128,12 +128,7 @@
     <string name="settings_theme_light">Hell</string>
     <string name="settings_theme_dark">Dunkel</string>
     <string name="settings_dynamic_color_title">Material You</string>
-    <string name="settings_dynamic_color_unavailable">Ab Android 12 verfügbar. Deine gewählte manuelle Palette ist aktiv.</string>
-    <string name="settings_palette_label">Manuelle Palette</string>
-    <string name="palette_indigo">Indigo</string>
-    <string name="palette_green">Grün</string>
-    <string name="palette_rose">Rosé</string>
-    <string name="palette_amber">Bernstein</string>
+    <string name="settings_dynamic_color_unavailable">Ab Android 12 verfügbar. Folio-Farben werden verwendet.</string>
     <string name="settings_layout_label">Layout</string>
     <string name="settings_density_label">Dichte</string>
     <string name="density_comfortable">Komfortabel</string>
@@ -156,8 +151,8 @@
     <string name="drawer_application">App</string>
     <string name="settings_editor_section">Editor und Einstellungen</string>
     <string name="settings_theme_description">Hell, dunkel oder System</string>
-    <string name="settings_dynamic_color_description">Gerätefarben verwenden</string>
-    <string name="settings_palette_description">App-Farbe auswählen</string>
+    <string name="settings_dynamic_color_off">Gerätefarben statt Folio-Farben verwenden</string>
+    <string name="settings_dynamic_color_on">Die Farben passen sich deinem Gerätedesign an</string>
     <string name="settings_layout_description">Hauptansicht für deine Notizen</string>
     <string name="settings_density_description">Abstand zwischen Karten</string>
     <string name="settings_editor_text_size_description">Fließtext und Überschriften</string>
