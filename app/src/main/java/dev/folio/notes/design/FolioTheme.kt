@@ -15,8 +15,14 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalHapticFeedback
+import io.github.bruno0416.motion.LocalReducedMotion
+import io.github.bruno0416.motion.rememberReducedMotion
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -154,7 +160,7 @@ fun isDarkThemeFor(themeMode: ThemeMode, systemInDarkTheme: Boolean): Boolean =
     when (themeMode) {
         ThemeMode.SYSTEM -> systemInDarkTheme
         ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
+        ThemeMode.DARK, ThemeMode.AMOLED -> true
     }
 
 fun supportsDynamicColor(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -165,12 +171,32 @@ fun resolveFolioColorScheme(
     darkTheme: Boolean,
 ): ColorScheme {
     val context = LocalContext.current
-    return if (settings.useDynamicColor && supportsDynamicColor()) {
+    val scheme = if (settings.useDynamicColor && supportsDynamicColor()) {
         if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else {
         FolioPalettes.colorSchemeFor(settings.manualPalette, darkTheme)
     }
+    return if (settings.themeMode == ThemeMode.AMOLED) scheme.toAmoled() else scheme
 }
+
+/** True black used by AMOLED backgrounds. */
+val AmoledBlack = Color(0xFF000000)
+
+/**
+ * Converts a dark scheme, dynamic or manual, into its AMOLED variant. Primary backgrounds become
+ * true black, while containers keep a reduced tonal step above black so cards, sheets, menus and
+ * fields remain distinguishable. Accent and content roles are preserved, so contrast stays that
+ * of the source dark scheme or higher.
+ */
+fun ColorScheme.toAmoled(): ColorScheme = copy(
+    background = AmoledBlack,
+    surface = AmoledBlack,
+    surfaceDim = AmoledBlack,
+    surfaceContainerLowest = AmoledBlack,
+    surfaceContainerLow = lerp(surfaceContainerLow, AmoledBlack, 0.45f),
+    surfaceContainer = lerp(surfaceContainer, AmoledBlack, 0.3f),
+    surfaceContainerHigh = lerp(surfaceContainerHigh, AmoledBlack, 0.15f),
+)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -182,11 +208,25 @@ fun FolioTheme(
     val darkTheme = isDarkThemeFor(settings.themeMode, systemDark)
     val colorScheme = resolveFolioColorScheme(settings, darkTheme)
     val spacing = spacingForDensity(settings.density)
+    val motionMode = MotionMode.resolve(
+        userReduceMotion = settings.reduceMotion,
+        animatorDurationScale = if (rememberReducedMotion()) 0f else 1f,
+    )
+    val (haptics, hapticsEnabled) = rememberFolioHaptics(settings.hapticsEnabled)
+    val platformHaptics = LocalHapticFeedback.current
+    val gatedHaptics = remember(platformHaptics) { GatedHapticFeedback(platformHaptics, hapticsEnabled) }
 
-    CompositionLocalProvider(LocalFolioSpacing provides spacing) {
+    CompositionLocalProvider(
+        LocalFolioSpacing provides spacing,
+        LocalMotionMode provides motionMode,
+        LocalReducedMotion provides motionMode.reduced,
+        LocalFolioHaptics provides haptics,
+        LocalHapticFeedback provides gatedHaptics,
+    ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
-            motionScheme = MotionScheme.expressive(),
+            // Reduced motion keeps Material components responsive but removes spring overshoot.
+            motionScheme = if (motionMode == MotionMode.Expressive) MotionScheme.expressive() else MotionScheme.standard(),
             shapes = FolioShapes,
             typography = if (settings.font == AppFont.SYSTEM) systemTypography else FolioTypography,
             content = content,

@@ -14,6 +14,10 @@ class FolioApplication : Application(), ReminderServiceEntryPoint {
     override val reminderService: ReminderService
         get() = container.reminderService
 
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(AppLocales.wrap(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)

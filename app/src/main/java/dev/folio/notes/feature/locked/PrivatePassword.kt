@@ -19,7 +19,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.folio.notes.R
 import dev.folio.notes.design.AppIcons
-import dev.folio.notes.design.ExpressiveSheetAction
+import androidx.biometric.BiometricManager
+import dev.folio.notes.design.GroupPosition
+import dev.folio.notes.design.FolioTextField
+import dev.folio.notes.design.FolioTextFieldVariant
+import dev.folio.notes.design.LocalFolioSpacing
+import dev.folio.notes.design.SettingsGroup
+import dev.folio.notes.design.SettingsListItem
+import dev.folio.notes.design.SettingsSectionHeader
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -60,10 +67,12 @@ internal fun LegacyPasswordForm(busy: Boolean, submit: (CharArray) -> Unit) {
     var value by remember { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().imePadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(value, { value = it }, Modifier.fillMaxWidth(), singleLine = true,
+        FolioTextField(value, { value = it }, Modifier.fillMaxWidth(),
+            variant = FolioTextFieldVariant.Outlined,
+            label = stringResource(R.string.private_password),
+            leadingIcon = AppIcons.Key,
             visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-            label = { Text(stringResource(R.string.private_password)) })
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false))
         TextButton(onClick = { visible = !visible }) { Text(stringResource(if (visible) R.string.private_hide else R.string.private_reveal)) }
         Button(enabled = !busy && value.isNotEmpty(), onClick = {
             val password = value.toCharArray()
@@ -75,22 +84,40 @@ internal fun LegacyPasswordForm(busy: Boolean, submit: (CharArray) -> Unit) {
 }
 
 @Composable
-internal fun PrivateSecurity(legacy: Boolean, bio: Boolean, available: Boolean, onAction: (CredentialTask) -> Unit) {
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(stringResource(R.string.pin_access), Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.titleSmall)
-        ExpressiveSheetAction(
-            stringResource(if (legacy) R.string.pin_switch else R.string.pin_change), AppIcons.Lock, 0, 2,
-            onClick = { onAction(if (legacy) CredentialTask.Migrate else CredentialTask.Change) },
-        )
-        val bioLabel = stringResource(if (bio) R.string.private_bio_off else R.string.private_biometric)
-        if (available || bio) {
-            ExpressiveSheetAction(bioLabel, AppIcons.LockRegular, 1, 2,
-                onClick = { onAction(if (bio) CredentialTask.DisableBiometrics else CredentialTask.EnableBiometrics) })
-        } else {
-            SegmentedListItem(onClick = {}, enabled = false, shapes = ListItemDefaults.segmentedShapes(1, 2),
-                leadingContent = { Icon(AppIcons.LockRegular, null) },
-                supportingContent = { Text(stringResource(R.string.pin_bio_unavailable)) }) { Text(bioLabel) }
+internal fun PrivateSecurity(legacy: Boolean, bio: Boolean, availability: Int, onAction: (CredentialTask) -> Unit) {
+    val available = availability == BiometricManager.BIOMETRIC_SUCCESS
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(LocalFolioSpacing.current.sectionHeaderToContent),
+    ) {
+        SettingsSectionHeader(stringResource(R.string.pin_access), first = true)
+        SettingsGroup {
+            SettingsListItem(
+                title = stringResource(if (legacy) R.string.pin_switch else R.string.pin_change),
+                supporting = stringResource(if (legacy) R.string.pin_switch_row_detail else R.string.pin_change_detail),
+                icon = AppIcons.Key,
+                position = GroupPosition.First,
+                onClick = { onAction(if (legacy) CredentialTask.Migrate else CredentialTask.Change) },
+                trailing = { Icon(AppIcons.OpenChoice, null) },
+            )
+            val reason = when {
+                available || bio -> if (bio) R.string.private_bio_row_on else R.string.private_bio_row_off
+                availability == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> R.string.private_bio_none_enrolled
+                availability == BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE -> R.string.private_bio_no_hardware
+                else -> R.string.pin_bio_unavailable
+            }
+            SettingsListItem(
+                title = stringResource(R.string.private_biometric),
+                supporting = stringResource(reason),
+                icon = AppIcons.Biometrics,
+                position = GroupPosition.Last,
+                enabled = available || bio,
+                checked = bio,
+                // The switch changes only after authentication; completion gives the confirmation haptic.
+                toggleHaptics = false,
+                onClick = { onAction(if (bio) CredentialTask.DisableBiometrics else CredentialTask.EnableBiometrics) },
+            )
         }
+        Spacer(Modifier.height(24.dp))
     }
 }

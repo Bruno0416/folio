@@ -1,5 +1,10 @@
 package dev.folio.notes.feature.editor
 
+import dev.folio.notes.design.LocalFolioHaptics
+import dev.folio.notes.design.toggle
+import androidx.compose.animation.animateColorAsState
+import io.github.bruno0416.motion.MotionPreset
+import io.github.bruno0416.motion.rememberMotionSpec
 import dev.folio.notes.design.AppIcons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -44,6 +49,24 @@ fun EditorFormattingToolbar(
     onRedo: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // One haptic per explicit formatting action, however many lines the action transforms.
+    val haptics = LocalFolioHaptics.current
+    val inline: (MarkdownInlineStyle) -> Unit = { style ->
+        val active = when (style) {
+            MarkdownInlineStyle.BOLD -> activeFormatting.isBold
+            MarkdownInlineStyle.ITALIC -> activeFormatting.isItalic
+            MarkdownInlineStyle.STRIKETHROUGH -> activeFormatting.isStrikethrough
+            MarkdownInlineStyle.INLINE_CODE -> activeFormatting.isInlineCode
+        }
+        haptics.toggle(!active)
+        onToggleInlineStyle(style)
+    }
+    val block: (MarkdownBlockType) -> Unit = { type ->
+        val current = activeFormatting.blockType
+        val same = current == type || (type == MarkdownBlockType.CHECKLIST_UNCHECKED && current == MarkdownBlockType.CHECKLIST_CHECKED)
+        haptics.toggle(!same)
+        onSetBlockType(type)
+    }
     var showBlockMenu by remember { mutableStateOf(false) }
     var showMoreMenu by remember { mutableStateOf(false) }
 
@@ -76,7 +99,7 @@ fun EditorFormattingToolbar(
                     selected = activeFormatting.blockType == MarkdownBlockType.PARAGRAPH,
                     onClick = {
                         showBlockMenu = false
-                        onSetBlockType(MarkdownBlockType.PARAGRAPH)
+                        block(MarkdownBlockType.PARAGRAPH)
                     },
                 )
                 FolioMenuItem(
@@ -84,7 +107,7 @@ fun EditorFormattingToolbar(
                     selected = activeFormatting.blockType == MarkdownBlockType.HEADING_1,
                     onClick = {
                         showBlockMenu = false
-                        onSetBlockType(MarkdownBlockType.HEADING_1)
+                        block(MarkdownBlockType.HEADING_1)
                     },
                 )
                 FolioMenuItem(
@@ -92,7 +115,7 @@ fun EditorFormattingToolbar(
                     selected = activeFormatting.blockType == MarkdownBlockType.HEADING_2,
                     onClick = {
                         showBlockMenu = false
-                        onSetBlockType(MarkdownBlockType.HEADING_2)
+                        block(MarkdownBlockType.HEADING_2)
                     },
                 )
                 FolioMenuItem(
@@ -100,7 +123,7 @@ fun EditorFormattingToolbar(
                     selected = activeFormatting.blockType == MarkdownBlockType.HEADING_3,
                     onClick = {
                         showBlockMenu = false
-                        onSetBlockType(MarkdownBlockType.HEADING_3)
+                        block(MarkdownBlockType.HEADING_3)
                     },
                 )
                 FolioMenuItem(
@@ -108,7 +131,7 @@ fun EditorFormattingToolbar(
                     selected = activeFormatting.blockType == MarkdownBlockType.BULLET_LIST,
                     onClick = {
                         showBlockMenu = false
-                        onSetBlockType(MarkdownBlockType.BULLET_LIST)
+                        block(MarkdownBlockType.BULLET_LIST)
                     },
                 )
                 FolioMenuItem(
@@ -116,7 +139,7 @@ fun EditorFormattingToolbar(
                     selected = activeFormatting.blockType == MarkdownBlockType.ORDERED_LIST,
                     onClick = {
                         showBlockMenu = false
-                        onSetBlockType(MarkdownBlockType.ORDERED_LIST)
+                        block(MarkdownBlockType.ORDERED_LIST)
                     },
                 )
                 FolioMenuItem(
@@ -125,7 +148,7 @@ fun EditorFormattingToolbar(
                     selected = activeFormatting.blockType == MarkdownBlockType.QUOTE,
                     onClick = {
                         showBlockMenu = false
-                        onSetBlockType(MarkdownBlockType.QUOTE)
+                        block(MarkdownBlockType.QUOTE)
                     },
                 )
             }
@@ -136,7 +159,7 @@ fun EditorFormattingToolbar(
             icon = AppIcons.FormatBold,
             contentDescription = stringResource(R.string.editor_format_bold),
             isActive = activeFormatting.isBold,
-            onClick = { onToggleInlineStyle(MarkdownInlineStyle.BOLD) },
+            onClick = { inline(MarkdownInlineStyle.BOLD) },
             testTag = EDITOR_TOOLBAR_BOLD_TAG,
         )
 
@@ -145,7 +168,7 @@ fun EditorFormattingToolbar(
             icon = AppIcons.FormatItalic,
             contentDescription = stringResource(R.string.editor_format_italic),
             isActive = activeFormatting.isItalic,
-            onClick = { onToggleInlineStyle(MarkdownInlineStyle.ITALIC) },
+            onClick = { inline(MarkdownInlineStyle.ITALIC) },
             testTag = EDITOR_TOOLBAR_ITALIC_TAG,
         )
 
@@ -154,7 +177,7 @@ fun EditorFormattingToolbar(
             icon = AppIcons.CheckBox,
             contentDescription = stringResource(R.string.editor_format_checklist),
             isActive = isChecklistActive,
-            onClick = { onSetBlockType(MarkdownBlockType.CHECKLIST_UNCHECKED) },
+            onClick = { block(MarkdownBlockType.CHECKLIST_UNCHECKED) },
             testTag = EDITOR_TOOLBAR_CHECKLIST_TAG,
         )
 
@@ -188,7 +211,7 @@ fun EditorFormattingToolbar(
                     selected = activeFormatting.blockType == MarkdownBlockType.HEADING_1,
                     onClick = {
                         showMoreMenu = false
-                        onSetBlockType(MarkdownBlockType.HEADING_1)
+                        block(MarkdownBlockType.HEADING_1)
                     },
                 )
                 FolioMenuItem(
@@ -197,7 +220,7 @@ fun EditorFormattingToolbar(
                     selected = activeFormatting.blockType == MarkdownBlockType.HEADING_2,
                     onClick = {
                         showMoreMenu = false
-                        onSetBlockType(MarkdownBlockType.HEADING_2)
+                        block(MarkdownBlockType.HEADING_2)
                     },
                 )
                 FolioMenuItem(
@@ -206,7 +229,7 @@ fun EditorFormattingToolbar(
                     selected = activeFormatting.blockType == MarkdownBlockType.HEADING_3,
                     onClick = {
                         showMoreMenu = false
-                        onSetBlockType(MarkdownBlockType.HEADING_3)
+                        block(MarkdownBlockType.HEADING_3)
                     },
                 )
                 FolioMenuItem(
@@ -215,7 +238,7 @@ fun EditorFormattingToolbar(
                     selected = activeFormatting.blockType == MarkdownBlockType.BULLET_LIST,
                     onClick = {
                         showMoreMenu = false
-                        onSetBlockType(MarkdownBlockType.BULLET_LIST)
+                        block(MarkdownBlockType.BULLET_LIST)
                     },
                 )
                 FolioMenuItem(
@@ -224,7 +247,7 @@ fun EditorFormattingToolbar(
                     selected = activeFormatting.blockType == MarkdownBlockType.ORDERED_LIST,
                     onClick = {
                         showMoreMenu = false
-                        onSetBlockType(MarkdownBlockType.ORDERED_LIST)
+                        block(MarkdownBlockType.ORDERED_LIST)
                     },
                 )
                 FolioMenuItem(
@@ -233,7 +256,7 @@ fun EditorFormattingToolbar(
                     selected = activeFormatting.blockType == MarkdownBlockType.QUOTE,
                     onClick = {
                         showMoreMenu = false
-                        onSetBlockType(MarkdownBlockType.QUOTE)
+                        block(MarkdownBlockType.QUOTE)
                     },
                 )
                 FolioMenuItem(
@@ -242,7 +265,7 @@ fun EditorFormattingToolbar(
                     selected = activeFormatting.isStrikethrough,
                     onClick = {
                         showMoreMenu = false
-                        onToggleInlineStyle(MarkdownInlineStyle.STRIKETHROUGH)
+                        inline(MarkdownInlineStyle.STRIKETHROUGH)
                     },
                 )
                 FolioMenuItem(
@@ -251,7 +274,7 @@ fun EditorFormattingToolbar(
                     selected = activeFormatting.isInlineCode,
                     onClick = {
                         showMoreMenu = false
-                        onToggleInlineStyle(MarkdownInlineStyle.INLINE_CODE)
+                        inline(MarkdownInlineStyle.INLINE_CODE)
                     },
                 )
                 FolioMenuItem(
@@ -279,8 +302,13 @@ private fun ToolbarFormatButton(
     enabled: Boolean = true,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val containerColor = if (isActive) colorScheme.secondaryContainer else Color.Transparent
-    val contentColor = if (isActive) colorScheme.onSecondaryContainer else colorScheme.onSurfaceVariant
+    val motion = rememberMotionSpec(MotionPreset.Snappy)
+    val containerColor by animateColorAsState(
+        if (isActive) colorScheme.secondaryContainer else colorScheme.secondaryContainer.copy(alpha = 0f), motion.effects(), label = "Format container",
+    )
+    val contentColor by animateColorAsState(
+        if (isActive) colorScheme.onSecondaryContainer else colorScheme.onSurfaceVariant, motion.effects(), label = "Format content",
+    )
 
     IconButton(
         onClick = onClick,

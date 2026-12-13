@@ -56,5 +56,9 @@ interface AppearanceStore {
     suspend fun setLayoutMode(mode: LibraryLayoutMode)
     suspend fun setDensity(density: ContentDensity)
     suspend fun setEditorTextSize(size: EditorTextSize)
+    suspend fun setReduceMotion(enabled: Boolean)
+    suspend fun setHapticsEnabled(enabled: Boolean)
+
+    /** Restores visual preferences only. Accessibility preferences are kept. */
     suspend fun resetAppearance()
 }

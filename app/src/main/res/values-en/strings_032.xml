@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">Accessibility</string>
+    <string name="settings_reduce_motion_title">Reduce motion</string>
+    <string name="settings_reduce_motion_description">Limits animations and transitions in the app</string>
+    <string name="settings_haptics_title">Haptic feedback</string>
+    <string name="settings_haptics_description">Uses gentle vibrations when you interact with controls</string>
+    <string name="settings_language_section">Language</string>
+    <string name="settings_language_title">App language</string>
+    <string name="settings_language_description">Choose the language for menus and messages</string>
+    <string name="settings_language_system">System</string>
+
+    <string name="private_empty_title">No private notes yet</string>
+    <string name="private_empty_detail">Create a private note or lock an existing one to keep it here.</string>
+    <string name="private_trash_empty_detail">Private notes you delete will appear here.</string>
+    <string name="private_nomatch_detail">No private note matches “%1$s”.</string>
+    <string name="private_search_placeholder">Search private notes</string>
+    <string name="private_more_options">More options</string>
+    <string name="private_clear_search">Clear search</string>
+    <string name="private_close_search">Close search</string>
+    <string name="pin_change_detail">Use a new PIN of 4 to 6 digits</string>
+    <string name="pin_switch_row_detail">Replace your password with a PIN for this device</string>
+    <string name="private_bio_row_on">Open your notes with your fingerprint or face</string>
+    <string name="private_bio_row_off">Off. Your PIN still works</string>
+    <string name="private_bio_none_enrolled">Enroll a strong fingerprint or face in Android settings to use it here.</string>
+    <string name="private_bio_no_hardware">This device has no supported strong biometrics.</string>
+</resources>

@@ -4,6 +4,9 @@ enum class ThemeMode {
     SYSTEM,
     LIGHT,
     DARK,
+
+    /** Dark theme whose primary backgrounds are true black for OLED displays. */
+    AMOLED,
 }
 
 enum class ManualPalette {
@@ -39,4 +42,8 @@ data class AppearanceSettings(
     val density: ContentDensity = ContentDensity.COMFORTABLE,
     val editorTextSize: EditorTextSize = EditorTextSize.NORMAL,
     val font: AppFont = AppFont.FOLIO,
+    /** Limits decorative movement in addition to the Android animation scale. Not part of appearance reset. */
+    val reduceMotion: Boolean = false,
+    /** Allows Folio's semantic haptic feedback, subject to the Android touch feedback setting. Not part of appearance reset. */
+    val hapticsEnabled: Boolean = true,
 )

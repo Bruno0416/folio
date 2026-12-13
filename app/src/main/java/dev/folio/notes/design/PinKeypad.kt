@@ -10,10 +10,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.folio.notes.R
@@ -28,11 +26,17 @@ internal fun PinKeypad(
     compact: Boolean,
 ) {
     val focus = remember { FocusRequester() }
-    val haptic = LocalHapticFeedback.current
+    val haptics = LocalFolioHaptics.current
     fun digit(number: Int) {
         if (enabled) {
-            haptic.performHapticFeedback(HapticFeedbackType.KeyboardTap)
+            haptics.perform(AppHaptic.PinInput)
             onDigit(number)
+        }
+    }
+    fun delete() {
+        if (enabled) {
+            haptics.perform(AppHaptic.PinDelete)
+            onDelete()
         }
     }
     LaunchedEffect(Unit) { focus.requestFocus() }
@@ -50,7 +54,7 @@ internal fun PinKeypad(
             if (enabled && key.action == KeyEvent.ACTION_DOWN && key.repeatCount == 0) {
                 when {
                     number != null -> digit(number)
-                    deletion -> onDelete()
+                    deletion -> delete()
                     else -> onContinue?.invoke()
                 }
             }
@@ -67,7 +71,7 @@ internal fun PinKeypad(
                             onClick = { digit(number) }, enabled = enabled,
                             modifier = Modifier.size(cell), shape = CircleShape, contentPadding = PaddingValues(0.dp),
                         ) { Text(number.toString(), style = MaterialTheme.typography.headlineSmall) }
-                        number == -2 -> IconButton(onClick = onDelete, enabled = enabled, modifier = Modifier.size(cell)) {
+                        number == -2 -> IconButton(onClick = ::delete, enabled = enabled, modifier = Modifier.size(cell)) {
                             Icon(AppIcons.ArrowBack, stringResource(R.string.pin_delete_digit))
                         }
                         onBiometric != null -> FilledTonalIconButton(onClick = onBiometric, enabled = enabled, modifier = Modifier.size(cell)) {

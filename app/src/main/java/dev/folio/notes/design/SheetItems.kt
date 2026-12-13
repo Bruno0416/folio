@@ -1,6 +1,6 @@
 package dev.folio.notes.design
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -18,18 +18,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
 @Composable
-private fun SheetIcon(icon: ImageVector, destructive: Boolean = false) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        Modifier.size(36.dp).background(
-            if (destructive) colors.errorContainer else colors.secondaryContainer,
-            RoundedCornerShape(12.dp),
-        ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, null, Modifier.size(20.dp), tint = if (destructive) colors.onErrorContainer else colors.onSecondaryContainer)
-    }
-}
+private fun SheetIcon(icon: ImageVector, destructive: Boolean = false) = SettingsIcon(icon, destructive)
+
+/** Sheet rows share the settings rule: equal horizontal and vertical content padding. */
+private val SheetRowPadding = PaddingValues(SettingsGeometry.ContentPadding)
 
 @Composable
 internal fun ExpressiveRadioListItem(
@@ -47,6 +39,7 @@ internal fun ExpressiveRadioListItem(
         onClick = onSelect,
         shapes = ListItemDefaults.segmentedShapes(index, count),
         modifier = Modifier.heightIn(min = 56.dp),
+        contentPadding = SheetRowPadding,
         enabled = enabled,
         leadingContent = icon?.let { { SheetIcon(it) } },
         supportingContent = supporting?.let { { Text(it) } },
@@ -67,6 +60,7 @@ internal fun ExpressiveSheetAction(
         onClick = onClick,
         shapes = ListItemDefaults.segmentedShapes(index, count),
         modifier = Modifier.heightIn(min = 56.dp),
+        contentPadding = SheetRowPadding,
         leadingContent = { SheetIcon(icon, destructive) },
     ) {
         Text(label, color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)

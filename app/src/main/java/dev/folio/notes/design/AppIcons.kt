@@ -1,5 +1,10 @@
 package dev.folio.notes.design
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
 import io.github.bruno0416.fluent.icons.FluentIcons
 
 internal object AppIcons {
@@ -56,4 +61,42 @@ internal object AppIcons {
     val Undo get() = FluentIcons.Filled.ArrowUndo
     val ViewList get() = FluentIcons.Filled.List
     val Warning get() = FluentIcons.Filled.Warning
+    val Language get() = FluentIcons.Filled.LocalLanguage
+    val Accessibility get() = FluentIcons.Filled.Accessibility
+    val ReduceMotion get() = FluentIcons.Filled.Sparkle
+    val Key get() = FluentIcons.Filled.Key
+    val Biometrics get() = FluentIcons.Filled.ShieldKeyhole
+
+    /**
+     * Phone with vibration marks. The Fluent catalog in use has no vibration glyph, so this filled
+     * 24 dp vector follows Fluent's geometry: 1.5 dp strokes rendered as rounded filled shapes.
+     */
+    val Haptics: ImageVector by lazy {
+        ImageVector.Builder("Haptics", 24.dp, 24.dp, 24f, 24f).apply {
+            path(fill = SolidColor(Color.Black)) {
+                // Phone body: 8 x 16 rounded rectangle centred at x = 12.
+                moveTo(10f, 4f); horizontalLineTo(14f)
+                curveTo(15.1f, 4f, 16f, 4.9f, 16f, 6f); verticalLineTo(18f)
+                curveTo(16f, 19.1f, 15.1f, 20f, 14f, 20f); horizontalLineTo(10f)
+                curveTo(8.9f, 20f, 8f, 19.1f, 8f, 18f); verticalLineTo(6f)
+                curveTo(8f, 4.9f, 8.9f, 4f, 10f, 4f); close()
+            }
+            listOf(5.25f, 18.75f).forEach { x ->
+                path(fill = SolidColor(Color.Black)) {
+                    moveTo(x - 0.75f, 8.75f); curveTo(x - 0.75f, 8.34f, x - 0.41f, 8f, x, 8f)
+                    curveTo(x + 0.41f, 8f, x + 0.75f, 8.34f, x + 0.75f, 8.75f); verticalLineTo(15.25f)
+                    curveTo(x + 0.75f, 15.66f, x + 0.41f, 16f, x, 16f); curveTo(x - 0.41f, 16f, x - 0.75f, 15.66f, x - 0.75f, 15.25f)
+                    close()
+                }
+            }
+            listOf(2.25f, 21.75f).forEach { x ->
+                path(fill = SolidColor(Color.Black)) {
+                    moveTo(x - 0.75f, 10.75f); curveTo(x - 0.75f, 10.34f, x - 0.41f, 10f, x, 10f)
+                    curveTo(x + 0.41f, 10f, x + 0.75f, 10.34f, x + 0.75f, 10.75f); verticalLineTo(13.25f)
+                    curveTo(x + 0.75f, 13.66f, x + 0.41f, 14f, x, 14f); curveTo(x - 0.41f, 14f, x - 0.75f, 13.66f, x - 0.75f, 13.25f)
+                    close()
+                }
+            }
+        }.build()
+    }
 }

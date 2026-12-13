@@ -53,6 +53,30 @@ class DataStoreAppearanceStoreTest {
     }
 
     @Test
+    fun accessibilityPreferencesPersistAndSurviveAppearanceReset() = runTest(UnconfinedTestDispatcher()) {
+        val file = File(tempFolder.newFolder(), "appearance_access.preferences_pb")
+        val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file })
+        val store = DataStoreAppearanceStore(dataStore = dataStore, scope = backgroundScope)
+        withTimeout(5_000L) { store.isLoaded.first { it } }
+        assertFalse(store.settings.value.reduceMotion)
+        assertTrue(store.settings.value.hapticsEnabled)
+
+        store.setThemeMode(ThemeMode.AMOLED)
+        store.setReduceMotion(true)
+        store.setHapticsEnabled(false)
+        val restarted = DataStoreAppearanceStore(dataStore = dataStore, scope = backgroundScope)
+        withTimeout(5_000L) { restarted.isLoaded.first { it } }
+        assertEquals(ThemeMode.AMOLED, restarted.settings.value.themeMode)
+        assertTrue(restarted.settings.value.reduceMotion)
+        assertFalse(restarted.settings.value.hapticsEnabled)
+
+        store.resetAppearance()
+        assertEquals(ThemeMode.SYSTEM, store.settings.value.themeMode)
+        assertTrue(store.settings.value.reduceMotion)
+        assertFalse(store.settings.value.hapticsEnabled)
+    }
+
+    @Test
     fun updatesPersistAndResetRestoresDefaults() = runTest(UnconfinedTestDispatcher()) {
         val file = File(tempFolder.newFolder(), "appearance_updates.preferences_pb")
         val dataStore = PreferenceDataStoreFactory.create(

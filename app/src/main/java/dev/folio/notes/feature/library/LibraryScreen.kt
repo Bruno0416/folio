@@ -121,6 +121,11 @@ import dev.folio.notes.design.FolioEmptyState
 import dev.folio.notes.design.FolioLoadingState
 import dev.folio.notes.design.LocalFolioSpacing
 import dev.folio.notes.design.SegmentedOption
+import dev.folio.notes.design.NoteCard
+import dev.folio.notes.design.LocalFolioHaptics
+import dev.folio.notes.design.selection
+import dev.folio.notes.design.FolioSearchTopBar
+import dev.folio.notes.design.NoteCardContent
 import kotlinx.coroutines.launch
 
 private sealed interface LibraryRowItem {
@@ -154,6 +159,7 @@ fun LibraryScreen(
 ) {
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
+    val haptics = LocalFolioHaptics.current
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
     val currentScope by viewModel.currentScope.collectAsStateWithLifecycle()
@@ -276,6 +282,7 @@ fun LibraryScreen(
                 counts = viewModel.counts.collectAsStateWithLifecycle().value,
                 folders = folders,
                 onSelectScope = { selected ->
+                    haptics.selection(currentScope, selected)
                     viewModel.selectScope(selected)
                     scope.launch { drawerState.close() }
                 },
@@ -430,7 +437,16 @@ fun LibraryScreen(
                     }
                 }
 
-                when (val state = contentState) {
+                // Fade through when the scope, layout or kind of content changes. Item changes within the
+                // same content keep their per-item placement animation instead of a full transition.
+                AnimatedContent(
+                    targetState = contentState,
+                    contentKey = { Triple(currentScope, appearanceSettings.layoutMode, it::class) },
+                    transitionSpec = { MotionNavigation.fadeThrough(motion.reducedMotion) },
+                    label = "Library content",
+                    modifier = Modifier.weight(1f),
+                ) { animatedState ->
+                when (val state = animatedState) {
                     LibraryContentState.InitialLoading -> {
                         FolioLoadingState(modifier = Modifier.fillMaxSize())
                     }
@@ -526,6 +542,7 @@ fun LibraryScreen(
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
+                }
                 }
             }
         }
@@ -862,7 +879,6 @@ private fun LibrarySectionHeader(
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun NoteGridCard(
     note: NoteSummary,
@@ -871,90 +887,8 @@ private fun NoteGridCard(
     onClick: () -> Unit,
     onOpenActions: () -> Unit,
     modifier: Modifier = Modifier,
-) {
-    val spacing = LocalFolioSpacing.current
-    val (displayTitle, previewBody) = remember(note.title, note.previewText) {
-        note.displayTitleAndPreview()
-    }
-    val containerColor = if (note.isPinned && !note.isTrashed) {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
+) = LibraryNoteCard(note, showFolderChip, clock, list = false, onClick, onOpenActions, modifier)
 
-    Surface(
-        color = containerColor,
-        shape = RoundedCornerShape(spacing.cardRadius),
-        modifier = modifier
-            .fillMaxWidth()
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = onOpenActions,
-            ),
-    ) {
-        Column(
-            modifier = Modifier.padding(
-                start = spacing.cardPaddingHorizontal,
-                end = 6.dp,
-                top = spacing.cardPaddingVertical,
-                bottom = spacing.cardPaddingVertical,
-            ),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            NoteStatusIcons(note)
-            Row(
-                verticalAlignment = Alignment.Top,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = displayTitle ?: stringResource(R.string.note_untitled),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (displayTitle != null) {
-                        MaterialTheme.colorScheme.onSurface
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(top = 4.dp),
-                )
-                IconButton(
-                    onClick = onOpenActions,
-                    modifier = Modifier.size(48.dp),
-                ) {
-                    Icon(
-                        imageVector = AppIcons.MoreVert,
-                        contentDescription = stringResource(R.string.cd_note_actions),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-
-            if (previewBody.isNotBlank()) {
-                Text(
-                    text = previewBody,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(end = 10.dp),
-                )
-            }
-
-            NoteIndicatorsRow(
-                note = note,
-                showFolderChip = showFolderChip,
-                clock = clock,
-                modifier = Modifier.padding(end = 10.dp, top = 2.dp),
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun NoteListRowCard(
     note: NoteSummary,
@@ -963,116 +897,39 @@ private fun NoteListRowCard(
     onClick: () -> Unit,
     onOpenActions: () -> Unit,
     modifier: Modifier = Modifier,
-) {
-    val spacing = LocalFolioSpacing.current
-    val (displayTitle, previewBody) = remember(note.title, note.previewText) {
-        note.displayTitleAndPreview()
-    }
-    val containerColor = if (note.isPinned && !note.isTrashed) {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
-
-    Surface(
-        color = containerColor,
-        shape = RoundedCornerShape(spacing.cardRadius),
-        modifier = modifier
-            .fillMaxWidth()
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = onOpenActions,
-            ),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    start = spacing.cardPaddingHorizontal,
-                    end = 4.dp,
-                    top = spacing.listRowPaddingVertical,
-                    bottom = spacing.listRowPaddingVertical,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        modifier = Modifier.weight(1f),
-                        text = displayTitle ?: stringResource(R.string.note_untitled),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = if (displayTitle != null) {
-                            MaterialTheme.colorScheme.onSurface
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    NoteStatusIcons(note)
-                }
-                if (previewBody.isNotBlank()) {
-                    val compactListPreview = remember(previewBody) {
-                        previewBody.lineSequence()
-                            .map { it.trim() }
-                            .filter { it.isNotEmpty() }
-                            .joinToString(" · ")
-                    }
-                    Text(
-                        text = compactListPreview,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                NoteIndicatorsRow(
-                    note = note,
-                    showFolderChip = showFolderChip,
-                    clock = clock,
-                )
-            }
-
-            IconButton(
-                onClick = onOpenActions,
-                modifier = Modifier.size(48.dp),
-            ) {
-                Icon(
-                    imageVector = AppIcons.MoreVert,
-                    contentDescription = stringResource(R.string.cd_note_actions),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
+) = LibraryNoteCard(note, showFolderChip, clock, list = true, onClick, onOpenActions, modifier)
 
 @Composable
-private fun NoteStatusIcons(note: NoteSummary) {
-    if ((!note.isPinned || note.isTrashed) && !note.isFavorite) return
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (note.isPinned && !note.isTrashed) {
-            Icon(
-                imageVector = AppIcons.PushPin,
-                contentDescription = stringResource(R.string.cd_note_pinned),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(14.dp),
-            )
-        }
-        if (note.isFavorite) {
-            Icon(
-                imageVector = AppIcons.Star,
-                contentDescription = stringResource(R.string.cd_note_favorite),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(14.dp),
-            )
-        }
+private fun LibraryNoteCard(
+    note: NoteSummary,
+    showFolderChip: Boolean,
+    clock: FolioClock,
+    list: Boolean,
+    onClick: () -> Unit,
+    onOpenActions: () -> Unit,
+    modifier: Modifier,
+) {
+    val content = remember(note.title, note.previewText, note.isPinned, note.isTrashed, note.isFavorite, list) {
+        val (title, preview) = note.displayTitleAndPreview()
+        val body = if (list) {
+            preview.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" · ")
+        } else preview
+        NoteCardContent(title, body, pinned = note.isPinned && !note.isTrashed, favorite = note.isFavorite)
     }
+    NoteCard(
+        content = content,
+        list = list,
+        onClick = onClick,
+        onOpenActions = onOpenActions,
+        modifier = modifier,
+        footer = if (hasIndicators(note, showFolderChip)) {
+            { NoteIndicatorsRow(note = note, showFolderChip = showFolderChip, clock = clock) }
+        } else null,
+    )
 }
+
+private fun hasIndicators(note: NoteSummary, showFolderChip: Boolean): Boolean =
+    note.totalTasks > 0 || note.reminder != null || (showFolderChip && note.folderName != null)
 
 @Composable
 private fun NoteIndicatorsRow(
@@ -1081,11 +938,7 @@ private fun NoteIndicatorsRow(
     clock: FolioClock,
     modifier: Modifier = Modifier,
 ) {
-    val hasIndicators = note.totalTasks > 0 ||
-        note.reminder != null ||
-        (showFolderChip && note.folderName != null)
-
-    if (!hasIndicators) return
+    if (!hasIndicators(note, showFolderChip)) return
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -1192,65 +1045,14 @@ private fun LibrarySearchTopBar(
     onClear: () -> Unit,
     onClose: () -> Unit,
 ) {
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-    }
-
-    TopAppBar(
-        navigationIcon = {
-            IconButton(onClick = onClose) {
-                Icon(
-                    imageVector = AppIcons.ArrowBack,
-                    contentDescription = stringResource(R.string.cd_back),
-                )
-            }
-        },
-        title = {
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                if (query.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.search_placeholder, scopeTitle),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                BasicTextField(
-                    value = query,
-                    onValueChange = onQueryChange,
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(
-                        color = MaterialTheme.colorScheme.onSurface,
-                    ),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester),
-                )
-            }
-        },
-        actions = {
-            val motion = rememberMotionSpec(MotionPreset.Snappy)
-            AnimatedVisibility(
-                visible = query.isNotEmpty(),
-                enter = fadeIn(motion.effects()), exit = fadeOut(motion.effects()),
-            ) {
-                IconButton(onClick = onClear) {
-                    Icon(
-                        imageVector = AppIcons.Close,
-                        contentDescription = stringResource(R.string.cd_clear_search),
-                    )
-                }
-            }
-        },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
+    FolioSearchTopBar(
+        query = query,
+        onQueryChange = onQueryChange,
+        onClear = onClear,
+        onClose = onClose,
+        placeholder = stringResource(R.string.search_placeholder, scopeTitle),
+        closeDescription = stringResource(R.string.cd_back),
+        clearDescription = stringResource(R.string.cd_clear_search),
     )
 }
 

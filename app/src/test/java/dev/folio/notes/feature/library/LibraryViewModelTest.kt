@@ -326,6 +326,8 @@ class LibraryViewModelTest {
         override suspend fun setLayoutMode(mode: LibraryLayoutMode) { _settings.value = _settings.value.copy(layoutMode = mode) }
         override suspend fun setDensity(density: ContentDensity) { _settings.value = _settings.value.copy(density = density) }
         override suspend fun setEditorTextSize(size: EditorTextSize) { _settings.value = _settings.value.copy(editorTextSize = size) }
+        override suspend fun setReduceMotion(enabled: Boolean) { _settings.value = _settings.value.copy(reduceMotion = enabled) }
+        override suspend fun setHapticsEnabled(enabled: Boolean) { _settings.value = _settings.value.copy(hapticsEnabled = enabled) }
         override suspend fun resetAppearance() { _settings.value = AppearanceSettings() }
     }
 }

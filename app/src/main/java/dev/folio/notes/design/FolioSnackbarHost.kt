@@ -33,6 +33,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.folio.notes.R
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import io.github.bruno0416.motion.MotionPreset
+import io.github.bruno0416.motion.rememberMotionSpec
 import kotlin.math.abs
 
 @Composable
@@ -41,6 +49,15 @@ internal fun FolioSnackbarHost(hostState: SnackbarHostState, modifier: Modifier 
     key(data) {
         val swipe = rememberSwipeToDismissBoxState()
         var touched by remember { mutableStateOf(false) }
+        val haptics = LocalFolioHaptics.current
+        // One threshold tick each time the swipe crosses outward past the dismiss point.
+        LaunchedEffect(swipe) {
+            snapshotFlow { swipe.targetValue != SwipeToDismissBoxValue.Settled }
+                .drop(1)
+                .collect { past -> if (past) haptics.perform(AppHaptic.Threshold) }
+        }
+        val motion = rememberMotionSpec(MotionPreset.Snappy)
+        val entered = remember { MutableTransitionState(false).apply { targetState = true } }
         val accessibility = LocalAccessibilityManager.current
         LaunchedEffect(touched, data, accessibility) {
             if (touched || data.visuals.duration == SnackbarDuration.Indefinite) return@LaunchedEffect
@@ -48,6 +65,10 @@ internal fun FolioSnackbarHost(hostState: SnackbarHostState, modifier: Modifier 
             delay(accessibility?.calculateRecommendedTimeoutMillis(duration, true, true, true) ?: duration)
             data.dismiss()
         }
+        AnimatedVisibility(
+            visibleState = entered,
+            enter = fadeIn(motion.effects()) + slideInVertically(motion.spatial()) { if (motion.reducedMotion) 0 else it / 2 },
+        ) {
         SwipeToDismissBox(
             modifier = modifier.pointerInput(data) {
                 awaitPointerEventScope {
@@ -80,6 +101,7 @@ internal fun FolioSnackbarHost(hostState: SnackbarHostState, modifier: Modifier 
                     }
                 },
             ) { Text(data.visuals.message) }
+        }
         }
     }
 }

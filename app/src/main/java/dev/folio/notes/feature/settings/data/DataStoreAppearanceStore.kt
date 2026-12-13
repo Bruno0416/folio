@@ -106,6 +106,14 @@ class DataStoreAppearanceStore(
         }
     }
 
+    override suspend fun setReduceMotion(enabled: Boolean) {
+        updatePreferences { it[Keys.REDUCE_MOTION] = enabled }
+    }
+
+    override suspend fun setHapticsEnabled(enabled: Boolean) {
+        updatePreferences { it[Keys.HAPTICS_ENABLED] = enabled }
+    }
+
     override suspend fun resetAppearance() {
         updatePreferences { prefs ->
             prefs.remove(Keys.FONT)
@@ -171,6 +179,8 @@ class DataStoreAppearanceStore(
             layoutMode = parseEnum(this[Keys.LAYOUT_MODE], defaults.layoutMode),
             density = parseEnum(this[Keys.DENSITY], defaults.density),
             editorTextSize = parseEnum(this[Keys.EDITOR_TEXT_SIZE], defaults.editorTextSize),
+            reduceMotion = this[Keys.REDUCE_MOTION] ?: defaults.reduceMotion,
+            hapticsEnabled = this[Keys.HAPTICS_ENABLED] ?: defaults.hapticsEnabled,
         )
     }
 
@@ -185,6 +195,8 @@ class DataStoreAppearanceStore(
         val LAYOUT_MODE = stringPreferencesKey("layout_mode")
         val DENSITY = stringPreferencesKey("density")
         val EDITOR_TEXT_SIZE = stringPreferencesKey("editor_text_size")
+        val REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
+        val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
     }
 
     companion object {

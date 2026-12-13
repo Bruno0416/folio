@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">Accesibilidad</string>
+    <string name="settings_reduce_motion_title">Reducir movimiento</string>
+    <string name="settings_reduce_motion_description">Limita las animaciones y transiciones de la aplicación</string>
+    <string name="settings_haptics_title">Respuesta háptica</string>
+    <string name="settings_haptics_description">Usa vibraciones suaves al interactuar con los controles</string>
+    <string name="settings_language_section">Idioma</string>
+    <string name="settings_language_title">Idioma de la aplicación</string>
+    <string name="settings_language_description">Elige el idioma de los menús y mensajes</string>
+    <string name="settings_language_system">Sistema</string>
+
+    <string name="private_empty_title">Todavía no tienes notas privadas</string>
+    <string name="private_empty_detail">Crea una nota privada o bloquea una existente para guardarla aquí.</string>
+    <string name="private_trash_empty_detail">Las notas privadas que elimines aparecerán aquí.</string>
+    <string name="private_nomatch_detail">Ninguna nota privada coincide con «%1$s».</string>
+    <string name="private_search_placeholder">Buscar en notas privadas</string>
+    <string name="private_more_options">Más opciones</string>
+    <string name="private_clear_search">Borrar búsqueda</string>
+    <string name="private_close_search">Cerrar búsqueda</string>
+    <string name="pin_change_detail">Usa un PIN nuevo de 4 a 6 dígitos</string>
+    <string name="pin_switch_row_detail">Sustituye la contraseña por un PIN de este dispositivo</string>
+    <string name="private_bio_row_on">Abre tus notas con la huella o el rostro</string>
+    <string name="private_bio_row_off">Desactivado. Tu PIN seguirá funcionando</string>
+    <string name="private_bio_none_enrolled">Registra una huella o un rostro seguro en los ajustes de Android para usarlo aquí.</string>
+    <string name="private_bio_no_hardware">Este dispositivo no tiene biometría segura compatible.</string>
+</resources>

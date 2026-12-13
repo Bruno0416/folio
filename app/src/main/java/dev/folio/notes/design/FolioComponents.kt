@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -60,6 +62,7 @@ fun <T> ExpressiveSegmentedGroup(
     modifier: Modifier = Modifier,
     iconOnly: Boolean = false,
 ) {
+    val haptics = LocalFolioHaptics.current
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
@@ -76,7 +79,10 @@ fun <T> ExpressiveSegmentedGroup(
             FilledTonalToggleButton(
                 checked = isChecked,
                 onCheckedChange = { checked ->
-                    if (checked) onSelect(option.value)
+                    if (checked && option.value != selected) {
+                        haptics.perform(AppHaptic.Selection)
+                        onSelect(option.value)
+                    }
                 },
                 shapes = shapes,
                 contentPadding = if (iconOnly) PaddingValues(0.dp) else PaddingValues(horizontal = 16.dp),
@@ -129,15 +135,16 @@ fun FolioLoadingState(
 fun FolioEmptyState(
     icon: ImageVector,
     title: String,
-    subtitle: String,
+    subtitle: String?,
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
     Column(
+        // Bottom padding exceeds top padding to centre the group optically above the FAB area.
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 32.dp, vertical = 48.dp),
+            .padding(start = 32.dp, end = 32.dp, top = 32.dp, bottom = 88.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -145,8 +152,8 @@ fun FolioEmptyState(
             shape = MaterialShapes.Cookie9Sided.toShape(),
             color = MaterialTheme.colorScheme.secondaryContainer,
         ) {
-            Box(Modifier.size(88.dp), contentAlignment = Alignment.Center) {
-                Icon(icon, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            Box(Modifier.size(104.dp), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
@@ -155,14 +162,18 @@ fun FolioEmptyState(
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
         )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+        if (subtitle != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = 360.dp),
+            )
+        }
         if (actionLabel != null && onAction != null) {
             Spacer(modifier = Modifier.height(20.dp))
             Button(

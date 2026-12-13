@@ -1,5 +1,10 @@
 package dev.folio.notes.feature.editor
 
+import dev.folio.notes.design.LocalFolioHaptics
+import dev.folio.notes.design.FolioAlertDialog
+import dev.folio.notes.design.AppHaptic
+import dev.folio.notes.design.toggle
+import io.github.bruno0416.motion.popOnChange
 import dev.folio.notes.design.AppIcons
 import dev.folio.notes.feature.reminders.ui.earlyIntervalLabel
 import androidx.activity.compose.PredictiveBackHandler
@@ -304,6 +309,7 @@ fun EditorScreen(
     }
 
     val colorScheme = MaterialTheme.colorScheme
+    val haptics = LocalFolioHaptics.current
 
     Scaffold(
         modifier = modifier.fillMaxSize().predictiveBackScale({ backProgress.value }),
@@ -336,7 +342,7 @@ fun EditorScreen(
                 },
                 actions = {
                     if (!uiState.isTrashed) {
-                        IconButton(onClick = { viewModel.toggleFavorite() }) {
+                        IconButton(onClick = { haptics.toggle(!uiState.isFavorite); viewModel.toggleFavorite() }) {
                             Icon(
                                 imageVector = if (uiState.isFavorite) {
                                     AppIcons.Star
@@ -355,10 +361,11 @@ fun EditorScreen(
                                 } else {
                                     colorScheme.onSurfaceVariant
                                 },
+                                modifier = Modifier.popOnChange(uiState.isFavorite),
                             )
                         }
 
-                        IconButton(onClick = { viewModel.togglePinned() }) {
+                        IconButton(onClick = { haptics.toggle(!uiState.isPinned); viewModel.togglePinned() }) {
                             Icon(
                                 imageVector = if (uiState.isPinned) {
                                     AppIcons.PushPin
@@ -377,6 +384,7 @@ fun EditorScreen(
                                 } else {
                                     colorScheme.onSurfaceVariant
                                 },
+                                modifier = Modifier.popOnChange(uiState.isPinned),
                             )
                         }
 
@@ -633,30 +641,22 @@ fun EditorScreen(
 
     // Explicit confirmation before discarding a draft whose save failed
     if (uiState.showDiscardErrorDialog) {
-        AlertDialog(
+        FolioAlertDialog(
             onDismissRequest = { viewModel.dismissDiscardErrorDialog() },
-            title = { Text(stringResource(R.string.editor_discard_dialog_title)) },
+            title = stringResource(R.string.editor_discard_dialog_title),
+            icon = AppIcons.Warning,
             text = { Text(stringResource(R.string.editor_discard_dialog_message)) },
             confirmButton = {
-                TextButton(
-                    onClick = { viewModel.retrySave() },
-                ) {
+                TextButton(onClick = { dismiss { viewModel.retrySave() } }) {
                     Text(stringResource(R.string.editor_discard_dialog_retry))
                 }
             },
             dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(onClick = { viewModel.dismissDiscardErrorDialog() }) {
-                        Text(stringResource(R.string.editor_discard_dialog_stay))
-                    }
-                    TextButton(
-                        onClick = { viewModel.confirmDiscardAndExit(onComplete = onNavigateBack) },
-                    ) {
-                        Text(
-                            text = stringResource(R.string.editor_discard_dialog_discard),
-                            color = colorScheme.error,
-                        )
-                    }
+                TextButton(onClick = { dismiss() }) {
+                    Text(stringResource(R.string.editor_discard_dialog_stay))
+                }
+                TextButton(onClick = { dismiss { viewModel.confirmDiscardAndExit(onComplete = onNavigateBack) } }) {
+                    Text(text = stringResource(R.string.editor_discard_dialog_discard), color = colorScheme.error)
                 }
             },
         )
@@ -664,25 +664,24 @@ fun EditorScreen(
 
     // Confirmation before permanent deletion from Trash
     if (showDeleteForeverDialog) {
-        AlertDialog(
+        FolioAlertDialog(
             onDismissRequest = { showDeleteForeverDialog = false },
-            title = { Text(stringResource(R.string.editor_delete_forever_dialog_title)) },
+            title = stringResource(R.string.editor_delete_forever_dialog_title),
             text = { Text(stringResource(R.string.editor_delete_forever_dialog_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        showDeleteForeverDialog = false
-                        viewModel.deletePermanently(onComplete = onNavigateBack)
+                        dismiss {
+                            haptics.perform(AppHaptic.Confirm)
+                            viewModel.deletePermanently(onComplete = onNavigateBack)
+                        }
                     },
                 ) {
-                    Text(
-                        text = stringResource(R.string.editor_delete_forever_confirm),
-                        color = colorScheme.error,
-                    )
+                    Text(text = stringResource(R.string.editor_delete_forever_confirm), color = colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteForeverDialog = false }) {
+                TextButton(onClick = { dismiss() }) {
                     Text(stringResource(R.string.editor_delete_forever_cancel))
                 }
             },

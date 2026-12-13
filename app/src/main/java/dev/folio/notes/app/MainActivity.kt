@@ -13,7 +13,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -55,8 +57,15 @@ class MainActivity : FragmentActivity() {
         super.onDestroy()
     }
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocales.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Paint the window with the last resolved background before preferences load, so dark and
+        // AMOLED launches do not flash the light window background.
+        WindowBackgroundHint.read(this)?.let { window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(it)) }
         ContextCompat.registerReceiver(this, screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
         enableEdgeToEdge()
         handleIntent(intent)
@@ -90,6 +99,12 @@ class MainActivity : FragmentActivity() {
             }
 
             FolioTheme(settings = appearanceSettings) {
+                val background = MaterialTheme.colorScheme.background.toArgb()
+                DisposableEffect(background) {
+                    WindowBackgroundHint.write(this@MainActivity, background)
+                    window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(background))
+                    onDispose { }
+                }
                 Surface(modifier = Modifier.fillMaxSize()) {
                     FolioNavHost(
                         container = container,
@@ -113,5 +128,19 @@ class MainActivity : FragmentActivity() {
         if (!noteId.isNullOrBlank()) {
             pendingOpenNoteId.value = noteId
         }
+    }
+}
+
+/** Last resolved window background, read synchronously at launch. Holds a color only. */
+internal object WindowBackgroundHint {
+    private const val PREFS = "folio_window"
+    private const val KEY = "background"
+
+    fun read(context: Context): Int? = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        .takeIf { it.contains(KEY) }?.getInt(KEY, 0)
+
+    fun write(context: Context, color: Int) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (read(context) != color) prefs.edit().putInt(KEY, color).apply()
     }
 }

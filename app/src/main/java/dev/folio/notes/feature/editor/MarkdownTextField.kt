@@ -1,6 +1,18 @@
 package dev.folio.notes.feature.editor
 
 import dev.folio.notes.design.AppIcons
+import dev.folio.notes.design.LocalFolioHaptics
+import dev.folio.notes.design.toggle
+import androidx.compose.foundation.indication
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import io.github.bruno0416.motion.MotionPreset
+import io.github.bruno0416.motion.rememberMotionSpec
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.ripple
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -72,6 +84,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -538,11 +552,14 @@ fun MarkdownTextField(
                 val mappedOffset = transformPlan.mapOriginalToTransformed(line.start + line.prefixLength - 6)
                     .coerceIn(0, layoutTextLen)
                 val visualLine = currentLayoutResult.getLineForOffset(mappedOffset)
-                val lineCenterY = (
-                    currentLayoutResult.getLineTop(visualLine) +
-                        currentLayoutResult.getLineBottom(visualLine)
-                    ) / 2f
+                val lineTop = currentLayoutResult.getLineTop(visualLine)
+                val lineBottom = currentLayoutResult.getLineBottom(visualLine)
+                val lineCenterY = (lineTop + lineBottom) / 2f
+                // Targets keep 48 dp of width but never extend into the next or previous line, so a
+                // press between two tasks cannot toggle the neighbour.
+                val touchHeightPx = minOf(touchSizePx, lineBottom - lineTop)
                 val offsetY = (lineCenterY - touchSizePx / 2f).roundToInt()
+                val touchHeight = with(density) { touchHeightPx.toDp() }
 
                 val isChecked = line.isChecked == true
                 val rawTaskContent = if (line.start + line.prefixLength <= rawBody.length && line.end <= rawBody.length) {
@@ -563,15 +580,15 @@ fun MarkdownTextField(
                 }
 
                 InteractiveMarkdownCheckbox(
+                    touchHeight = touchHeight,
                     checked = isChecked,
                     enabled = !isReadOnly,
                     contentDescription = checkboxDescription,
                     onToggle = {
                         if (state.text == rawBody) onToggleCheckbox(line.lineIndex)
                     },
-                    modifier = Modifier
-                        .offset { IntOffset(x = horizontalOffsetPx, y = offsetY) }
-                        .testTag("$EDITOR_CHECKBOX_TAG_PREFIX${line.lineIndex}"),
+                    tag = "$EDITOR_CHECKBOX_TAG_PREFIX${line.lineIndex}",
+                    modifier = Modifier.offset { IntOffset(x = horizontalOffsetPx, y = offsetY) },
                 )
             }
         }
@@ -580,6 +597,8 @@ fun MarkdownTextField(
 
 @Composable
 private fun InteractiveMarkdownCheckbox(
+    touchHeight: Dp,
+    tag: String,
     checked: Boolean,
     enabled: Boolean,
     contentDescription: String,
@@ -588,37 +607,69 @@ private fun InteractiveMarkdownCheckbox(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(6.dp)
-    val boxBackground = if (checked) colorScheme.primary else Color.Transparent
-    val boxBorder = if (checked) colorScheme.primary else colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+    val motion = rememberMotionSpec(MotionPreset.Snappy)
+    val boxBackground by animateColorAsState(
+        if (checked) colorScheme.primary else colorScheme.primary.copy(alpha = 0f), motion.effects(), label = "Checkbox fill",
+    )
+    val boxBorder by animateColorAsState(
+        if (checked) colorScheme.primary else colorScheme.onSurfaceVariant.copy(alpha = 0.7f), motion.effects(), label = "Checkbox border",
+    )
 
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(48.dp)
-            .focusProperties { canFocus = false }
-            .semantics { this.contentDescription = contentDescription }
-            .triStateToggleable(
-                state = if (checked) ToggleableState.On else ToggleableState.Off,
-                enabled = enabled,
-                role = Role.Checkbox,
-                onClick = onToggle,
-            ),
-    ) {
+    val haptics = LocalFolioHaptics.current
+    val interactionSource = remember { MutableInteractionSource() }
+    // The 48 dp box positions the control; its toggleable area is the line-high band inside it.
+    // Feedback is a rounded halo concentric with the 20 dp box (radius 6 dp + gap = halo radius),
+    // limited to the line height plus a small margin so it never covers task text or neighbours.
+    val halo = minOf(36.dp, touchHeight + 6.dp).coerceAtLeast(24.dp)
+    val haloRadius = 6.dp + (halo - 20.dp) / 2
+    Box(contentAlignment = Alignment.Center, modifier = modifier.size(48.dp)) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(20.dp)
-                .clip(shape)
-                .background(boxBackground)
-                .border(width = 1.75.dp, color = boxBorder, shape = shape),
+                .size(width = 48.dp, height = touchHeight)
+                .testTag(tag)
+                .focusProperties { canFocus = false }
+                .semantics { this.contentDescription = contentDescription }
+                .triStateToggleable(
+                    state = if (checked) ToggleableState.On else ToggleableState.Off,
+                    enabled = enabled,
+                    role = Role.Checkbox,
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = {
+                        haptics.toggle(!checked)
+                        onToggle()
+                    },
+                ),
         ) {
-            if (checked) {
-                Icon(
-                    imageVector = AppIcons.Check,
-                    contentDescription = null,
-                    tint = colorScheme.onPrimary,
-                    modifier = Modifier.size(14.dp),
-                )
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .requiredSize(halo)
+                    .clip(RoundedCornerShape(haloRadius))
+                    .indication(interactionSource, ripple()),
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clip(shape)
+                        .background(boxBackground)
+                        .border(width = 1.75.dp, color = boxBorder, shape = shape),
+                ) {
+                    AnimatedVisibility(
+                        visible = checked,
+                        enter = fadeIn(motion.effects()) + scaleIn(motion.spatial(), initialScale = if (motion.reducedMotion) 1f else 0.6f),
+                        exit = fadeOut(motion.effects()),
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.Check,
+                            contentDescription = null,
+                            tint = colorScheme.onPrimary,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
+                }
             }
         }
     }

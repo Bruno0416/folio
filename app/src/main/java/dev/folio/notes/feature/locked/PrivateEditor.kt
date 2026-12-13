@@ -16,8 +16,7 @@ import dev.folio.notes.R
 import dev.folio.notes.core.contracts.MarkdownEngine
 import dev.folio.notes.core.model.*
 import dev.folio.notes.design.AppIcons
-import dev.folio.notes.design.FolioMenu
-import dev.folio.notes.design.FolioMenuItem
+import dev.folio.notes.design.FolioAlertDialog
 import dev.folio.notes.feature.editor.EditorFormattingToolbar
 import dev.folio.notes.feature.editor.MarkdownTextField
 import dev.folio.notes.feature.editor.applyMarkdownInput
@@ -34,6 +33,7 @@ internal fun PrivateEditor(
     id: String,
     engine: MarkdownEngine,
     appearance: AppearanceSettings,
+    actions: PrivateEditorActions,
     onClose: () -> Unit,
 ) {
     var note by remember { mutableStateOf<Note?>(null) }
@@ -58,7 +58,6 @@ internal fun PrivateEditor(
         if (document.isEmpty()) focus.requestFocus()
     }
     var focused by remember { mutableStateOf(false) }
-    var menu by remember { mutableStateOf(false) }
     var publish by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -101,19 +100,14 @@ internal fun PrivateEditor(
             } finally { leaving = false }
         }
     }
+    DisposableEffect(actions) {
+        actions.publish = { publish = true }
+        actions.trash = { organize(false) }
+        onDispose { actions.publish = null; actions.trash = null }
+    }
     val selection = TextSelectionRange(body.selection.start, body.selection.end)
     val inline: (MarkdownInlineStyle) -> Unit = { format(engine.toggleInlineStyle(body.text, selection, it)) }
     Column(Modifier.fillMaxSize().imePadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Spacer(Modifier.weight(1f))
-            Box {
-                IconButton(onClick = { menu = true }) { Icon(AppIcons.MoreVert, stringResource(R.string.private_actions)) }
-                FolioMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    FolioMenuItem(text = { Text(stringResource(R.string.private_to_public)) }, first = true, onClick = { menu = false; publish = true })
-                    FolioMenuItem(text = { Text(stringResource(R.string.private_trash_action)) }, last = true, destructive = true, onClick = { menu = false; organize(false) })
-                }
-            }
-        }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
             MarkdownTextField(
                 state = body, onValueChange = { proposed ->
@@ -137,11 +131,19 @@ internal fun PrivateEditor(
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
     }
-    if (publish) AlertDialog(
+    if (publish) FolioAlertDialog(
         onDismissRequest = { publish = false },
-        title = { Text(stringResource(R.string.private_to_public)) },
+        title = stringResource(R.string.private_to_public),
+        icon = AppIcons.LockRegular,
         text = { Text(stringResource(R.string.private_publish_explain)) },
-        confirmButton = { Button(onClick = { publish = false; organize(true) }) { Text(stringResource(R.string.private_to_public)) } },
-        dismissButton = { TextButton(onClick = { publish = false }) { Text(stringResource(R.string.private_cancel)) } },
+        confirmButton = { Button(onClick = { dismiss { organize(true) } }) { Text(stringResource(R.string.private_to_public)) } },
+        dismissButton = { TextButton(onClick = { dismiss() }) { Text(stringResource(R.string.private_cancel)) } },
     )
+}
+
+/** Note actions shown in the private top app bar while an editor is open. */
+@Stable
+internal class PrivateEditorActions {
+    var publish: (() -> Unit)? by mutableStateOf(null)
+    var trash: (() -> Unit)? by mutableStateOf(null)
 }

@@ -41,6 +41,19 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.folio.notes.R
+import dev.folio.notes.design.AppHaptic
+import dev.folio.notes.design.FolioAlertDialog
+import dev.folio.notes.design.FolioTextField
+import dev.folio.notes.design.FolioTextFieldVariant
+import dev.folio.notes.design.LocalFolioHaptics
+import dev.folio.notes.design.selection
+import dev.folio.notes.design.toggle
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import dev.folio.notes.core.contracts.FolderActionResult
 import dev.folio.notes.core.model.Folder
 import dev.folio.notes.core.model.FolderWithCount
@@ -86,6 +99,7 @@ fun NoteActionsBottomSheet(
     onDeletePermanently: () -> Unit,
     onLockNote: () -> Unit,
 ) {
+    val haptics = LocalFolioHaptics.current
     LibraryActionSheet(onDismiss) { finish ->
         Column(
             modifier = Modifier
@@ -102,13 +116,13 @@ fun NoteActionsBottomSheet(
             )
 
             if (note.isTrashed) {
-                ExpressiveSheetAction(stringResource(R.string.action_restore), AppIcons.RestoreFromTrash, 0, 2, { finish(onRestore) })
+                ExpressiveSheetAction(stringResource(R.string.action_restore), AppIcons.RestoreFromTrash, 0, 2, { haptics.perform(AppHaptic.Confirm); finish(onRestore) })
                 ExpressiveSheetAction(stringResource(R.string.action_delete_permanently), AppIcons.DeleteForever, 1, 2, { finish(onDeletePermanently) }, destructive = true)
             } else {
                 if (!note.isArchived) {
-                    ExpressiveSheetAction(stringResource(if (note.isPinned) R.string.action_unpin else R.string.action_pin), AppIcons.PushPin, 0, 4, { finish(onTogglePin) })
+                    ExpressiveSheetAction(stringResource(if (note.isPinned) R.string.action_unpin else R.string.action_pin), AppIcons.PushPin, 0, 4, { haptics.toggle(!note.isPinned); finish(onTogglePin) })
                     ExpressiveSheetAction(stringResource(if (note.isFavorite) R.string.action_unfavorite else R.string.action_favorite),
-                        if (note.isFavorite) AppIcons.Star else AppIcons.StarOutline, 1, 4, { finish(onToggleFavorite) })
+                        if (note.isFavorite) AppIcons.Star else AppIcons.StarOutline, 1, 4, { haptics.toggle(!note.isFavorite); finish(onToggleFavorite) })
                     ExpressiveSheetAction(stringResource(R.string.action_move_folder), AppIcons.DriveFileMove, 2, 4, { finish(onMoveFolder) })
                 }
                 ExpressiveSheetAction(stringResource(R.string.action_reminder), AppIcons.NotificationsActive,
@@ -133,6 +147,7 @@ fun MoveToFolderSheet(
     onDismiss: () -> Unit,
 ) {
     val unfiledName = stringResource(R.string.scope_unfiled)
+    val haptics = LocalFolioHaptics.current
     LibraryActionSheet(onDismiss) { finish ->
         Column(
             modifier = Modifier
@@ -151,7 +166,7 @@ fun MoveToFolderSheet(
                         index = 0, count = folders.size + 1, icon = AppIcons.FolderOff,
                         label = unfiledName,
                         selected = currentFolderId == null,
-                        onSelect = { finish { onSelectFolder(null, unfiledName) } },
+                        onSelect = { haptics.selection(currentFolderId, null); finish { onSelectFolder(null, unfiledName) } },
                     )
                 }
                 itemsIndexed(folders, key = { _, item -> item.folder.id }) { index, item ->
@@ -159,7 +174,7 @@ fun MoveToFolderSheet(
                         index = index + 1, count = folders.size + 1, icon = AppIcons.Folder,
                         label = item.folder.name,
                         selected = currentFolderId == item.folder.id,
-                        onSelect = { finish { onSelectFolder(item.folder.id, item.folder.name) } },
+                        onSelect = { haptics.selection(currentFolderId, item.folder.id); finish { onSelectFolder(item.folder.id, item.folder.name) } },
                     )
                 }
             }
@@ -178,37 +193,40 @@ fun FolderNameDialog(
     var name by remember { mutableStateOf(initialName) }
     var errorRes by remember { mutableStateOf<Int?>(null) }
     val scope = rememberCoroutineScope()
+    val haptics = LocalFolioHaptics.current
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
 
-    AlertDialog(
+    FolioAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = title) },
+        title = title,
+        icon = AppIcons.Folder,
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = {
-                        name = it
-                        errorRes = null
-                    },
-                    label = { Text(text = stringResource(R.string.folder_name_label)) },
-                    singleLine = true,
-                    isError = errorRes != null,
-                    supportingText = errorRes?.let { res ->
-                        { Text(text = stringResource(res)) }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            FolioTextField(
+                value = name,
+                onValueChange = {
+                    name = it
+                    errorRes = null
+                },
+                variant = FolioTextFieldVariant.Outlined,
+                label = stringResource(R.string.folder_name_label),
+                isError = errorRes != null,
+                supportingText = errorRes?.let { stringResource(it) },
+                onClear = { name = ""; errorRes = null },
+                clearContentDescription = stringResource(R.string.cd_clear_search),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).focusRequester(focus),
+            )
         },
         confirmButton = {
             TextButton(
                 onClick = {
                     scope.launch {
                         when (onSubmit(name)) {
-                            is FolderActionResult.Success -> onDismiss()
-                            FolderActionResult.EmptyName -> errorRes = R.string.folder_error_empty
-                            FolderActionResult.DuplicateName -> errorRes = R.string.folder_error_duplicate
-                            FolderActionResult.NotFound -> onDismiss()
+                            is FolderActionResult.Success -> dismiss { haptics.perform(AppHaptic.Confirm) }
+                            FolderActionResult.EmptyName -> { errorRes = R.string.folder_error_empty; haptics.perform(AppHaptic.Reject) }
+                            FolderActionResult.DuplicateName -> { errorRes = R.string.folder_error_duplicate; haptics.perform(AppHaptic.Reject) }
+                            FolderActionResult.NotFound -> dismiss()
                         }
                     }
                 },
@@ -217,9 +235,33 @@ fun FolderNameDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = { dismiss() }) {
                 Text(text = stringResource(R.string.action_cancel))
             }
+        },
+    )
+}
+
+@Composable
+private fun DestructiveConfirmDialog(
+    title: String,
+    body: String,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val haptics = LocalFolioHaptics.current
+    FolioAlertDialog(
+        onDismissRequest = onDismiss,
+        title = title,
+        text = { Text(body) },
+        confirmButton = {
+            TextButton(onClick = { dismiss { haptics.perform(AppHaptic.Confirm); onConfirm() } }) {
+                Text(text = confirmLabel, color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { dismiss() }) { Text(text = stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -229,82 +271,34 @@ fun DeleteFolderConfirmDialog(
     folder: Folder,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.folder_delete_title, folder.name)) },
-        text = { Text(text = stringResource(R.string.folder_delete_body)) },
-        confirmButton = {
-            TextButton(onClick = {
-                onConfirm()
-                onDismiss()
-            }) {
-                Text(
-                    text = stringResource(R.string.action_delete),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.action_cancel))
-            }
-        },
-    )
-}
+) = DestructiveConfirmDialog(
+    title = stringResource(R.string.folder_delete_title, folder.name),
+    body = stringResource(R.string.folder_delete_body),
+    confirmLabel = stringResource(R.string.action_delete),
+    onConfirm = onConfirm,
+    onDismiss = onDismiss,
+)
 
 @Composable
 fun TrashReminderWarningDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.dialog_trash_reminder_title)) },
-        text = { Text(text = stringResource(R.string.dialog_trash_reminder_body)) },
-        confirmButton = {
-            TextButton(onClick = {
-                onConfirm()
-                onDismiss()
-            }) {
-                Text(
-                    text = stringResource(R.string.action_move_to_trash),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.action_cancel))
-            }
-        },
-    )
-}
+) = DestructiveConfirmDialog(
+    title = stringResource(R.string.dialog_trash_reminder_title),
+    body = stringResource(R.string.dialog_trash_reminder_body),
+    confirmLabel = stringResource(R.string.action_move_to_trash),
+    onConfirm = onConfirm,
+    onDismiss = onDismiss,
+)
 
 @Composable
 fun PermanentDeleteConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.dialog_permanent_delete_title)) },
-        text = { Text(text = stringResource(R.string.dialog_permanent_delete_body)) },
-        confirmButton = {
-            TextButton(onClick = {
-                onConfirm()
-                onDismiss()
-            }) {
-                Text(
-                    text = stringResource(R.string.action_delete_permanently),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.action_cancel))
-            }
-        },
-    )
-}
+) = DestructiveConfirmDialog(
+    title = stringResource(R.string.dialog_permanent_delete_title),
+    body = stringResource(R.string.dialog_permanent_delete_body),
+    confirmLabel = stringResource(R.string.action_delete_permanently),
+    onConfirm = onConfirm,
+    onDismiss = onDismiss,
+)

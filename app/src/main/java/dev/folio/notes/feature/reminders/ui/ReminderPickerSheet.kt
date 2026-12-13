@@ -1,5 +1,13 @@
 package dev.folio.notes.feature.reminders.ui
 
+import dev.folio.notes.design.FolioAlertDialog
+import dev.folio.notes.design.FolioTextField
+import dev.folio.notes.design.FolioTextFieldVariant
+import dev.folio.notes.design.LocalFolioHaptics
+import dev.folio.notes.design.AppHaptic
+import dev.folio.notes.design.selection
+import dev.folio.notes.design.ExpressiveSegmentedGroup
+import dev.folio.notes.design.SegmentedOption
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.selection.selectable
@@ -106,6 +114,7 @@ fun ReminderPickerSheet(
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
+    val haptics = LocalFolioHaptics.current
     val zoneId = clock.zoneId()
     val availability by reminderService.observeNotificationAvailability().collectAsStateWithLifecycle()
 
@@ -159,6 +168,7 @@ fun ReminderPickerSheet(
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
 
     suspend fun finishSchedule(message: String) {
+        haptics.perform(AppHaptic.Confirm)
         onResultMessage(message)
         sheetState.hide()
         onDismiss()
@@ -495,37 +505,35 @@ fun ReminderPickerSheet(
 
     if (explain) {
         val defer = { acknowledged = true; explain = false }
-        AlertDialog(
+        FolioAlertDialog(
             onDismissRequest = defer,
-            icon = {
-                Surface(shape = RoundedCornerShape(16.dp), color = colors.primaryContainer) {
-                    Icon(AppIcons.NotificationsActive, null, Modifier.padding(12.dp).size(24.dp))
-                }
-            },
-            title = { Text(stringResource(R.string.permission_explanation_title)) },
+            icon = AppIcons.NotificationsActive,
+            title = stringResource(R.string.permission_explanation_title),
             text = { Text(stringResource(if (availability == NotificationAvailability.CHANNEL_BLOCKED)
                 R.string.reminder_channel_detail else R.string.permission_explanation_body)) },
             confirmButton = {
                 Button(onClick = {
-                    defer()
-                    if (!openNotificationSettings(context, availability)) {
-                        onResultMessage(resources.getString(R.string.permission_settings_unavailable))
+                    dismiss {
+                        acknowledged = true
+                        if (!openNotificationSettings(context, availability)) {
+                            onResultMessage(resources.getString(R.string.permission_settings_unavailable))
+                        }
                     }
                 }) { Text(stringResource(R.string.reminder_open_settings)) }
             },
-            dismissButton = { TextButton(onClick = defer) { Text(stringResource(R.string.permission_later)) } },
+            dismissButton = { TextButton(onClick = { dismiss() }) { Text(stringResource(R.string.permission_later)) } },
         )
     }
 
     if (showRemoval && existingReminder != null) {
         val main = format(existingReminder.triggerAtEpochMillis)
         val minutes = existingReminder.earlyMinutes
-        AlertDialog(
+        FolioAlertDialog(
             onDismissRequest = { showRemoval = false },
-            title = { Text(stringResource(R.string.reminder_remove_title)) },
+            title = stringResource(R.string.reminder_remove_title),
             text = { Text(if (minutes == null) stringResource(R.string.reminder_remove_main_detail, main)
                 else stringResource(R.string.reminder_remove_both_detail, main, earlyIntervalLabel(minutes))) },
-            dismissButton = { TextButton(onClick = { showRemoval = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { TextButton(onClick = { dismiss() }) { Text(stringResource(R.string.action_cancel)) } },
             confirmButton = {
                 Button(enabled = !saving, colors = ButtonDefaults.buttonColors(containerColor = colors.error, contentColor = colors.onError), onClick = {
                     if (!saving) {
@@ -533,6 +541,7 @@ fun ReminderPickerSheet(
                         scope.launch {
                             try {
                                 reminderService.cancelReminder(noteId)
+                                haptics.perform(AppHaptic.Confirm)
                                 onResultMessage(removedMsg)
                                 onDismiss()
                             } finally {
@@ -547,7 +556,6 @@ fun ReminderPickerSheet(
     if (showCustom) {
         CustomIntervalDialog(interval, resolvedInstantMillis, now, onCancel = { showCustom = false }) {
             interval = it
-            showCustom = false
         }
     }
 
@@ -589,9 +597,9 @@ fun ReminderPickerSheet(
             initialMinute = selectedTime.minute,
             is24Hour = true,
         )
-        AlertDialog(
+        FolioAlertDialog(
             onDismissRequest = { showTimePicker = false },
-            title = { Text(text = stringResource(R.string.reminder_time_24h)) },
+            title = stringResource(R.string.reminder_time_24h),
             text = {
                 if (compactClock) {
                     TimeInput(state = timePickerState)
@@ -602,15 +610,14 @@ fun ReminderPickerSheet(
             confirmButton = {
                 Button(
                     onClick = {
-                        selectedTime = LocalTime.of(timePickerState.hour, timePickerState.minute)
-                        showTimePicker = false
+                        dismiss { selectedTime = LocalTime.of(timePickerState.hour, timePickerState.minute) }
                     },
                 ) {
                     Text(text = stringResource(R.string.action_confirm))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) {
+                TextButton(onClick = { dismiss() }) {
                     Text(text = stringResource(R.string.action_cancel))
                 }
             },
@@ -666,43 +673,34 @@ private fun CustomIntervalDialog(initial: Int, trigger: Long?, now: Long, onCanc
     var unit by rememberSaveable { mutableIntStateOf(initialUnit) }
     var amount by rememberSaveable { mutableStateOf(initial.takeIf { it > 0 }?.let { (it / initialUnit).toString() }.orEmpty()) }
     val minutes = amount.toIntOrNull()?.takeIf { it in 1..(Int.MAX_VALUE / unit) }?.times(unit)
-    AlertDialog(onDismissRequest = onCancel,
-        title = { Text(stringResource(R.string.reminder_custom_title)) },
+    val haptics = LocalFolioHaptics.current
+    FolioAlertDialog(onDismissRequest = onCancel,
+        title = stringResource(R.string.reminder_custom_title),
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                OutlinedTextField(value = amount, onValueChange = { amount = it }, singleLine = true,
-                    label = { Text(stringResource(R.string.reminder_early_amount)) },
-                    isError = minutes == null,
-                    supportingText = {
-                        if (minutes == null) Text(stringResource(R.string.reminder_amount_error))
-                        else if (trigger != null && trigger - minutes * 60_000L <= now) Text(stringResource(R.string.reminder_early_past))
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                FolioTextField(
+                    value = amount, onValueChange = { amount = it.filter(Char::isDigit).take(6) },
+                    variant = FolioTextFieldVariant.Outlined,
+                    label = stringResource(R.string.reminder_early_amount),
+                    isError = minutes == null && amount.isNotEmpty(),
+                    supportingText = when {
+                        minutes == null && amount.isNotEmpty() -> stringResource(R.string.reminder_amount_error)
+                        minutes != null && trigger != null && trigger - minutes * 60_000L <= now -> stringResource(R.string.reminder_early_past)
+                        else -> null
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
-                val colors = MaterialTheme.colorScheme
-                Surface(color = colors.surfaceContainer, shape = RoundedCornerShape(16.dp)) {
-                    FlowRow(Modifier.fillMaxWidth().selectableGroup().padding(4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        for (value in listOf(1, 60, 1440)) {
-                            val selected = unit == value
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = if (selected) colors.primaryContainer else colors.surfaceContainer,
-                                modifier = Modifier.clip(RoundedCornerShape(12.dp)).selectable(
-                                    selected, role = Role.RadioButton, onClick = { unit = value }),
-                            ) {
-                                Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp),
-                                    contentAlignment = Alignment.Center) {
-                                    Text(stringResource(unitLabel(value)), style = MaterialTheme.typography.labelLarge)
-                                }
-                            }
-                        }
-                    }
-                }
+                ExpressiveSegmentedGroup(
+                    options = listOf(1, 60, 1440).map { SegmentedOption(it, stringResource(unitLabel(it))) },
+                    selected = unit,
+                    onSelect = { unit = it },
+                    modifier = Modifier.fillMaxWidth().selectableGroup(),
+                )
             }
         },
-        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) } },
-        confirmButton = { Button(onClick = { minutes?.let(onConfirm) }, enabled = minutes != null) {
+        dismissButton = { TextButton(onClick = { dismiss() }) { Text(stringResource(R.string.action_cancel)) } },
+        confirmButton = { Button(onClick = { minutes?.let { dismiss { onConfirm(it) } } }, enabled = minutes != null) {
             Text(stringResource(R.string.action_confirm))
         } },
     )

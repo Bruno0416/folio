@@ -28,6 +28,7 @@ import dev.folio.notes.core.contracts.MarkdownEngine
 import dev.folio.notes.core.model.AppearanceSettings
 import dev.folio.notes.design.*
 import dev.folio.notes.feature.locked.data.*
+import io.github.bruno0416.motion.MotionNavigation
 import io.github.bruno0416.motion.MotionPreset
 import io.github.bruno0416.motion.rememberMotionSpec
 import kotlinx.coroutines.*
@@ -65,15 +66,21 @@ fun LockedScreen(
     var editorId by rememberSaveable { mutableStateOf<String?>(null) }
     var security by rememberSaveable { mutableStateOf(startInSecuritySettings) }
     var showTrash by remember { mutableStateOf(false) }
+    // Private queries live only in memory and are cleared whenever the vault locks.
+    var searching by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    val editorActions = remember { PrivateEditorActions() }
     var refresh by remember { mutableIntStateOf(0) }
     val motion = rememberMotionSpec(MotionPreset.Snappy)
     val saveFailed by writes.saveFailed.collectAsStateWithLifecycle()
     PrivateSurface(activity, onLeave = { model.clear(); vault.lock(); writes.flushForStop() }) {
         key(generation) {
             val scope = rememberCoroutineScope()
+            val haptics = LocalFolioHaptics.current
             var busy by remember { mutableStateOf(false) }
             var feedback by remember { mutableIntStateOf(0) }
-            val available = VaultBiometrics.availability(activity) == BiometricManager.BIOMETRIC_SUCCESS
+            val availability = VaultBiometrics.availability(activity)
+            val available = availability == BiometricManager.BIOMETRIC_SUCCESS
             fun primary(purpose: CredentialTask = CredentialTask.Enter) {
                 when (val type = credential) {
                     is VaultCredential.Pin -> model.begin(PinStep.Unlock, type.length, purpose)
@@ -113,6 +120,8 @@ fun LockedScreen(
                         throw cancelled
                     } catch (failure: Exception) {
                         if (model.state.value.step == PinStep.Working) gate()
+                        // A complete credential was rejected. Partial input never produces distinct feedback.
+                        if (failure is VaultAuthException) haptics.perform(AppHaptic.Reject)
                         feedback = errorMessage(failure, credential is VaultCredential.Pin)
                     } finally {
                         busy = false
@@ -120,6 +129,7 @@ fun LockedScreen(
                 }
             }
             fun finish() {
+                if (model.task != CredentialTask.Enter) haptics.perform(AppHaptic.Confirm)
                 model.begin(PinStep.Finished)
                 requestedNote?.let { editorId = it; requestedNote = null }
             }
@@ -151,6 +161,7 @@ fun LockedScreen(
                             onMoved()
                             return
                         }
+                        if (newSetup) haptics.perform(AppHaptic.Confirm)
                         when {
                             newSetup && available -> {
                                 model.ticket = vault.beginEnrollmentAfterSetup()
@@ -195,14 +206,21 @@ fun LockedScreen(
                 if (busy || wait > 0 || !model.type(number)) { if (!busy && wait == 0L) feedback = 0; return }
                 when (model.state.value.step) {
                     PinStep.Create -> model.continueCreation()
-                    PinStep.Confirm -> model.confirmed()?.let(::savePin)
+                    PinStep.Confirm -> {
+                        // Only a complete, mismatched confirmation is rejected.
+                        model.confirmed()?.let(::savePin)
+                        if (model.state.value.mismatch) haptics.perform(AppHaptic.Reject)
+                    }
                     PinStep.Unlock -> submit(model.takeInput())
                     else -> Unit
                 }
             }
-            fun leave() { model.clear(); vault.lock(); writes.flushForStop(); onExit() }
+            fun closeSearch() { searching = false; query = "" }
+            fun leave() { closeSearch(); model.clear(); vault.lock(); writes.flushForStop(); onExit() }
+            fun lockNow() { closeSearch(); vault.lock(); writes.flushForStop(); gate() }
             fun back() {
                 if (busy) { leave(); return }
+                if (searching) { closeSearch(); return }
                 when {
                     presented.step == PinStep.Confirm -> model.step(PinStep.Create)
                     presented.step == PinStep.Create && credential == VaultCredential.Unconfigured -> model.begin(PinStep.Welcome)
@@ -218,22 +236,75 @@ fun LockedScreen(
             }
             BackHandler { back() }
             val showPrivate = open && presented.step == PinStep.Finished && generation == model.generation
+            LaunchedEffect(showPrivate, editorId, security, showTrash) {
+                if (!showPrivate || editorId != null || security) closeSearch()
+            }
             Scaffold(topBar = {
-                TopAppBar(
-                    title = { Text(stringResource(if (security && showPrivate) R.string.private_security else if (showTrash && showPrivate) R.string.private_trash else R.string.private_section)) },
-                    navigationIcon = { IconButton(onClick = { back() }) { Icon(AppIcons.ArrowBack, stringResource(R.string.private_back)) } },
-                    actions = {
-                        if (showPrivate) {
-                            if (editorId == null && !security) {
-                                IconButton(onClick = { showTrash = !showTrash }) { Icon(if (showTrash) AppIcons.Description else AppIcons.Delete, stringResource(if (showTrash) R.string.private_section else R.string.private_trash)) }
-                                IconButton(onClick = { security = true }) { Icon(AppIcons.Settings, stringResource(R.string.private_security)) }
+                AnimatedContent(
+                    targetState = searching && showPrivate,
+                    transitionSpec = { MotionNavigation.fadeThrough(motion.reducedMotion) },
+                    label = "Private search toolbar",
+                ) { searchBar ->
+                    if (searchBar) {
+                        FolioSearchTopBar(
+                            query = query,
+                            onQueryChange = { query = it },
+                            onClear = { query = "" },
+                            onClose = ::closeSearch,
+                            placeholder = stringResource(R.string.private_search_placeholder),
+                            closeDescription = stringResource(R.string.private_close_search),
+                            clearDescription = stringResource(R.string.private_clear_search),
+                        )
+                    } else TopAppBar(
+                        title = { Text(stringResource(if (security && showPrivate) R.string.private_security else if (showTrash && showPrivate) R.string.private_trash else R.string.private_section)) },
+                        navigationIcon = { IconButton(onClick = { back() }) { Icon(AppIcons.ArrowBack, stringResource(R.string.private_back)) } },
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                        actions = {
+                            if (showPrivate) {
+                                val library = editorId == null && !security
+                                if (library) {
+                                    IconButton(onClick = { searching = true }) { Icon(AppIcons.Search, stringResource(R.string.private_search)) }
+                                }
+                                IconButton(onClick = { model.suppressAutomaticPrompt(); lockNow() }) {
+                                    Icon(AppIcons.Lock, stringResource(R.string.private_lock_now))
+                                }
+                                if (library || editorId != null) {
+                                    var menu by remember { mutableStateOf(false) }
+                                    Box {
+                                        IconButton(onClick = { menu = true }) {
+                                            Icon(AppIcons.MoreVert, stringResource(if (editorId != null) R.string.private_actions else R.string.private_more_options))
+                                        }
+                                        FolioMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                            if (editorId != null) {
+                                                FolioMenuItem(
+                                                    text = { Text(stringResource(R.string.private_to_public)) }, first = true,
+                                                    leadingIcon = { Icon(AppIcons.LockRegular, null) },
+                                                    onClick = { menu = false; editorActions.publish?.invoke() },
+                                                )
+                                                FolioMenuItem(
+                                                    text = { Text(stringResource(R.string.private_trash_action)) }, last = true, destructive = true,
+                                                    leadingIcon = { Icon(AppIcons.Delete, null) },
+                                                    onClick = { menu = false; editorActions.trash?.invoke() },
+                                                )
+                                            } else {
+                                                FolioMenuItem(
+                                                    text = { Text(stringResource(if (showTrash) R.string.private_section else R.string.private_trash)) }, first = true,
+                                                    leadingIcon = { Icon(if (showTrash) AppIcons.Description else AppIcons.Delete, null) },
+                                                    onClick = { menu = false; showTrash = !showTrash },
+                                                )
+                                                FolioMenuItem(
+                                                    text = { Text(stringResource(R.string.private_security)) }, last = true,
+                                                    leadingIcon = { Icon(AppIcons.Settings, null) },
+                                                    onClick = { menu = false; security = true },
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
-                            IconButton(onClick = { model.suppressAutomaticPrompt(); vault.lock(); writes.flushForStop(); gate() }) {
-                                Icon(AppIcons.Lock, stringResource(R.string.private_lock_now))
-                            }
-                        }
-                    },
-                )
+                        },
+                    )
+                }
             }) { padding ->
                 Column(Modifier.fillMaxSize().padding(padding)) {
                     val pinPanel = presented.step in listOf(PinStep.Unlock, PinStep.Create, PinStep.Confirm)
@@ -286,14 +357,14 @@ fun LockedScreen(
                             AnimatedVisibility(visibleState = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } },
                                 enter = fadeIn(motion.effects()) + slideInHorizontally(motion.spatial()) { if (motion.reducedMotion) 0 else it / 16 }) {
                                 when {
-                                    security -> PrivateSecurity(credential == VaultCredential.LegacyPassword, bio, available) { task ->
+                                    security -> PrivateSecurity(credential == VaultCredential.LegacyPassword, bio, availability) { task ->
                                         primary(task)
                                         if (task == CredentialTask.EnableBiometrics || task == CredentialTask.DisableBiometrics) {
                                             model.ticket = vault.beginBiometricChange(task == CredentialTask.EnableBiometrics)
                                         } else vault.lock()
                                     }
-                                    editorId != null -> PrivateEditor(vault, writes, editorId!!, markdownEngine, appearance, onClose = { editorId = null; refresh++ })
-                                    else -> PrivateLibrary(vault, writes, refresh, showTrash, appearance, markdownEngine,
+                                    editorId != null -> PrivateEditor(vault, writes, editorId!!, markdownEngine, appearance, editorActions, onClose = { editorId = null; refresh++ })
+                                    else -> PrivateLibrary(vault, writes, refresh, showTrash, query, appearance, markdownEngine,
                                         onOpen = { editorId = it }, onNew = { act { editorId = vault.createNote().id } },
                                         onRefresh = { refresh++ }, act = ::act)
                                 }

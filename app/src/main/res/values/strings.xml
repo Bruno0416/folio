@@ -33,6 +33,7 @@
     <string name="note_tasks_progress">%1$d de %2$d</string>
     <plurals name="cd_tasks_progress">
         <item quantity="one">%1$d de %2$d tarea completada</item>
+        <item quantity="many">%1$d de %2$d tareas completadas</item>
         <item quantity="other">%1$d de %2$d tareas completadas</item>
     </plurals>
     <string name="cd_note_actions">Más acciones para la nota</string>
@@ -171,6 +172,7 @@
     <!-- Plurals -->
     <plurals name="folder_note_count">
         <item quantity="one">%1$d nota</item>
+        <item quantity="many">%1$d notas</item>
         <item quantity="other">%1$d notas</item>
     </plurals>
     <string name="dismiss_message">Cerrar mensaje</string>
