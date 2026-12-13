@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_time_24h">เลือกเวลา (24 ชั่วโมง)</string>
+    <string name="reminder_edit_title">แก้ไขการเตือน</string>
+    <string name="reminder_overdue_title">การเตือนที่เลยกำหนด</string>
+    <string name="reminder_overdue_detail">การเตือนนี้ถึงกำหนดเมื่อ %1$s</string>
+    <string name="reminder_overdue_guidance">เลือกวันที่ใหม่เพื่อกำหนดเวลาอีกครั้ง หรือนำออกจากโน้ต</string>
+    <string name="reminder_main_label">การเตือนหลัก</string>
+    <string name="reminder_main_pending">รอดำเนินการ · %1$s</string>
+    <string name="reminder_sent_value">%1$s (ส่งแล้ว)</string>
+    <string name="reminder_sent_detail">ส่งแล้ว · %1$s</string>
+    <string name="reminder_previous_day">%1$s (วันก่อนหน้า)</string>
+    <string name="reminder_invalid_main">วันที่และเวลาผ่านไปแล้ว</string>
+    <string name="reminder_invalid_early">เวลาแจ้งเตือนล่วงหน้าผ่านไปแล้ว</string>
+    <string name="reminder_invalid_early_detail">การแจ้งเตือนล่วงหน้าจะเกิดขึ้นเมื่อ %1$s เปลี่ยนช่วงเวลา หรือเก็บไว้เฉพาะการเตือนหลัก</string>
+    <string name="reminder_change_advance">เปลี่ยนช่วงเวลา</string>
+    <string name="reminder_main_only">เฉพาะการเตือนหลัก</string>
+    <string name="reminder_custom_title">แจ้งเตือนล่วงหน้าแบบกำหนดเอง</string>
+    <string name="reminder_amount_error">ป้อนจำนวนเต็มบวกที่อยู่ในช่วงที่รองรับ</string>
+    <string name="reminder_remove_title">นำการเตือนออกหรือไม่</string>
+    <string name="reminder_remove_main_detail">การเตือนเมื่อ %1$s จะถูกยกเลิก</string>
+    <string name="reminder_remove_both_detail">การเตือนเมื่อ %1$s และการแจ้งเตือนล่วงหน้า (%2$s) จะถูกยกเลิก</string>
+    <string name="reminder_remove_confirm">นำออก</string>
+    <string name="reminder_save_changes">บันทึกการเปลี่ยนแปลง</string>
+    <string name="reminder_reschedule">กำหนดเวลาใหม่</string>
+    <string name="reminder_save_without">บันทึกโดยไม่แจ้งเตือน</string>
+    <string name="reminder_permission_title">ต้องมีสิทธิ์แจ้งเตือน</string>
+    <string name="reminder_permission_detail">Folio จะบันทึกวันที่ไว้ เปิดการแจ้งเตือนเพื่อรับการเตือนและการแจ้งเตือนล่วงหน้า</string>
+    <string name="reminder_channel_title">ช่องการเตือนปิดอยู่</string>
+    <string name="reminder_channel_detail">เปิดช่องการเตือนเพื่อรับการเตือนและการแจ้งเตือนล่วงหน้า</string>
+    <string name="reminder_open_channel">เปิดการตั้งค่าช่อง</string>
+    <string name="reminder_app_blocked">การแจ้งเตือนของ Folio ปิดอยู่</string>
+    <string name="reminder_failed_title">กำหนดเวลาการเตือนไม่ได้</string>
+    <string name="reminder_failed_detail">Android ตั้งนาฬิกาปลุกไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="reminder_retry">ลองอีกครั้ง</string>
+</resources>

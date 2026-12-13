@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">Herinneringen</string>
+    <string name="reminders_channel_description">Lokale meldingen voor de herinneringen van je notities</string>
+    <string name="reminders_notification_public_title">Folio-herinnering</string>
+    <string name="reminders_notification_public_text">Je hebt een herinnering</string>
+    <string name="reminders_notification_untitled_note">Notitie zonder titel</string>
+    <string name="reminders_notification_content_text">Tik om de notitie te openen</string>
+    <string name="reminder_early_label">Vroege melding</string>
+    <string name="reminder_early_none">Geen</string>
+    <string name="reminder_early_custom">Aangepast</string>
+    <string name="reminder_early_amount">Aantal</string>
+    <string name="reminder_early_past">Het tijdstip van de vroege melding is al verstreken.</string>
+    <string name="reminder_early_hours">%1$d u eerder</string>
+    <string name="reminder_early_day">1 dag eerder</string>
+    <string name="reminder_early_minutes">%1$d min eerder</string>
+    <string name="reminder_unit_minutes">Minuten</string>
+    <string name="reminder_unit_hours">Uren</string>
+    <string name="reminder_unit_days">Dagen</string>
+    <string name="reminder_early_notification">Vroege melding · Tik om de notitie te openen</string>
+</resources>

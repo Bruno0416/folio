@@ -1,0 +1,6 @@
+<resources>
+    <string name="drawer_locked">已鎖定</string>
+    <string name="action_lock_note">鎖定筆記</string>
+    <string name="settings_security_title">安全性</string>
+    <string name="settings_security_summary">密碼與生物辨識</string>
+</resources>

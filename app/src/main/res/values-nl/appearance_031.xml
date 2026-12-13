@@ -1,0 +1,6 @@
+<resources>
+    <string name="settings_font">Lettertype</string>
+    <string name="settings_font_description">Lettertype van de app</string>
+    <string name="font_folio">Folio-standaard</string>
+    <string name="font_system">Systeemlettertype</string>
+</resources>

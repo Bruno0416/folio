@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">Hatırlatıcılar</string>
+    <string name="reminders_channel_description">Not hatırlatıcılarınız için yerel uyarılar</string>
+    <string name="reminders_notification_public_title">Folio hatırlatıcısı</string>
+    <string name="reminders_notification_public_text">Bir hatırlatıcınız var</string>
+    <string name="reminders_notification_untitled_note">Başlıksız not</string>
+    <string name="reminders_notification_content_text">Notu açmak için dokunun</string>
+    <string name="reminder_early_label">Erken bildirim</string>
+    <string name="reminder_early_none">Yok</string>
+    <string name="reminder_early_custom">Özel</string>
+    <string name="reminder_early_amount">Miktar</string>
+    <string name="reminder_early_past">Erken bildirim zamanı geçti.</string>
+    <string name="reminder_early_hours">%1$d sa önce</string>
+    <string name="reminder_early_day">1 gün önce</string>
+    <string name="reminder_early_minutes">%1$d dk önce</string>
+    <string name="reminder_unit_minutes">Dakika</string>
+    <string name="reminder_unit_hours">Saat</string>
+    <string name="reminder_unit_days">Gün</string>
+    <string name="reminder_early_notification">Erken bildirim · Notu açmak için dokunun</string>
+</resources>

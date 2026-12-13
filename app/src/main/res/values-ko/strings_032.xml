@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">접근성</string>
+    <string name="settings_reduce_motion_title">동작 줄이기</string>
+    <string name="settings_reduce_motion_description">앱의 애니메이션과 화면 전환을 줄입니다</string>
+    <string name="settings_haptics_title">햅틱 피드백</string>
+    <string name="settings_haptics_description">컨트롤을 조작할 때 부드러운 진동을 사용합니다</string>
+    <string name="settings_language_section">언어</string>
+    <string name="settings_language_title">앱 언어</string>
+    <string name="settings_language_description">메뉴와 메시지에 사용할 언어를 선택하세요</string>
+    <string name="settings_language_system">시스템</string>
+
+    <string name="private_empty_title">비공개 메모가 아직 없습니다</string>
+    <string name="private_empty_detail">비공개 메모를 만들거나 기존 메모를 잠그면 여기에 표시됩니다.</string>
+    <string name="private_trash_empty_detail">삭제한 비공개 메모가 여기에 표시됩니다.</string>
+    <string name="private_nomatch_detail">“%1$s”와(과) 일치하는 비공개 메모가 없습니다.</string>
+    <string name="private_search_placeholder">비공개 메모 검색</string>
+    <string name="private_more_options">옵션 더보기</string>
+    <string name="private_clear_search">검색어 지우기</string>
+    <string name="private_close_search">검색 닫기</string>
+    <string name="pin_change_detail">4~6자리의 새 PIN을 사용합니다</string>
+    <string name="pin_switch_row_detail">이 기기에서 비밀번호 대신 PIN을 사용합니다</string>
+    <string name="private_bio_row_on">지문 또는 얼굴로 메모를 엽니다</string>
+    <string name="private_bio_row_off">꺼짐. PIN은 계속 사용할 수 있습니다</string>
+    <string name="private_bio_none_enrolled">여기에서 사용하려면 Android 설정에서 강력한 지문 또는 얼굴을 등록하세요.</string>
+    <string name="private_bio_no_hardware">이 기기는 지원되는 강력한 생체 인증을 제공하지 않습니다.</string>
+</resources>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">Напоминания</string>
+    <string name="reminders_channel_description">Локальные оповещения о напоминаниях в заметках</string>
+    <string name="reminders_notification_public_title">Напоминание Folio</string>
+    <string name="reminders_notification_public_text">У вас есть напоминание</string>
+    <string name="reminders_notification_untitled_note">Заметка без названия</string>
+    <string name="reminders_notification_content_text">Нажмите, чтобы открыть заметку</string>
+    <string name="reminder_early_label">Раннее уведомление</string>
+    <string name="reminder_early_none">Нет</string>
+    <string name="reminder_early_custom">Своё</string>
+    <string name="reminder_early_amount">Количество</string>
+    <string name="reminder_early_past">Время раннего уведомления уже прошло.</string>
+    <string name="reminder_early_hours">За %1$d ч</string>
+    <string name="reminder_early_day">За 1 день</string>
+    <string name="reminder_early_minutes">За %1$d мин</string>
+    <string name="reminder_unit_minutes">Минуты</string>
+    <string name="reminder_unit_hours">Часы</string>
+    <string name="reminder_unit_days">Дни</string>
+    <string name="reminder_early_notification">Раннее уведомление · Нажмите, чтобы открыть заметку</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">বিজ্ঞপ্তি চালু করুন</string>
+    <string name="permission_explanation_body">রিমাইন্ডারের সময় হলে আপনাকে জানাতে Folio-র অনুমতি দরকার। আপনি Android সেটিংসে বিজ্ঞপ্তি চালু করতে পারেন, অথবা বিজ্ঞপ্তি ছাড়াই রিমাইন্ডার সেভ করতে পারেন।</string>
+    <string name="permission_later">এখন নয়</string>
+    <string name="permission_settings_unavailable">এই ডিভাইসে বিজ্ঞপ্তির সেটিংস উপলব্ধ নেই।</string>
+    <string name="private_reminder_title">Folio রিমাইন্ডার</string>
+    <string name="private_reminder_body">একটি লক করা নোটের জন্য আপনার রিমাইন্ডার আছে।</string>
+</resources>

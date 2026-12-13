@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">ユーザー補助</string>
+    <string name="settings_reduce_motion_title">アニメーションを減らす</string>
+    <string name="settings_reduce_motion_description">アプリ内のアニメーションと画面遷移を抑えます</string>
+    <string name="settings_haptics_title">触覚フィードバック</string>
+    <string name="settings_haptics_description">操作時にやさしい振動でお知らせします</string>
+    <string name="settings_language_section">言語</string>
+    <string name="settings_language_title">アプリの言語</string>
+    <string name="settings_language_description">メニューとメッセージの言語を選択します</string>
+    <string name="settings_language_system">システム</string>
+
+    <string name="private_empty_title">非公開ノートはまだありません</string>
+    <string name="private_empty_detail">非公開ノートを作成するか、既存のノートをロックすると、ここに表示されます。</string>
+    <string name="private_trash_empty_detail">削除した非公開ノートはここに表示されます。</string>
+    <string name="private_nomatch_detail">「%1$s」に一致する非公開ノートはありません。</string>
+    <string name="private_search_placeholder">非公開ノートを検索</string>
+    <string name="private_more_options">その他のオプション</string>
+    <string name="private_clear_search">検索をクリア</string>
+    <string name="private_close_search">検索を閉じる</string>
+    <string name="pin_change_detail">4～6 桁の新しい PIN を設定します</string>
+    <string name="pin_switch_row_detail">このデバイスではパスワードの代わりに PIN を使用します</string>
+    <string name="private_bio_row_on">指紋または顔でノートを開きます</string>
+    <string name="private_bio_row_off">オフ。PIN は引き続き使用できます</string>
+    <string name="private_bio_none_enrolled">ここで使うには、Android の設定で強力な指紋または顔を登録してください。</string>
+    <string name="private_bio_no_hardware">このデバイスは対応する強力な生体認証に非対応です。</string>
+</resources>

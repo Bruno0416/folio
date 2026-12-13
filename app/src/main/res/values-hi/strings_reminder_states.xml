@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_time_24h">समय चुनें (24 घंटे)</string>
+    <string name="reminder_edit_title">रिमाइंडर बदलें</string>
+    <string name="reminder_overdue_title">समय बीत चुका रिमाइंडर</string>
+    <string name="reminder_overdue_detail">यह रिमाइंडर %1$s को था।</string>
+    <string name="reminder_overdue_guidance">दोबारा शेड्यूल करने के लिए नई तारीख चुनें या इसे नोट से हटाएँ।</string>
+    <string name="reminder_main_label">मुख्य रिमाइंडर</string>
+    <string name="reminder_main_pending">लंबित · %1$s</string>
+    <string name="reminder_sent_value">%1$s (भेजा गया)</string>
+    <string name="reminder_sent_detail">पहले ही भेजा गया · %1$s</string>
+    <string name="reminder_previous_day">%1$s (पिछले दिन)</string>
+    <string name="reminder_invalid_main">तारीख और समय बीत चुके हैं</string>
+    <string name="reminder_invalid_early">पूर्व सूचना का समय बीत चुका होगा</string>
+    <string name="reminder_invalid_early_detail">पूर्व सूचना %1$s पर आती। अंतराल बदलें या सिर्फ़ मुख्य रिमाइंडर रखें।</string>
+    <string name="reminder_change_advance">अंतराल बदलें</string>
+    <string name="reminder_main_only">सिर्फ़ मुख्य रिमाइंडर</string>
+    <string name="reminder_custom_title">कस्टम पूर्व सूचना</string>
+    <string name="reminder_amount_error">समर्थित सीमा में कोई धनात्मक पूर्ण संख्या डालें।</string>
+    <string name="reminder_remove_title">रिमाइंडर हटाएँ?</string>
+    <string name="reminder_remove_main_detail">%1$s का रिमाइंडर रद्द कर दिया जाएगा।</string>
+    <string name="reminder_remove_both_detail">%1$s का रिमाइंडर और उसकी पूर्व सूचना (%2$s) रद्द कर दी जाएगी।</string>
+    <string name="reminder_remove_confirm">हटाएँ</string>
+    <string name="reminder_save_changes">बदलाव सहेजें</string>
+    <string name="reminder_reschedule">दोबारा शेड्यूल करें</string>
+    <string name="reminder_save_without">सूचना के बिना सहेजें</string>
+    <string name="reminder_permission_title">सूचना की अनुमति चाहिए</string>
+    <string name="reminder_permission_detail">Folio तारीख सहेज लेगा। रिमाइंडर और उसकी पूर्व सूचना पाने के लिए सूचनाएँ चालू करें।</string>
+    <string name="reminder_channel_title">रिमाइंडर चैनल बंद है</string>
+    <string name="reminder_channel_detail">रिमाइंडर और उसकी पूर्व सूचना पाने के लिए रिमाइंडर चैनल चालू करें।</string>
+    <string name="reminder_open_channel">चैनल सेटिंग खोलें</string>
+    <string name="reminder_app_blocked">Folio की सूचनाएँ बंद हैं</string>
+    <string name="reminder_failed_title">रिमाइंडर शेड्यूल नहीं हो सका</string>
+    <string name="reminder_failed_detail">Android अलार्म शेड्यूल नहीं कर सका। फिर कोशिश करें।</string>
+    <string name="reminder_retry">फिर कोशिश करें</string>
+</resources>

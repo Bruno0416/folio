@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">การช่วยการเข้าถึง</string>
+    <string name="settings_reduce_motion_title">ลดการเคลื่อนไหว</string>
+    <string name="settings_reduce_motion_description">จำกัดภาพเคลื่อนไหวและการเปลี่ยนหน้าจอในแอป</string>
+    <string name="settings_haptics_title">การตอบสนองแบบสัมผัส</string>
+    <string name="settings_haptics_description">ใช้การสั่นเบา ๆ เมื่อคุณแตะปุ่มควบคุม</string>
+    <string name="settings_language_section">ภาษา</string>
+    <string name="settings_language_title">ภาษาของแอป</string>
+    <string name="settings_language_description">เลือกภาษาสำหรับเมนูและข้อความ</string>
+    <string name="settings_language_system">ระบบ</string>
+
+    <string name="private_empty_title">ยังไม่มีโน้ตส่วนตัว</string>
+    <string name="private_empty_detail">สร้างโน้ตส่วนตัว หรือล็อกโน้ตที่มีอยู่ เพื่อเก็บไว้ที่นี่</string>
+    <string name="private_trash_empty_detail">โน้ตส่วนตัวที่คุณลบจะแสดงที่นี่</string>
+    <string name="private_nomatch_detail">ไม่มีโน้ตส่วนตัวที่ตรงกับ “%1$s”</string>
+    <string name="private_search_placeholder">ค้นหาโน้ตส่วนตัว</string>
+    <string name="private_more_options">ตัวเลือกเพิ่มเติม</string>
+    <string name="private_clear_search">ล้างการค้นหา</string>
+    <string name="private_close_search">ปิดการค้นหา</string>
+    <string name="pin_change_detail">ใช้รหัส PIN ใหม่ 4 ถึง 6 หลัก</string>
+    <string name="pin_switch_row_detail">ใช้รหัส PIN แทนรหัสผ่านบนอุปกรณ์นี้</string>
+    <string name="private_bio_row_on">เปิดโน้ตด้วยลายนิ้วมือหรือใบหน้า</string>
+    <string name="private_bio_row_off">ปิดอยู่ ยังใช้รหัส PIN ได้</string>
+    <string name="private_bio_none_enrolled">ลงทะเบียนลายนิ้วมือหรือใบหน้าระดับความปลอดภัยสูงในการตั้งค่า Android เพื่อใช้งานที่นี่</string>
+    <string name="private_bio_no_hardware">อุปกรณ์นี้ไม่รองรับชีวมิติระดับความปลอดภัยสูง</string>
+</resources>

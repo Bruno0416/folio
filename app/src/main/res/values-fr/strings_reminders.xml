@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">Rappels</string>
+    <string name="reminders_channel_description">Alertes locales pour les rappels de vos notes</string>
+    <string name="reminders_notification_public_title">Rappel Folio</string>
+    <string name="reminders_notification_public_text">Vous avez un rappel</string>
+    <string name="reminders_notification_untitled_note">Note sans titre</string>
+    <string name="reminders_notification_content_text">Appuyez pour ouvrir la note</string>
+    <string name="reminder_early_label">Notification anticipée</string>
+    <string name="reminder_early_none">Aucune</string>
+    <string name="reminder_early_custom">Personnalisée</string>
+    <string name="reminder_early_amount">Valeur</string>
+    <string name="reminder_early_past">L\'heure de la notification anticipée est déjà passée.</string>
+    <string name="reminder_early_hours">%1$d h avant</string>
+    <string name="reminder_early_day">1 jour avant</string>
+    <string name="reminder_early_minutes">%1$d min avant</string>
+    <string name="reminder_unit_minutes">Minutes</string>
+    <string name="reminder_unit_hours">Heures</string>
+    <string name="reminder_unit_days">Jours</string>
+    <string name="reminder_early_notification">Notification anticipée · Appuyez pour ouvrir la note</string>
+</resources>

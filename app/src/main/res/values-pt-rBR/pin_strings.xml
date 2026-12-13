@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">Suas notas, só para você</string>
+    <string name="pin_intro_detail">Proteja as notas neste dispositivo. Se você esquecer o PIN e perder o acesso biométrico, o Folio não poderá recuperá-las.</string>
+    <string name="pin_create">Criar PIN</string>
+    <string name="pin_create_title">Crie um PIN</string>
+    <string name="pin_repeat">Repita o PIN</string>
+    <string name="pin_unlock">Digite o PIN</string>
+    <string name="pin_create_detail">Use de 4 a 6 dígitos para proteger suas notas.</string>
+    <string name="pin_confirm_detail">Digite o mesmo PIN para confirmar.</string>
+    <string name="pin_unlock_detail">Desbloqueie as notas neste dispositivo.</string>
+    <string name="pin_continue">Continuar</string>
+    <string name="pin_delete_digit">Apagar último dígito</string>
+    <string name="pin_wait">Tente novamente em %1$d s.</string>
+    <string name="pin_mismatch">Os PINs não coincidem. Tente novamente.</string>
+    <string name="pin_wrong">PIN incorreto. Tente novamente.</string>
+    <string name="pin_count">%1$d de %2$d dígitos digitados</string>
+    <string name="pin_key_missing">A chave do dispositivo não está disponível. Tente usar a biometria, se estiver ativada.</string>
+    <string name="pin_corrupt">A proteção salva está danificada. Suas notas foram mantidas.</string>
+    <string name="pin_bio_changed">A proteção biométrica mudou. Use sua credencial e ative a biometria novamente.</string>
+    <string name="pin_bio_unavailable">A biometria forte não está disponível neste dispositivo.</string>
+    <string name="pin_switch">Mudar para PIN</string>
+    <string name="pin_switch_detail">Desbloqueie com um PIN neste dispositivo. Você pode continuar usando a senha se pular esta etapa.</string>
+    <string name="pin_quick">Desbloquear mais rápido</string>
+    <string name="pin_quick_detail">Use a biometria do dispositivo para acessar suas notas bloqueadas.</string>
+    <string name="pin_not_now">Agora não</string>
+    <string name="pin_access">Métodos de desbloqueio</string>
+    <string name="pin_change">Alterar PIN</string>
+    <string name="pin_bio_busy">A biometria está ocupada ou temporariamente bloqueada. Você pode usar sua credencial.</string>
+</resources>

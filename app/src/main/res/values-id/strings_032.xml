@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">Aksesibilitas</string>
+    <string name="settings_reduce_motion_title">Kurangi gerakan</string>
+    <string name="settings_reduce_motion_description">Membatasi animasi dan transisi di aplikasi</string>
+    <string name="settings_haptics_title">Umpan balik haptik</string>
+    <string name="settings_haptics_description">Memberikan getaran lembut saat Anda berinteraksi dengan kontrol</string>
+    <string name="settings_language_section">Bahasa</string>
+    <string name="settings_language_title">Bahasa aplikasi</string>
+    <string name="settings_language_description">Pilih bahasa untuk menu dan pesan</string>
+    <string name="settings_language_system">Sistem</string>
+
+    <string name="private_empty_title">Belum ada catatan pribadi</string>
+    <string name="private_empty_detail">Buat catatan pribadi atau kunci catatan yang ada agar tersimpan di sini.</string>
+    <string name="private_trash_empty_detail">Catatan pribadi yang Anda hapus akan muncul di sini.</string>
+    <string name="private_nomatch_detail">Tidak ada catatan pribadi yang cocok dengan “%1$s”.</string>
+    <string name="private_search_placeholder">Cari catatan pribadi</string>
+    <string name="private_more_options">Opsi lainnya</string>
+    <string name="private_clear_search">Hapus pencarian</string>
+    <string name="private_close_search">Tutup pencarian</string>
+    <string name="pin_change_detail">Gunakan PIN baru 4 hingga 6 digit</string>
+    <string name="pin_switch_row_detail">Ganti kata sandi dengan PIN untuk perangkat ini</string>
+    <string name="private_bio_row_on">Buka catatan dengan sidik jari atau wajah</string>
+    <string name="private_bio_row_off">Nonaktif. PIN Anda tetap berfungsi</string>
+    <string name="private_bio_none_enrolled">Daftarkan sidik jari atau wajah yang kuat di setelan Android untuk menggunakannya di sini.</string>
+    <string name="private_bio_no_hardware">Perangkat ini tidak memiliki biometrik kuat yang didukung.</string>
+</resources>

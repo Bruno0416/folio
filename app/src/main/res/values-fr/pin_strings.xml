@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">Vos notes, rien que pour vous</string>
+    <string name="pin_intro_detail">Protégez les notes sur cet appareil. Si vous oubliez votre code PIN et perdez l\'accès biométrique, Folio ne pourra pas les récupérer.</string>
+    <string name="pin_create">Créer un code PIN</string>
+    <string name="pin_create_title">Créez un code PIN</string>
+    <string name="pin_repeat">Répétez votre code PIN</string>
+    <string name="pin_unlock">Saisissez votre code PIN</string>
+    <string name="pin_create_detail">Utilisez 4 à 6 chiffres pour protéger vos notes.</string>
+    <string name="pin_confirm_detail">Saisissez le même code PIN pour confirmer.</string>
+    <string name="pin_unlock_detail">Déverrouillez les notes sur cet appareil.</string>
+    <string name="pin_continue">Continuer</string>
+    <string name="pin_delete_digit">Supprimer le dernier chiffre</string>
+    <string name="pin_wait">Réessayez dans %1$d s.</string>
+    <string name="pin_mismatch">Les codes PIN ne correspondent pas. Réessayez.</string>
+    <string name="pin_wrong">Code PIN incorrect. Réessayez.</string>
+    <string name="pin_count">%1$d sur %2$d chiffres saisis</string>
+    <string name="pin_key_missing">La clé de l\'appareil est indisponible. Essayez la biométrie si elle était activée.</string>
+    <string name="pin_corrupt">La protection enregistrée est endommagée. Vos notes ont été conservées.</string>
+    <string name="pin_bio_changed">La protection biométrique a changé. Utilisez votre identifiant et réactivez la biométrie.</string>
+    <string name="pin_bio_unavailable">La biométrie forte n\'est pas disponible sur cet appareil.</string>
+    <string name="pin_switch">Passer au code PIN</string>
+    <string name="pin_switch_detail">Déverrouillez avec un code PIN sur cet appareil. Vous pouvez continuer à utiliser votre mot de passe si vous ignorez cette étape.</string>
+    <string name="pin_quick">Déverrouiller plus vite</string>
+    <string name="pin_quick_detail">Utilisez la biométrie de l\'appareil pour accéder à vos notes verrouillées.</string>
+    <string name="pin_not_now">Plus tard</string>
+    <string name="pin_access">Méthodes de déverrouillage</string>
+    <string name="pin_change">Modifier le code PIN</string>
+    <string name="pin_bio_busy">La biométrie est occupée ou temporairement verrouillée. Vous pouvez utiliser votre identifiant à la place.</string>
+</resources>

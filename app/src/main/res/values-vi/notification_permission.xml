@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">Bật thông báo</string>
+    <string name="permission_explanation_body">Folio cần quyền thông báo để báo cho bạn khi đến hạn lời nhắc. Bạn có thể bật thông báo trong cài đặt Android hoặc lưu lời nhắc mà không cần thông báo.</string>
+    <string name="permission_later">Để sau</string>
+    <string name="permission_settings_unavailable">Thiết bị này không có cài đặt thông báo.</string>
+    <string name="private_reminder_title">Lời nhắc từ Folio</string>
+    <string name="private_reminder_body">Bạn có một lời nhắc cho ghi chú đã khóa.</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">Benachrichtigungen aktivieren</string>
+    <string name="permission_explanation_body">Folio braucht die Berechtigung, dich zu benachrichtigen, wenn eine Erinnerung fällig ist. Du kannst Benachrichtigungen in den Android-Einstellungen aktivieren oder die Erinnerung ohne Benachrichtigung speichern.</string>
+    <string name="permission_later">Nicht jetzt</string>
+    <string name="permission_settings_unavailable">Die Benachrichtigungseinstellungen sind auf diesem Gerät nicht verfügbar.</string>
+    <string name="private_reminder_title">Folio-Erinnerung</string>
+    <string name="private_reminder_body">Du hast eine Erinnerung für eine gesperrte Notiz.</string>
+</resources>

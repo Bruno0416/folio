@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_time_24h">選擇時間（24 小時制）</string>
+    <string name="reminder_edit_title">編輯提醒</string>
+    <string name="reminder_overdue_title">提醒已逾期</string>
+    <string name="reminder_overdue_detail">此提醒的時間為 %1$s。</string>
+    <string name="reminder_overdue_guidance">請選擇新的日期重新安排，或從筆記中移除。</string>
+    <string name="reminder_main_label">主要提醒</string>
+    <string name="reminder_main_pending">待發送 · %1$s</string>
+    <string name="reminder_sent_value">%1$s（已發送）</string>
+    <string name="reminder_sent_detail">已發送 · %1$s</string>
+    <string name="reminder_previous_day">%1$s（前一天）</string>
+    <string name="reminder_invalid_main">日期和時間已過</string>
+    <string name="reminder_invalid_early">提前通知的時間已過</string>
+    <string name="reminder_invalid_early_detail">提前通知會在 %1$s 發出。請變更間隔，或只保留主要提醒。</string>
+    <string name="reminder_change_advance">變更間隔</string>
+    <string name="reminder_main_only">僅主要提醒</string>
+    <string name="reminder_custom_title">自訂提前通知</string>
+    <string name="reminder_amount_error">請輸入支援範圍內的正整數。</string>
+    <string name="reminder_remove_title">要移除提醒嗎？</string>
+    <string name="reminder_remove_main_detail">%1$s 的提醒將會取消。</string>
+    <string name="reminder_remove_both_detail">%1$s 的提醒及其提前通知（%2$s）將會取消。</string>
+    <string name="reminder_remove_confirm">移除</string>
+    <string name="reminder_save_changes">儲存變更</string>
+    <string name="reminder_reschedule">重新安排</string>
+    <string name="reminder_save_without">儲存但不通知</string>
+    <string name="reminder_permission_title">需要通知權限</string>
+    <string name="reminder_permission_detail">Folio 會儲存日期。開啟通知後，才能收到提醒及提前通知。</string>
+    <string name="reminder_channel_title">「提醒」通知管道已關閉</string>
+    <string name="reminder_channel_detail">開啟「提醒」通知管道，才能收到提醒及提前通知。</string>
+    <string name="reminder_open_channel">開啟管道設定</string>
+    <string name="reminder_app_blocked">Folio 通知已關閉</string>
+    <string name="reminder_failed_title">無法安排提醒</string>
+    <string name="reminder_failed_detail">Android 無法設定鬧鐘，請再試一次。</string>
+    <string name="reminder_retry">重試</string>
+</resources>

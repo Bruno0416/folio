@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">你的筆記，只有你能看</string>
+    <string name="pin_intro_detail">保護此裝置上的筆記。如果你忘記 PIN 碼，又無法使用生物辨識，Folio 將無法復原這些筆記。</string>
+    <string name="pin_create">建立 PIN 碼</string>
+    <string name="pin_create_title">建立 PIN 碼</string>
+    <string name="pin_repeat">再次輸入 PIN 碼</string>
+    <string name="pin_unlock">輸入 PIN 碼</string>
+    <string name="pin_create_detail">使用 4 至 6 位數字保護你的筆記。</string>
+    <string name="pin_confirm_detail">請輸入相同的 PIN 碼以確認。</string>
+    <string name="pin_unlock_detail">解鎖此裝置上的筆記。</string>
+    <string name="pin_continue">繼續</string>
+    <string name="pin_delete_digit">刪除最後一位數字</string>
+    <string name="pin_wait">請在 %1$d 秒後重試。</string>
+    <string name="pin_mismatch">兩次輸入的 PIN 碼不一致，請再試一次。</string>
+    <string name="pin_wrong">PIN 碼錯誤，請再試一次。</string>
+    <string name="pin_count">已輸入 %1$d 位，共 %2$d 位</string>
+    <string name="pin_key_missing">裝置金鑰無法使用。如果先前已啟用生物辨識，請嘗試使用生物辨識。</string>
+    <string name="pin_corrupt">已儲存的保護資訊已損毀，你的筆記已保留。</string>
+    <string name="pin_bio_changed">生物辨識設定已變更。請使用憑證解鎖，然後重新啟用生物辨識。</string>
+    <string name="pin_bio_unavailable">此裝置無法使用高強度生物辨識。</string>
+    <string name="pin_switch">切換為 PIN 碼</string>
+    <string name="pin_switch_detail">在此裝置上使用 PIN 碼解鎖。若略過此步驟，你仍可繼續使用密碼。</string>
+    <string name="pin_quick">更快解鎖</string>
+    <string name="pin_quick_detail">使用裝置的生物辨識功能開啟已鎖定的筆記。</string>
+    <string name="pin_not_now">稍後再說</string>
+    <string name="pin_access">解鎖方式</string>
+    <string name="pin_change">變更 PIN 碼</string>
+    <string name="pin_bio_busy">生物辨識忙碌中或已暫時鎖定。你可以改用憑證。</string>
+</resources>

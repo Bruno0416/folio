@@ -50,7 +50,7 @@ class PrivateContinuousEditorTest {
             writes.flush()
             compose.setContent {
                 FolioTheme {
-                    PrivateEditor(vault, writes, id, engine, AppearanceSettings(), onClose = {})
+                    PrivateEditor(vault, writes, id, engine, AppearanceSettings(), actions = PrivateEditorActions(), onClose = {})
                 }
             }
             compose.waitUntil(5_000) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }

@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">Przypomnienia</string>
+    <string name="reminders_channel_description">Lokalne alerty dla przypomnień w notatkach</string>
+    <string name="reminders_notification_public_title">Przypomnienie Folio</string>
+    <string name="reminders_notification_public_text">Masz przypomnienie</string>
+    <string name="reminders_notification_untitled_note">Notatka bez tytułu</string>
+    <string name="reminders_notification_content_text">Dotknij, aby otworzyć notatkę</string>
+    <string name="reminder_early_label">Wcześniejsze powiadomienie</string>
+    <string name="reminder_early_none">Brak</string>
+    <string name="reminder_early_custom">Własne</string>
+    <string name="reminder_early_amount">Wartość</string>
+    <string name="reminder_early_past">Czas wcześniejszego powiadomienia już minął.</string>
+    <string name="reminder_early_hours">%1$d godz. wcześniej</string>
+    <string name="reminder_early_day">1 dzień wcześniej</string>
+    <string name="reminder_early_minutes">%1$d min wcześniej</string>
+    <string name="reminder_unit_minutes">Minuty</string>
+    <string name="reminder_unit_hours">Godziny</string>
+    <string name="reminder_unit_days">Dni</string>
+    <string name="reminder_early_notification">Wcześniejsze powiadomienie · Dotknij, aby otworzyć notatkę</string>
+</resources>

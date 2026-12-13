@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">Notlarınız yalnızca sizin</string>
+    <string name="pin_intro_detail">Bu cihazdaki notları koruyun. PIN\'inizi unutur ve biyometrik erişimi kaybederseniz Folio notları kurtaramaz.</string>
+    <string name="pin_create">PIN oluştur</string>
+    <string name="pin_create_title">PIN oluşturun</string>
+    <string name="pin_repeat">PIN\'inizi tekrarlayın</string>
+    <string name="pin_unlock">PIN\'inizi girin</string>
+    <string name="pin_create_detail">Notlarınızı korumak için 4 ila 6 rakam kullanın.</string>
+    <string name="pin_confirm_detail">Onaylamak için aynı PIN\'i girin.</string>
+    <string name="pin_unlock_detail">Bu cihazdaki notların kilidini açın.</string>
+    <string name="pin_continue">Devam</string>
+    <string name="pin_delete_digit">Son rakamı sil</string>
+    <string name="pin_wait">%1$d sn sonra tekrar deneyin.</string>
+    <string name="pin_mismatch">PIN\'ler eşleşmedi. Tekrar deneyin.</string>
+    <string name="pin_wrong">PIN yanlış. Tekrar deneyin.</string>
+    <string name="pin_count">%1$d / %2$d rakam girildi</string>
+    <string name="pin_key_missing">Cihaz anahtarı kullanılamıyor. Daha önce etkinleştirdiyseniz biyometriyi deneyin.</string>
+    <string name="pin_corrupt">Kayıtlı koruma verisi hasarlı. Notlarınız korundu.</string>
+    <string name="pin_bio_changed">Biyometrik koruma değişti. Kimlik bilginizi kullanın ve biyometriyi yeniden etkinleştirin.</string>
+    <string name="pin_bio_unavailable">Güçlü biyometri bu cihazda kullanılamıyor.</string>
+    <string name="pin_switch">PIN\'e geç</string>
+    <string name="pin_switch_detail">Bu cihazda PIN ile kilidi açın. Bu adımı atlarsanız parolanızı kullanmaya devam edebilirsiniz.</string>
+    <string name="pin_quick">Daha hızlı kilit açma</string>
+    <string name="pin_quick_detail">Kilitli notlarınıza erişmek için cihazınızın biyometrisini kullanın.</string>
+    <string name="pin_not_now">Şimdi değil</string>
+    <string name="pin_access">Kilit açma yöntemleri</string>
+    <string name="pin_change">PIN\'i değiştir</string>
+    <string name="pin_bio_busy">Biyometri meşgul veya geçici olarak kilitli. Bunun yerine kimlik bilginizi kullanabilirsiniz.</string>
+</resources>

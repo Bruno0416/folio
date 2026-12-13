@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">โน้ตของคุณ เพื่อคุณคนเดียว</string>
+    <string name="pin_intro_detail">ปกป้องโน้ตบนอุปกรณ์นี้ หากลืมรหัส PIN และเข้าถึงด้วยชีวมิติไม่ได้ Folio จะกู้คืนโน้ตให้ไม่ได้</string>
+    <string name="pin_create">สร้างรหัส PIN</string>
+    <string name="pin_create_title">สร้างรหัส PIN</string>
+    <string name="pin_repeat">ป้อนรหัส PIN อีกครั้ง</string>
+    <string name="pin_unlock">ป้อนรหัส PIN</string>
+    <string name="pin_create_detail">ใช้ตัวเลข 4 ถึง 6 หลักเพื่อปกป้องโน้ตของคุณ</string>
+    <string name="pin_confirm_detail">ป้อนรหัส PIN เดิมอีกครั้งเพื่อยืนยัน</string>
+    <string name="pin_unlock_detail">ปลดล็อกโน้ตบนอุปกรณ์นี้</string>
+    <string name="pin_continue">ต่อไป</string>
+    <string name="pin_delete_digit">ลบตัวเลขหลักสุดท้าย</string>
+    <string name="pin_wait">ลองอีกครั้งใน %1$d วินาที</string>
+    <string name="pin_mismatch">รหัส PIN ไม่ตรงกัน โปรดลองอีกครั้ง</string>
+    <string name="pin_wrong">รหัส PIN ไม่ถูกต้อง โปรดลองอีกครั้ง</string>
+    <string name="pin_count">ป้อนแล้ว %1$d จาก %2$d หลัก</string>
+    <string name="pin_key_missing">ไม่สามารถใช้คีย์ของอุปกรณ์ได้ ลองใช้ชีวมิติหากเคยเปิดใช้ไว้</string>
+    <string name="pin_corrupt">ข้อมูลการป้องกันที่บันทึกไว้เสียหาย โน้ตของคุณยังอยู่ครบ</string>
+    <string name="pin_bio_changed">การป้องกันด้วยชีวมิติมีการเปลี่ยนแปลง โปรดใช้ข้อมูลรับรองของคุณ แล้วเปิดใช้ชีวมิติอีกครั้ง</string>
+    <string name="pin_bio_unavailable">อุปกรณ์นี้ไม่รองรับชีวมิติระดับความปลอดภัยสูง</string>
+    <string name="pin_switch">เปลี่ยนเป็นรหัส PIN</string>
+    <string name="pin_switch_detail">ปลดล็อกด้วยรหัส PIN บนอุปกรณ์นี้ หากข้ามขั้นตอนนี้ คุณยังใช้รหัสผ่านต่อไปได้</string>
+    <string name="pin_quick">ปลดล็อกเร็วขึ้น</string>
+    <string name="pin_quick_detail">ใช้ชีวมิติของอุปกรณ์เพื่อเข้าถึงโน้ตที่ล็อกไว้</string>
+    <string name="pin_not_now">ไว้ทีหลัง</string>
+    <string name="pin_access">วิธีปลดล็อก</string>
+    <string name="pin_change">เปลี่ยนรหัส PIN</string>
+    <string name="pin_bio_busy">ชีวมิติไม่ว่างหรือถูกล็อกชั่วคราว คุณใช้ข้อมูลรับรองแทนได้</string>
+</resources>

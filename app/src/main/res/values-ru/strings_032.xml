@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">Специальные возможности</string>
+    <string name="settings_reduce_motion_title">Уменьшить анимацию</string>
+    <string name="settings_reduce_motion_description">Ограничивает анимацию и переходы в приложении</string>
+    <string name="settings_haptics_title">Тактильный отклик</string>
+    <string name="settings_haptics_description">Лёгкая вибрация при взаимодействии с элементами управления</string>
+    <string name="settings_language_section">Язык</string>
+    <string name="settings_language_title">Язык приложения</string>
+    <string name="settings_language_description">Выберите язык меню и сообщений</string>
+    <string name="settings_language_system">Системный</string>
+
+    <string name="private_empty_title">Личных заметок пока нет</string>
+    <string name="private_empty_detail">Создайте личную заметку или заблокируйте существующую, чтобы она появилась здесь.</string>
+    <string name="private_trash_empty_detail">Удалённые личные заметки появятся здесь.</string>
+    <string name="private_nomatch_detail">Нет личных заметок по запросу «%1$s».</string>
+    <string name="private_search_placeholder">Поиск по личным заметкам</string>
+    <string name="private_more_options">Ещё</string>
+    <string name="private_clear_search">Очистить поиск</string>
+    <string name="private_close_search">Закрыть поиск</string>
+    <string name="pin_change_detail">Задайте новый PIN-код из 4–6 цифр</string>
+    <string name="pin_switch_row_detail">Заменить пароль PIN-кодом на этом устройстве</string>
+    <string name="private_bio_row_on">Открывайте заметки по отпечатку пальца или лицу</string>
+    <string name="private_bio_row_off">Выключено. PIN-код по-прежнему работает</string>
+    <string name="private_bio_none_enrolled">Добавьте надёжный отпечаток пальца или лицо в настройках Android, чтобы использовать их здесь.</string>
+    <string name="private_bio_no_hardware">На этом устройстве нет поддерживаемой надёжной биометрии.</string>
+</resources>

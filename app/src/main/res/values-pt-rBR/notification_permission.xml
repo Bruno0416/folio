@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">Ativar notificações</string>
+    <string name="permission_explanation_body">O Folio precisa de permissão para avisar você quando um lembrete chegar. Você pode ativar as notificações nas configurações do Android ou salvar o lembrete sem notificação.</string>
+    <string name="permission_later">Agora não</string>
+    <string name="permission_settings_unavailable">As configurações de notificação não estão disponíveis neste dispositivo.</string>
+    <string name="private_reminder_title">Lembrete do Folio</string>
+    <string name="private_reminder_body">Você tem um lembrete de uma nota bloqueada.</string>
+</resources>

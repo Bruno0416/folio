@@ -1,0 +1,6 @@
+<resources>
+    <string name="settings_font">ফন্ট</string>
+    <string name="settings_font_description">অ্যাপের টাইপফেস</string>
+    <string name="font_folio">Folio ডিফল্ট</string>
+    <string name="font_system">সিস্টেম ফন্ট</string>
+</resources>

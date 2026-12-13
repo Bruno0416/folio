@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">Ваши заметки — только для вас</string>
+    <string name="pin_intro_detail">Защитите заметки на этом устройстве. Если вы забудете PIN-код и потеряете доступ по биометрии, Folio не сможет их восстановить.</string>
+    <string name="pin_create">Создать PIN-код</string>
+    <string name="pin_create_title">Создайте PIN-код</string>
+    <string name="pin_repeat">Повторите PIN-код</string>
+    <string name="pin_unlock">Введите PIN-код</string>
+    <string name="pin_create_detail">Используйте от 4 до 6 цифр для защиты заметок.</string>
+    <string name="pin_confirm_detail">Введите тот же PIN-код для подтверждения.</string>
+    <string name="pin_unlock_detail">Разблокируйте заметки на этом устройстве.</string>
+    <string name="pin_continue">Продолжить</string>
+    <string name="pin_delete_digit">Удалить последнюю цифру</string>
+    <string name="pin_wait">Повторите попытку через %1$d с.</string>
+    <string name="pin_mismatch">PIN-коды не совпадают. Попробуйте ещё раз.</string>
+    <string name="pin_wrong">Неверный PIN-код. Попробуйте ещё раз.</string>
+    <string name="pin_count">Введено цифр: %1$d из %2$d</string>
+    <string name="pin_key_missing">Ключ устройства недоступен. Если биометрия была включена, воспользуйтесь ею.</string>
+    <string name="pin_corrupt">Сохранённые данные защиты повреждены. Ваши заметки сохранены.</string>
+    <string name="pin_bio_changed">Биометрическая защита изменилась. Используйте свой способ входа и снова включите биометрию.</string>
+    <string name="pin_bio_unavailable">Надёжная биометрия недоступна на этом устройстве.</string>
+    <string name="pin_switch">Перейти на PIN-код</string>
+    <string name="pin_switch_detail">Разблокируйте заметки PIN-кодом на этом устройстве. Если пропустить этот шаг, вы сможете и дальше использовать пароль.</string>
+    <string name="pin_quick">Быстрая разблокировка</string>
+    <string name="pin_quick_detail">Используйте биометрию устройства для доступа к заблокированным заметкам.</string>
+    <string name="pin_not_now">Не сейчас</string>
+    <string name="pin_access">Способы разблокировки</string>
+    <string name="pin_change">Изменить PIN-код</string>
+    <string name="pin_bio_busy">Биометрия занята или временно заблокирована. Вместо неё можно использовать свой способ входа.</string>
+</resources>

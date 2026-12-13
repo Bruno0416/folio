@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">เปิดการแจ้งเตือน</string>
+    <string name="permission_explanation_body">Folio ต้องได้รับสิทธิ์แจ้งเตือนเพื่อแจ้งคุณเมื่อถึงเวลาเตือน คุณเปิดการแจ้งเตือนได้ในการตั้งค่า Android หรือบันทึกการเตือนโดยไม่แจ้งเตือนก็ได้</string>
+    <string name="permission_later">ไว้ทีหลัง</string>
+    <string name="permission_settings_unavailable">อุปกรณ์นี้ไม่มีการตั้งค่าการแจ้งเตือน</string>
+    <string name="private_reminder_title">การเตือนจาก Folio</string>
+    <string name="private_reminder_body">คุณมีการเตือนสำหรับโน้ตที่ล็อกไว้</string>
+</resources>

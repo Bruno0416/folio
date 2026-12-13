@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_time_24h">시간 선택(24시간제)</string>
+    <string name="reminder_edit_title">미리 알림 편집</string>
+    <string name="reminder_overdue_title">기한이 지난 미리 알림</string>
+    <string name="reminder_overdue_detail">이 미리 알림의 기한은 %1$s였습니다.</string>
+    <string name="reminder_overdue_guidance">새 날짜를 선택해 다시 예약하거나 메모에서 삭제하세요.</string>
+    <string name="reminder_main_label">기본 미리 알림</string>
+    <string name="reminder_main_pending">대기 중 · %1$s</string>
+    <string name="reminder_sent_value">%1$s(전송됨)</string>
+    <string name="reminder_sent_detail">이미 전송됨 · %1$s</string>
+    <string name="reminder_previous_day">%1$s(전날)</string>
+    <string name="reminder_invalid_main">날짜와 시간이 이미 지났습니다</string>
+    <string name="reminder_invalid_early">사전 알림 시간이 이미 지난 시간이 됩니다</string>
+    <string name="reminder_invalid_early_detail">사전 알림이 %1$s에 울리게 됩니다. 간격을 변경하거나 기본 미리 알림만 유지하세요.</string>
+    <string name="reminder_change_advance">간격 변경</string>
+    <string name="reminder_main_only">기본 미리 알림만</string>
+    <string name="reminder_custom_title">사전 알림 직접 설정</string>
+    <string name="reminder_amount_error">지원 범위 내의 양의 정수를 입력하세요.</string>
+    <string name="reminder_remove_title">미리 알림을 삭제할까요?</string>
+    <string name="reminder_remove_main_detail">%1$s의 미리 알림이 취소됩니다.</string>
+    <string name="reminder_remove_both_detail">%1$s의 미리 알림과 사전 알림(%2$s)이 취소됩니다.</string>
+    <string name="reminder_remove_confirm">삭제</string>
+    <string name="reminder_save_changes">변경사항 저장</string>
+    <string name="reminder_reschedule">다시 예약</string>
+    <string name="reminder_save_without">알림 없이 저장</string>
+    <string name="reminder_permission_title">알림 권한이 필요합니다</string>
+    <string name="reminder_permission_detail">Folio가 날짜를 저장합니다. 미리 알림과 사전 알림을 받으려면 알림을 켜세요.</string>
+    <string name="reminder_channel_title">미리 알림 채널이 꺼져 있습니다</string>
+    <string name="reminder_channel_detail">미리 알림과 사전 알림을 받으려면 미리 알림 채널을 켜세요.</string>
+    <string name="reminder_open_channel">채널 설정 열기</string>
+    <string name="reminder_app_blocked">Folio 알림이 꺼져 있습니다</string>
+    <string name="reminder_failed_title">미리 알림을 예약할 수 없습니다</string>
+    <string name="reminder_failed_detail">Android에서 알람을 예약하지 못했습니다. 다시 시도하세요.</string>
+    <string name="reminder_retry">다시 시도</string>
+</resources>

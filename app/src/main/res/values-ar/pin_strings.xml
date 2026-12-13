@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">ملاحظاتك لك وحدك</string>
+    <string name="pin_intro_detail">احمِ الملاحظات على هذا الجهاز. إذا نسيت رمز PIN وفقدت الوصول عبر القياسات الحيوية، فلن يتمكن Folio من استعادتها.</string>
+    <string name="pin_create">إنشاء رمز PIN</string>
+    <string name="pin_create_title">إنشاء رمز PIN</string>
+    <string name="pin_repeat">أعد إدخال رمز PIN</string>
+    <string name="pin_unlock">أدخل رمز PIN</string>
+    <string name="pin_create_detail">استخدم من 4 إلى 6 أرقام لحماية ملاحظاتك.</string>
+    <string name="pin_confirm_detail">أدخل رمز PIN نفسه للتأكيد.</string>
+    <string name="pin_unlock_detail">افتح قفل الملاحظات على هذا الجهاز.</string>
+    <string name="pin_continue">متابعة</string>
+    <string name="pin_delete_digit">حذف آخر رقم</string>
+    <string name="pin_wait">أعد المحاولة بعد %1$d ث.</string>
+    <string name="pin_mismatch">رمزا PIN غير متطابقين. حاول مرة أخرى.</string>
+    <string name="pin_wrong">رمز PIN غير صحيح. حاول مرة أخرى.</string>
+    <string name="pin_count">تم إدخال %1$d من %2$d أرقام</string>
+    <string name="pin_key_missing">مفتاح الجهاز غير متاح. جرّب القياسات الحيوية إن كنت قد فعّلتها سابقًا.</string>
+    <string name="pin_corrupt">بيانات الحماية المحفوظة تالفة. ملاحظاتك بأمان.</string>
+    <string name="pin_bio_changed">تغيّرت الحماية بالقياسات الحيوية. استخدم بيانات اعتمادك وفعّل القياسات الحيوية مرة أخرى.</string>
+    <string name="pin_bio_unavailable">القياسات الحيوية القوية غير متاحة على هذا الجهاز.</string>
+    <string name="pin_switch">التبديل إلى رمز PIN</string>
+    <string name="pin_switch_detail">افتح القفل برمز PIN على هذا الجهاز. يمكنك مواصلة استخدام كلمة المرور إذا تخطيت هذه الخطوة.</string>
+    <string name="pin_quick">فتح أسرع</string>
+    <string name="pin_quick_detail">استخدم القياسات الحيوية في جهازك للوصول إلى ملاحظاتك المقفلة.</string>
+    <string name="pin_not_now">ليس الآن</string>
+    <string name="pin_access">طرق فتح القفل</string>
+    <string name="pin_change">تغيير رمز PIN</string>
+    <string name="pin_bio_busy">القياسات الحيوية مشغولة أو مقفلة مؤقتًا. يمكنك استخدام بيانات اعتمادك بدلًا منها.</string>
+</resources>

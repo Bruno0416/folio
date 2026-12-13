@@ -1,0 +1,6 @@
+<resources>
+    <string name="settings_font">Phông chữ</string>
+    <string name="settings_font_description">Phông chữ của ứng dụng</string>
+    <string name="font_folio">Mặc định của Folio</string>
+    <string name="font_system">Phông chữ hệ thống</string>
+</resources>

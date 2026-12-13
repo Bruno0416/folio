@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">Attiva le notifiche</string>
+    <string name="permission_explanation_body">Folio ha bisogno del permesso per avvisarti quando scade un promemoria. Puoi attivare le notifiche nelle impostazioni di Android oppure salvare il promemoria senza notifica.</string>
+    <string name="permission_later">Non ora</string>
+    <string name="permission_settings_unavailable">Le impostazioni delle notifiche non sono disponibili su questo dispositivo.</string>
+    <string name="private_reminder_title">Promemoria di Folio</string>
+    <string name="private_reminder_body">Hai un promemoria per una nota bloccata.</string>
+</resources>

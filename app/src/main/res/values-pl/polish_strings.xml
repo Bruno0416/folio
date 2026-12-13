@@ -1,0 +1,6 @@
+<resources>
+    <string name="drawer_locked">Zablokowane</string>
+    <string name="action_lock_note">Zablokuj notatkę</string>
+    <string name="settings_security_title">Bezpieczeństwo</string>
+    <string name="settings_security_summary">Hasło i biometria</string>
+</resources>

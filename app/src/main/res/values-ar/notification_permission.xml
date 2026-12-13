@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">تفعيل الإشعارات</string>
+    <string name="permission_explanation_body">يحتاج Folio إلى إذن لإشعارك عند حلول موعد التذكير. يمكنك تفعيل الإشعارات من إعدادات Android أو حفظ التذكير بدون إشعار.</string>
+    <string name="permission_later">ليس الآن</string>
+    <string name="permission_settings_unavailable">إعدادات الإشعارات غير متاحة على هذا الجهاز.</string>
+    <string name="private_reminder_title">تذكير من Folio</string>
+    <string name="private_reminder_body">لديك تذكير بخصوص ملاحظة مقفلة.</string>
+</resources>

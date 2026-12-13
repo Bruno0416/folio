@@ -1,0 +1,6 @@
+<resources>
+    <string name="settings_font">Schriftart</string>
+    <string name="settings_font_description">Schrift der App</string>
+    <string name="font_folio">Folio-Standard</string>
+    <string name="font_system">Systemschrift</string>
+</resources>

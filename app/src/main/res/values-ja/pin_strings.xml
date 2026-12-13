@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">あなただけのノート</string>
+    <string name="pin_intro_detail">このデバイス上のノートを保護します。PIN を忘れ、生体認証も使えなくなると、Folio ではノートを復元できません。</string>
+    <string name="pin_create">PIN を作成</string>
+    <string name="pin_create_title">PIN を作成</string>
+    <string name="pin_repeat">PIN をもう一度入力</string>
+    <string name="pin_unlock">PIN を入力</string>
+    <string name="pin_create_detail">ノートを保護する 4～6 桁の数字を設定してください。</string>
+    <string name="pin_confirm_detail">確認のため、同じ PIN を入力してください。</string>
+    <string name="pin_unlock_detail">このデバイスのノートのロックを解除します。</string>
+    <string name="pin_continue">続ける</string>
+    <string name="pin_delete_digit">最後の桁を削除</string>
+    <string name="pin_wait">%1$d 秒後にもう一度お試しください。</string>
+    <string name="pin_mismatch">PIN が一致しません。もう一度お試しください。</string>
+    <string name="pin_wrong">PIN が正しくありません。もう一度お試しください。</string>
+    <string name="pin_count">%2$d 桁中 %1$d 桁入力済み</string>
+    <string name="pin_key_missing">デバイスキーを利用できません。以前に有効にしていた場合は生体認証をお試しください。</string>
+    <string name="pin_corrupt">保存された保護設定が破損しています。ノートは保持されています。</string>
+    <string name="pin_bio_changed">生体認証の設定が変更されました。認証情報を使用して、生体認証をもう一度有効にしてください。</string>
+    <string name="pin_bio_unavailable">このデバイスでは強力な生体認証を利用できません。</string>
+    <string name="pin_switch">PIN に切り替える</string>
+    <string name="pin_switch_detail">このデバイスでは PIN でロックを解除します。この手順をスキップしても、パスワードを引き続き使用できます。</string>
+    <string name="pin_quick">すばやくロック解除</string>
+    <string name="pin_quick_detail">デバイスの生体認証でロックされたノートを開きます。</string>
+    <string name="pin_not_now">今はしない</string>
+    <string name="pin_access">ロック解除の方法</string>
+    <string name="pin_change">PIN を変更</string>
+    <string name="pin_bio_busy">生体認証が使用中か、一時的にロックされています。代わりに認証情報を使用できます。</string>
+</resources>

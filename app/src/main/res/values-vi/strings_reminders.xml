@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">Lời nhắc</string>
+    <string name="reminders_channel_description">Thông báo cục bộ cho lời nhắc của ghi chú</string>
+    <string name="reminders_notification_public_title">Lời nhắc từ Folio</string>
+    <string name="reminders_notification_public_text">Bạn có một lời nhắc</string>
+    <string name="reminders_notification_untitled_note">Ghi chú chưa có tiêu đề</string>
+    <string name="reminders_notification_content_text">Nhấn để mở ghi chú</string>
+    <string name="reminder_early_label">Thông báo sớm</string>
+    <string name="reminder_early_none">Không</string>
+    <string name="reminder_early_custom">Tùy chỉnh</string>
+    <string name="reminder_early_amount">Số lượng</string>
+    <string name="reminder_early_past">Thời điểm thông báo sớm đã qua.</string>
+    <string name="reminder_early_hours">Trước %1$d giờ</string>
+    <string name="reminder_early_day">Trước 1 ngày</string>
+    <string name="reminder_early_minutes">Trước %1$d phút</string>
+    <string name="reminder_unit_minutes">Phút</string>
+    <string name="reminder_unit_hours">Giờ</string>
+    <string name="reminder_unit_days">Ngày</string>
+    <string name="reminder_early_notification">Thông báo sớm · Nhấn để mở ghi chú</string>
+</resources>

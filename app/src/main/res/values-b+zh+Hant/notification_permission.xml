@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">開啟通知</string>
+    <string name="permission_explanation_body">Folio 需要通知權限，才能在提醒時間到時通知你。你可以在 Android 設定中開啟通知，也可以只儲存提醒而不發送通知。</string>
+    <string name="permission_later">稍後再說</string>
+    <string name="permission_settings_unavailable">此裝置無法使用通知設定。</string>
+    <string name="private_reminder_title">Folio 提醒</string>
+    <string name="private_reminder_body">你有一則已鎖定筆記的提醒。</string>
+</resources>

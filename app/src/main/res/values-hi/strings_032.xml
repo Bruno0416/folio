@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">एक्सेसिबिलिटी</string>
+    <string name="settings_reduce_motion_title">गति कम करें</string>
+    <string name="settings_reduce_motion_description">ऐप में ऐनिमेशन और ट्रांज़िशन सीमित करता है</string>
+    <string name="settings_haptics_title">हैप्टिक फ़ीडबैक</string>
+    <string name="settings_haptics_description">कंट्रोल इस्तेमाल करते समय हल्का कंपन देता है</string>
+    <string name="settings_language_section">भाषा</string>
+    <string name="settings_language_title">ऐप की भाषा</string>
+    <string name="settings_language_description">मेन्यू और संदेशों की भाषा चुनें</string>
+    <string name="settings_language_system">सिस्टम</string>
+
+    <string name="private_empty_title">अभी कोई निजी नोट नहीं है</string>
+    <string name="private_empty_detail">निजी नोट बनाएँ या किसी मौजूदा नोट को लॉक करें, ताकि वह यहाँ रहे।</string>
+    <string name="private_trash_empty_detail">आपके हटाए गए निजी नोट यहाँ दिखेंगे।</string>
+    <string name="private_nomatch_detail">“%1$s” से मेल खाता कोई निजी नोट नहीं है।</string>
+    <string name="private_search_placeholder">निजी नोट खोजें</string>
+    <string name="private_more_options">और विकल्प</string>
+    <string name="private_clear_search">खोज साफ़ करें</string>
+    <string name="private_close_search">खोज बंद करें</string>
+    <string name="pin_change_detail">4 से 6 अंकों का नया PIN उपयोग करें</string>
+    <string name="pin_switch_row_detail">इस डिवाइस के लिए पासवर्ड की जगह PIN रखें</string>
+    <string name="private_bio_row_on">फ़िंगरप्रिंट या चेहरे से अपने नोट खोलें</string>
+    <string name="private_bio_row_off">बंद है। आपका PIN अब भी काम करता है</string>
+    <string name="private_bio_none_enrolled">यहाँ उपयोग करने के लिए Android सेटिंग में मज़बूत फ़िंगरप्रिंट या चेहरा जोड़ें।</string>
+    <string name="private_bio_no_hardware">इस डिवाइस पर समर्थित मज़बूत बायोमेट्रिक नहीं है।</string>
+</resources>

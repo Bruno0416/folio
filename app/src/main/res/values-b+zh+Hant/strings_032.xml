@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">無障礙</string>
+    <string name="settings_reduce_motion_title">減少動態效果</string>
+    <string name="settings_reduce_motion_description">減少應用程式中的動畫與轉場效果</string>
+    <string name="settings_haptics_title">觸覺回饋</string>
+    <string name="settings_haptics_description">操作控制項時使用輕柔的震動</string>
+    <string name="settings_language_section">語言</string>
+    <string name="settings_language_title">應用程式語言</string>
+    <string name="settings_language_description">選擇選單與訊息使用的語言</string>
+    <string name="settings_language_system">系統</string>
+
+    <string name="private_empty_title">尚無私人筆記</string>
+    <string name="private_empty_detail">新增私人筆記，或鎖定現有的筆記，即可保存在這裡。</string>
+    <string name="private_trash_empty_detail">你刪除的私人筆記會顯示在這裡。</string>
+    <string name="private_nomatch_detail">沒有與「%1$s」相符的私人筆記。</string>
+    <string name="private_search_placeholder">搜尋私人筆記</string>
+    <string name="private_more_options">更多選項</string>
+    <string name="private_clear_search">清除搜尋</string>
+    <string name="private_close_search">關閉搜尋</string>
+    <string name="pin_change_detail">使用 4 至 6 位數字的新 PIN 碼</string>
+    <string name="pin_switch_row_detail">在此裝置上以 PIN 碼取代密碼</string>
+    <string name="private_bio_row_on">使用指紋或臉孔開啟筆記</string>
+    <string name="private_bio_row_off">已關閉。仍可使用 PIN 碼</string>
+    <string name="private_bio_none_enrolled">請先在 Android 設定中登錄高強度的指紋或臉孔，才能在此使用。</string>
+    <string name="private_bio_no_hardware">此裝置不支援高強度生物辨識。</string>
+</resources>

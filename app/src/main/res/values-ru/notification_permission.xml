@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">Включите уведомления</string>
+    <string name="permission_explanation_body">Folio нужно разрешение, чтобы уведомлять вас о наступлении напоминания. Вы можете включить уведомления в настройках Android или сохранить напоминание без уведомления.</string>
+    <string name="permission_later">Не сейчас</string>
+    <string name="permission_settings_unavailable">Настройки уведомлений недоступны на этом устройстве.</string>
+    <string name="private_reminder_title">Напоминание Folio</string>
+    <string name="private_reminder_body">У вас есть напоминание о заблокированной заметке.</string>
+</resources>

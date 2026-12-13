@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">Ghi chú của riêng bạn</string>
+    <string name="pin_intro_detail">Bảo vệ ghi chú trên thiết bị này. Nếu bạn quên mã PIN và không dùng được sinh trắc học, Folio sẽ không thể khôi phục ghi chú.</string>
+    <string name="pin_create">Tạo mã PIN</string>
+    <string name="pin_create_title">Tạo mã PIN</string>
+    <string name="pin_repeat">Nhập lại mã PIN</string>
+    <string name="pin_unlock">Nhập mã PIN</string>
+    <string name="pin_create_detail">Dùng 4 đến 6 chữ số để bảo vệ ghi chú của bạn.</string>
+    <string name="pin_confirm_detail">Nhập lại cùng mã PIN để xác nhận.</string>
+    <string name="pin_unlock_detail">Mở khóa các ghi chú trên thiết bị này.</string>
+    <string name="pin_continue">Tiếp tục</string>
+    <string name="pin_delete_digit">Xóa chữ số cuối</string>
+    <string name="pin_wait">Thử lại sau %1$d giây.</string>
+    <string name="pin_mismatch">Mã PIN không khớp. Hãy thử lại.</string>
+    <string name="pin_wrong">Mã PIN không đúng. Hãy thử lại.</string>
+    <string name="pin_count">Đã nhập %1$d trên %2$d chữ số</string>
+    <string name="pin_key_missing">Không dùng được khóa của thiết bị. Hãy thử sinh trắc học nếu bạn đã bật trước đó.</string>
+    <string name="pin_corrupt">Dữ liệu bảo vệ đã lưu bị hỏng. Ghi chú của bạn vẫn được giữ nguyên.</string>
+    <string name="pin_bio_changed">Bảo vệ bằng sinh trắc học đã thay đổi. Hãy dùng thông tin xác thực của bạn và bật lại sinh trắc học.</string>
+    <string name="pin_bio_unavailable">Thiết bị này không hỗ trợ sinh trắc học mạnh.</string>
+    <string name="pin_switch">Chuyển sang mã PIN</string>
+    <string name="pin_switch_detail">Mở khóa bằng mã PIN trên thiết bị này. Bạn vẫn có thể dùng mật khẩu nếu bỏ qua bước này.</string>
+    <string name="pin_quick">Mở khóa nhanh hơn</string>
+    <string name="pin_quick_detail">Dùng sinh trắc học của thiết bị để mở các ghi chú đã khóa.</string>
+    <string name="pin_not_now">Để sau</string>
+    <string name="pin_access">Cách mở khóa</string>
+    <string name="pin_change">Đổi mã PIN</string>
+    <string name="pin_bio_busy">Sinh trắc học đang bận hoặc tạm thời bị khóa. Bạn có thể dùng thông tin xác thực thay thế.</string>
+</resources>

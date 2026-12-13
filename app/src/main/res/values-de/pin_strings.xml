@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">Deine Notizen, nur für dich</string>
+    <string name="pin_intro_detail">Schütze Notizen auf diesem Gerät. Wenn du deine PIN vergisst und den biometrischen Zugriff verlierst, kann Folio sie nicht wiederherstellen.</string>
+    <string name="pin_create">PIN erstellen</string>
+    <string name="pin_create_title">PIN erstellen</string>
+    <string name="pin_repeat">PIN wiederholen</string>
+    <string name="pin_unlock">PIN eingeben</string>
+    <string name="pin_create_detail">Verwende 4 bis 6 Ziffern, um deine Notizen zu schützen.</string>
+    <string name="pin_confirm_detail">Gib dieselbe PIN zur Bestätigung ein.</string>
+    <string name="pin_unlock_detail">Entsperre die Notizen auf diesem Gerät.</string>
+    <string name="pin_continue">Weiter</string>
+    <string name="pin_delete_digit">Letzte Ziffer löschen</string>
+    <string name="pin_wait">Versuche es in %1$d s erneut.</string>
+    <string name="pin_mismatch">Die PINs stimmen nicht überein. Versuche es erneut.</string>
+    <string name="pin_wrong">Falsche PIN. Versuche es erneut.</string>
+    <string name="pin_count">%1$d von %2$d Ziffern eingegeben</string>
+    <string name="pin_key_missing">Der Geräteschlüssel ist nicht verfügbar. Versuche es mit Biometrie, falls zuvor aktiviert.</string>
+    <string name="pin_corrupt">Der gespeicherte Schutz ist beschädigt. Deine Notizen wurden behalten.</string>
+    <string name="pin_bio_changed">Der biometrische Schutz hat sich geändert. Verwende deine Zugangsdaten und aktiviere die Biometrie erneut.</string>
+    <string name="pin_bio_unavailable">Starke Biometrie ist auf diesem Gerät nicht verfügbar.</string>
+    <string name="pin_switch">Zu PIN wechseln</string>
+    <string name="pin_switch_detail">Entsperre auf diesem Gerät mit einer PIN. Du kannst weiterhin dein Passwort verwenden, wenn du diesen Schritt überspringst.</string>
+    <string name="pin_quick">Schneller entsperren</string>
+    <string name="pin_quick_detail">Nutze die Biometrie deines Geräts, um auf deine gesperrten Notizen zuzugreifen.</string>
+    <string name="pin_not_now">Nicht jetzt</string>
+    <string name="pin_access">Entsperrmethoden</string>
+    <string name="pin_change">PIN ändern</string>
+    <string name="pin_bio_busy">Die Biometrie ist belegt oder vorübergehend gesperrt. Du kannst stattdessen deine Zugangsdaten verwenden.</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">Barrierefreiheit</string>
+    <string name="settings_reduce_motion_title">Bewegung reduzieren</string>
+    <string name="settings_reduce_motion_description">Schränkt Animationen und Übergänge in der App ein</string>
+    <string name="settings_haptics_title">Haptisches Feedback</string>
+    <string name="settings_haptics_description">Nutzt sanfte Vibrationen, wenn du mit Bedienelementen interagierst</string>
+    <string name="settings_language_section">Sprache</string>
+    <string name="settings_language_title">App-Sprache</string>
+    <string name="settings_language_description">Wähle die Sprache für Menüs und Meldungen</string>
+    <string name="settings_language_system">System</string>
+
+    <string name="private_empty_title">Noch keine privaten Notizen</string>
+    <string name="private_empty_detail">Erstelle eine private Notiz oder sperre eine vorhandene, damit sie hier abgelegt wird.</string>
+    <string name="private_trash_empty_detail">Private Notizen, die du löschst, erscheinen hier.</string>
+    <string name="private_nomatch_detail">Keine private Notiz entspricht „%1$s“.</string>
+    <string name="private_search_placeholder">Private Notizen durchsuchen</string>
+    <string name="private_more_options">Weitere Optionen</string>
+    <string name="private_clear_search">Suche löschen</string>
+    <string name="private_close_search">Suche schließen</string>
+    <string name="pin_change_detail">Verwende eine neue PIN mit 4 bis 6 Ziffern</string>
+    <string name="pin_switch_row_detail">Ersetze dein Passwort auf diesem Gerät durch eine PIN</string>
+    <string name="private_bio_row_on">Öffne deine Notizen per Fingerabdruck oder Gesicht</string>
+    <string name="private_bio_row_off">Aus. Deine PIN funktioniert weiterhin</string>
+    <string name="private_bio_none_enrolled">Richte in den Android-Einstellungen einen starken Fingerabdruck oder ein starkes Gesicht ein, um sie hier zu verwenden.</string>
+    <string name="private_bio_no_hardware">Dieses Gerät unterstützt keine starke Biometrie.</string>
+</resources>

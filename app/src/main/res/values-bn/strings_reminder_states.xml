@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_time_24h">সময় বেছে নিন (২৪ ঘণ্টা)</string>
+    <string name="reminder_edit_title">রিমাইন্ডার সম্পাদনা করুন</string>
+    <string name="reminder_overdue_title">মেয়াদোত্তীর্ণ রিমাইন্ডার</string>
+    <string name="reminder_overdue_detail">এই রিমাইন্ডারের সময় ছিল %1$s।</string>
+    <string name="reminder_overdue_guidance">নতুন সময়সূচির জন্য একটি নতুন তারিখ বেছে নিন, অথবা নোট থেকে এটি সরিয়ে দিন।</string>
+    <string name="reminder_main_label">মূল রিমাইন্ডার</string>
+    <string name="reminder_main_pending">অপেক্ষমাণ · %1$s</string>
+    <string name="reminder_sent_value">%1$s (পাঠানো হয়েছে)</string>
+    <string name="reminder_sent_detail">ইতিমধ্যে পাঠানো হয়েছে · %1$s</string>
+    <string name="reminder_previous_day">%1$s (আগের দিন)</string>
+    <string name="reminder_invalid_main">তারিখ ও সময় অতীতে</string>
+    <string name="reminder_invalid_early">আগাম বিজ্ঞপ্তির সময় অতীতে পড়ে যাবে</string>
+    <string name="reminder_invalid_early_detail">আগাম বিজ্ঞপ্তি আসত %1$s-এ। ব্যবধান বদলান বা শুধু মূল রিমাইন্ডার রাখুন।</string>
+    <string name="reminder_change_advance">ব্যবধান বদলান</string>
+    <string name="reminder_main_only">শুধু মূল রিমাইন্ডার</string>
+    <string name="reminder_custom_title">কাস্টম আগাম বিজ্ঞপ্তি</string>
+    <string name="reminder_amount_error">সমর্থিত সীমার মধ্যে একটি ধনাত্মক পূর্ণ সংখ্যা লিখুন।</string>
+    <string name="reminder_remove_title">রিমাইন্ডার সরাবেন?</string>
+    <string name="reminder_remove_main_detail">%1$s-এর রিমাইন্ডারটি বাতিল করা হবে।</string>
+    <string name="reminder_remove_both_detail">%1$s-এর রিমাইন্ডার এবং এর আগাম বিজ্ঞপ্তি (%2$s) বাতিল করা হবে।</string>
+    <string name="reminder_remove_confirm">সরান</string>
+    <string name="reminder_save_changes">পরিবর্তন সেভ করুন</string>
+    <string name="reminder_reschedule">নতুন সময়সূচি করুন</string>
+    <string name="reminder_save_without">বিজ্ঞপ্তি ছাড়া সেভ করুন</string>
+    <string name="reminder_permission_title">বিজ্ঞপ্তির অনুমতি দরকার</string>
+    <string name="reminder_permission_detail">Folio তারিখটি সেভ করবে। রিমাইন্ডার ও এর আগাম বিজ্ঞপ্তি পেতে বিজ্ঞপ্তি চালু করুন।</string>
+    <string name="reminder_channel_title">রিমাইন্ডার চ্যানেল বন্ধ আছে</string>
+    <string name="reminder_channel_detail">রিমাইন্ডার ও এর আগাম বিজ্ঞপ্তি পেতে রিমাইন্ডার চ্যানেল চালু করুন।</string>
+    <string name="reminder_open_channel">চ্যানেলের সেটিংস খুলুন</string>
+    <string name="reminder_app_blocked">Folio-র বিজ্ঞপ্তি বন্ধ আছে</string>
+    <string name="reminder_failed_title">রিমাইন্ডার নির্ধারণ করা যায়নি</string>
+    <string name="reminder_failed_detail">Android অ্যালার্ম নির্ধারণ করতে পারেনি। আবার চেষ্টা করুন।</string>
+    <string name="reminder_retry">আবার চেষ্টা করুন</string>
+</resources>

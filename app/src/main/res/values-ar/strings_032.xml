@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">سهولة الاستخدام</string>
+    <string name="settings_reduce_motion_title">تقليل الحركة</string>
+    <string name="settings_reduce_motion_description">يحدّ من الرسوم المتحركة والانتقالات في التطبيق</string>
+    <string name="settings_haptics_title">الاستجابة اللمسية</string>
+    <string name="settings_haptics_description">يستخدم اهتزازات خفيفة عند التفاعل مع عناصر التحكم</string>
+    <string name="settings_language_section">اللغة</string>
+    <string name="settings_language_title">لغة التطبيق</string>
+    <string name="settings_language_description">اختر لغة القوائم والرسائل</string>
+    <string name="settings_language_system">النظام</string>
+
+    <string name="private_empty_title">لا توجد ملاحظات خاصة بعد</string>
+    <string name="private_empty_detail">أنشئ ملاحظة خاصة أو اقفل ملاحظة موجودة لتظهر هنا.</string>
+    <string name="private_trash_empty_detail">تظهر هنا الملاحظات الخاصة التي تحذفها.</string>
+    <string name="private_nomatch_detail">لا توجد ملاحظة خاصة تطابق “%1$s”.</string>
+    <string name="private_search_placeholder">البحث في الملاحظات الخاصة</string>
+    <string name="private_more_options">مزيد من الخيارات</string>
+    <string name="private_clear_search">مسح البحث</string>
+    <string name="private_close_search">إغلاق البحث</string>
+    <string name="pin_change_detail">استخدم رمز PIN جديدًا من 4 إلى 6 أرقام</string>
+    <string name="pin_switch_row_detail">استبدل كلمة المرور برمز PIN لهذا الجهاز</string>
+    <string name="private_bio_row_on">افتح ملاحظاتك ببصمة الإصبع أو الوجه</string>
+    <string name="private_bio_row_off">متوقف. يظل رمز PIN يعمل</string>
+    <string name="private_bio_none_enrolled">سجّل بصمة إصبع أو وجهًا قويًا في إعدادات Android لاستخدامه هنا.</string>
+    <string name="private_bio_no_hardware">لا يدعم هذا الجهاز القياسات الحيوية القوية.</string>
+</resources>

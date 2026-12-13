@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_time_24h">Pilih waktu (24 jam)</string>
+    <string name="reminder_edit_title">Ubah pengingat</string>
+    <string name="reminder_overdue_title">Pengingat terlewat</string>
+    <string name="reminder_overdue_detail">Pengingat ini dijadwalkan pada %1$s.</string>
+    <string name="reminder_overdue_guidance">Pilih tanggal baru untuk menjadwalkan ulang atau hapus dari catatan.</string>
+    <string name="reminder_main_label">Pengingat utama</string>
+    <string name="reminder_main_pending">Menunggu · %1$s</string>
+    <string name="reminder_sent_value">%1$s (terkirim)</string>
+    <string name="reminder_sent_detail">Sudah terkirim · %1$s</string>
+    <string name="reminder_previous_day">%1$s (hari sebelumnya)</string>
+    <string name="reminder_invalid_main">Tanggal dan waktu sudah berlalu</string>
+    <string name="reminder_invalid_early">Notifikasi awal akan berada di masa lalu</string>
+    <string name="reminder_invalid_early_detail">Notifikasi awal akan muncul pada %1$s. Ubah jeda waktu atau pertahankan hanya pengingat utama.</string>
+    <string name="reminder_change_advance">Ubah jeda waktu</string>
+    <string name="reminder_main_only">Hanya pengingat utama</string>
+    <string name="reminder_custom_title">Notifikasi awal kustom</string>
+    <string name="reminder_amount_error">Masukkan bilangan bulat positif dalam rentang yang didukung.</string>
+    <string name="reminder_remove_title">Hapus pengingat?</string>
+    <string name="reminder_remove_main_detail">Pengingat untuk %1$s akan dibatalkan.</string>
+    <string name="reminder_remove_both_detail">Pengingat untuk %1$s dan notifikasi awalnya (%2$s) akan dibatalkan.</string>
+    <string name="reminder_remove_confirm">Hapus</string>
+    <string name="reminder_save_changes">Simpan perubahan</string>
+    <string name="reminder_reschedule">Jadwalkan ulang</string>
+    <string name="reminder_save_without">Simpan tanpa notifikasi</string>
+    <string name="reminder_permission_title">Izin notifikasi diperlukan</string>
+    <string name="reminder_permission_detail">Folio akan menyimpan tanggalnya. Aktifkan notifikasi untuk menerima pengingat dan notifikasi awalnya.</string>
+    <string name="reminder_channel_title">Kanal Pengingat nonaktif</string>
+    <string name="reminder_channel_detail">Aktifkan kanal Pengingat untuk menerima pengingat dan notifikasi awalnya.</string>
+    <string name="reminder_open_channel">Buka setelan kanal</string>
+    <string name="reminder_app_blocked">Notifikasi Folio nonaktif</string>
+    <string name="reminder_failed_title">Tidak dapat menjadwalkan pengingat</string>
+    <string name="reminder_failed_detail">Android tidak dapat menjadwalkan alarm. Coba lagi.</string>
+    <string name="reminder_retry">Coba lagi</string>
+</resources>

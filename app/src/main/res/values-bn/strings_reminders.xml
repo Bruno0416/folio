@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">রিমাইন্ডার</string>
+    <string name="reminders_channel_description">আপনার নোটের রিমাইন্ডারের জন্য লোকাল সতর্কতা</string>
+    <string name="reminders_notification_public_title">Folio রিমাইন্ডার</string>
+    <string name="reminders_notification_public_text">আপনার একটি রিমাইন্ডার আছে</string>
+    <string name="reminders_notification_untitled_note">শিরোনামহীন নোট</string>
+    <string name="reminders_notification_content_text">নোট খুলতে ট্যাপ করুন</string>
+    <string name="reminder_early_label">আগাম বিজ্ঞপ্তি</string>
+    <string name="reminder_early_none">নেই</string>
+    <string name="reminder_early_custom">কাস্টম</string>
+    <string name="reminder_early_amount">পরিমাণ</string>
+    <string name="reminder_early_past">আগাম বিজ্ঞপ্তির সময় পেরিয়ে গেছে।</string>
+    <string name="reminder_early_hours">%1$d ঘণ্টা আগে</string>
+    <string name="reminder_early_day">১ দিন আগে</string>
+    <string name="reminder_early_minutes">%1$d মিনিট আগে</string>
+    <string name="reminder_unit_minutes">মিনিট</string>
+    <string name="reminder_unit_hours">ঘণ্টা</string>
+    <string name="reminder_unit_days">দিন</string>
+    <string name="reminder_early_notification">আগাম বিজ্ঞপ্তি · নোট খুলতে ট্যাপ করুন</string>
+</resources>

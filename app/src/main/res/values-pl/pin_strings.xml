@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">Twoje notatki, tylko dla Ciebie</string>
+    <string name="pin_intro_detail">Chroń notatki na tym urządzeniu. Jeśli zapomnisz kodu PIN i utracisz dostęp biometryczny, Folio nie będzie mogło ich odzyskać.</string>
+    <string name="pin_create">Utwórz kod PIN</string>
+    <string name="pin_create_title">Utwórz kod PIN</string>
+    <string name="pin_repeat">Powtórz kod PIN</string>
+    <string name="pin_unlock">Wpisz kod PIN</string>
+    <string name="pin_create_detail">Użyj od 4 do 6 cyfr, aby chronić swoje notatki.</string>
+    <string name="pin_confirm_detail">Wpisz ten sam kod PIN, aby potwierdzić.</string>
+    <string name="pin_unlock_detail">Odblokuj notatki na tym urządzeniu.</string>
+    <string name="pin_continue">Dalej</string>
+    <string name="pin_delete_digit">Usuń ostatnią cyfrę</string>
+    <string name="pin_wait">Spróbuj ponownie za %1$d s.</string>
+    <string name="pin_mismatch">Kody PIN nie pasują do siebie. Spróbuj ponownie.</string>
+    <string name="pin_wrong">Nieprawidłowy kod PIN. Spróbuj ponownie.</string>
+    <string name="pin_count">Wpisano cyfr: %1$d z %2$d</string>
+    <string name="pin_key_missing">Klucz urządzenia jest niedostępny. Spróbuj użyć biometrii, jeśli była wcześniej włączona.</string>
+    <string name="pin_corrupt">Zapisane zabezpieczenie jest uszkodzone. Twoje notatki zostały zachowane.</string>
+    <string name="pin_bio_changed">Zabezpieczenie biometryczne zostało zmienione. Użyj swoich danych logowania i ponownie włącz biometrię.</string>
+    <string name="pin_bio_unavailable">Silna biometria jest niedostępna na tym urządzeniu.</string>
+    <string name="pin_switch">Przełącz na kod PIN</string>
+    <string name="pin_switch_detail">Odblokowuj kodem PIN na tym urządzeniu. Jeśli pominiesz ten krok, nadal możesz używać hasła.</string>
+    <string name="pin_quick">Odblokowuj szybciej</string>
+    <string name="pin_quick_detail">Użyj biometrii urządzenia, aby uzyskać dostęp do zablokowanych notatek.</string>
+    <string name="pin_not_now">Nie teraz</string>
+    <string name="pin_access">Metody odblokowania</string>
+    <string name="pin_change">Zmień kod PIN</string>
+    <string name="pin_bio_busy">Biometria jest zajęta lub tymczasowo zablokowana. Możesz zamiast niej użyć danych logowania.</string>
+</resources>

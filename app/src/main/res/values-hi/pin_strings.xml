@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">आपके नोट, सिर्फ़ आपके लिए</string>
+    <string name="pin_intro_detail">इस डिवाइस पर नोट सुरक्षित रखें। अगर आप PIN भूल जाते हैं और बायोमेट्रिक एक्सेस खो देते हैं, तो Folio उन्हें वापस नहीं ला सकता।</string>
+    <string name="pin_create">PIN बनाएँ</string>
+    <string name="pin_create_title">PIN बनाएँ</string>
+    <string name="pin_repeat">PIN दोबारा डालें</string>
+    <string name="pin_unlock">अपना PIN डालें</string>
+    <string name="pin_create_detail">नोट सुरक्षित रखने के लिए 4 से 6 अंकों का उपयोग करें।</string>
+    <string name="pin_confirm_detail">पुष्टि के लिए वही PIN डालें।</string>
+    <string name="pin_unlock_detail">इस डिवाइस के नोट अनलॉक करें।</string>
+    <string name="pin_continue">जारी रखें</string>
+    <string name="pin_delete_digit">आखिरी अंक हटाएँ</string>
+    <string name="pin_wait">%1$d सेकंड बाद फिर कोशिश करें।</string>
+    <string name="pin_mismatch">PIN मेल नहीं खाए। फिर कोशिश करें।</string>
+    <string name="pin_wrong">गलत PIN। फिर कोशिश करें।</string>
+    <string name="pin_count">%2$d में से %1$d अंक डाले गए</string>
+    <string name="pin_key_missing">डिवाइस की कुंजी उपलब्ध नहीं है। अगर पहले चालू किया था, तो बायोमेट्रिक आज़माएँ।</string>
+    <string name="pin_corrupt">सहेजी गई सुरक्षा क्षतिग्रस्त है। आपके नोट सुरक्षित हैं।</string>
+    <string name="pin_bio_changed">बायोमेट्रिक सुरक्षा बदल गई है। अपने क्रेडेंशियल का उपयोग करें और बायोमेट्रिक फिर से चालू करें।</string>
+    <string name="pin_bio_unavailable">इस डिवाइस पर मज़बूत बायोमेट्रिक उपलब्ध नहीं है।</string>
+    <string name="pin_switch">PIN पर स्विच करें</string>
+    <string name="pin_switch_detail">इस डिवाइस पर PIN से अनलॉक करें। यह चरण छोड़ने पर आप पासवर्ड का उपयोग जारी रख सकते हैं।</string>
+    <string name="pin_quick">तेज़ी से अनलॉक करें</string>
+    <string name="pin_quick_detail">लॉक किए गए नोट खोलने के लिए डिवाइस के बायोमेट्रिक का उपयोग करें।</string>
+    <string name="pin_not_now">अभी नहीं</string>
+    <string name="pin_access">अनलॉक करने के तरीके</string>
+    <string name="pin_change">PIN बदलें</string>
+    <string name="pin_bio_busy">बायोमेट्रिक व्यस्त है या कुछ समय के लिए लॉक है। इसके बजाय आप अपने क्रेडेंशियल का उपयोग कर सकते हैं।</string>
+</resources>

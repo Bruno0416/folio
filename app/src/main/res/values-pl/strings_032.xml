@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">Dostępność</string>
+    <string name="settings_reduce_motion_title">Ogranicz animacje</string>
+    <string name="settings_reduce_motion_description">Ogranicza animacje i przejścia w aplikacji</string>
+    <string name="settings_haptics_title">Reakcja dotykowa</string>
+    <string name="settings_haptics_description">Używa delikatnych wibracji podczas korzystania z elementów sterujących</string>
+    <string name="settings_language_section">Język</string>
+    <string name="settings_language_title">Język aplikacji</string>
+    <string name="settings_language_description">Wybierz język menu i komunikatów</string>
+    <string name="settings_language_system">Systemowy</string>
+
+    <string name="private_empty_title">Brak prywatnych notatek</string>
+    <string name="private_empty_detail">Utwórz prywatną notatkę lub zablokuj istniejącą, aby trzymać ją tutaj.</string>
+    <string name="private_trash_empty_detail">Usunięte prywatne notatki pojawią się tutaj.</string>
+    <string name="private_nomatch_detail">Żadna prywatna notatka nie pasuje do „%1$s”.</string>
+    <string name="private_search_placeholder">Szukaj prywatnych notatek</string>
+    <string name="private_more_options">Więcej opcji</string>
+    <string name="private_clear_search">Wyczyść wyszukiwanie</string>
+    <string name="private_close_search">Zamknij wyszukiwanie</string>
+    <string name="pin_change_detail">Użyj nowego kodu PIN złożonego z 4 do 6 cyfr</string>
+    <string name="pin_switch_row_detail">Zastąp hasło kodem PIN na tym urządzeniu</string>
+    <string name="private_bio_row_on">Otwieraj notatki odciskiem palca lub twarzą</string>
+    <string name="private_bio_row_off">Wyłączone. Kod PIN nadal działa</string>
+    <string name="private_bio_none_enrolled">Zarejestruj silny odcisk palca lub twarz w ustawieniach Androida, aby używać ich tutaj.</string>
+    <string name="private_bio_no_hardware">To urządzenie nie obsługuje silnej biometrii.</string>
+</resources>

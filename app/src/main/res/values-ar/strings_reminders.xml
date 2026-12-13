@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">التذكيرات</string>
+    <string name="reminders_channel_description">تنبيهات محلية لتذكيرات ملاحظاتك</string>
+    <string name="reminders_notification_public_title">تذكير من Folio</string>
+    <string name="reminders_notification_public_text">لديك تذكير</string>
+    <string name="reminders_notification_untitled_note">ملاحظة بلا عنوان</string>
+    <string name="reminders_notification_content_text">انقر لفتح الملاحظة</string>
+    <string name="reminder_early_label">إشعار مبكر</string>
+    <string name="reminder_early_none">بدون</string>
+    <string name="reminder_early_custom">مخصص</string>
+    <string name="reminder_early_amount">المقدار</string>
+    <string name="reminder_early_past">فات وقت الإشعار المبكر.</string>
+    <string name="reminder_early_hours">قبل %1$d س</string>
+    <string name="reminder_early_day">قبل يوم واحد</string>
+    <string name="reminder_early_minutes">قبل %1$d د</string>
+    <string name="reminder_unit_minutes">دقائق</string>
+    <string name="reminder_unit_hours">ساعات</string>
+    <string name="reminder_unit_days">أيام</string>
+    <string name="reminder_early_notification">إشعار مبكر · انقر لفتح الملاحظة</string>
+</resources>

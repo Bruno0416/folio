@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_time_24h">Tijd kiezen (24-uurs)</string>
+    <string name="reminder_edit_title">Herinnering bewerken</string>
+    <string name="reminder_overdue_title">Verlopen herinnering</string>
+    <string name="reminder_overdue_detail">Deze herinnering was gepland voor %1$s.</string>
+    <string name="reminder_overdue_guidance">Kies een nieuwe datum om opnieuw te plannen of verwijder de herinnering uit de notitie.</string>
+    <string name="reminder_main_label">Hoofdherinnering</string>
+    <string name="reminder_main_pending">In afwachting · %1$s</string>
+    <string name="reminder_sent_value">%1$s (verzonden)</string>
+    <string name="reminder_sent_detail">Al verzonden · %1$s</string>
+    <string name="reminder_previous_day">%1$s (dag ervoor)</string>
+    <string name="reminder_invalid_main">Datum en tijd liggen in het verleden</string>
+    <string name="reminder_invalid_early">De vroege melding zou in het verleden liggen</string>
+    <string name="reminder_invalid_early_detail">De vroege melding zou plaatsvinden op %1$s. Wijzig het interval of houd alleen de hoofdherinnering.</string>
+    <string name="reminder_change_advance">Interval wijzigen</string>
+    <string name="reminder_main_only">Alleen hoofdherinnering</string>
+    <string name="reminder_custom_title">Aangepaste vroege melding</string>
+    <string name="reminder_amount_error">Voer een positief geheel getal in binnen het ondersteunde bereik.</string>
+    <string name="reminder_remove_title">Herinnering verwijderen?</string>
+    <string name="reminder_remove_main_detail">De herinnering voor %1$s wordt geannuleerd.</string>
+    <string name="reminder_remove_both_detail">De herinnering voor %1$s en de vroege melding (%2$s) worden geannuleerd.</string>
+    <string name="reminder_remove_confirm">Verwijderen</string>
+    <string name="reminder_save_changes">Wijzigingen opslaan</string>
+    <string name="reminder_reschedule">Opnieuw plannen</string>
+    <string name="reminder_save_without">Opslaan zonder melding</string>
+    <string name="reminder_permission_title">Meldingsmachtiging vereist</string>
+    <string name="reminder_permission_detail">Folio slaat de datum op. Schakel meldingen in om de herinnering en de vroege melding te ontvangen.</string>
+    <string name="reminder_channel_title">Het kanaal Herinneringen is uitgeschakeld</string>
+    <string name="reminder_channel_detail">Schakel het kanaal Herinneringen in om de herinnering en de vroege melding te ontvangen.</string>
+    <string name="reminder_open_channel">Kanaalinstellingen openen</string>
+    <string name="reminder_app_blocked">Folio-meldingen zijn uitgeschakeld</string>
+    <string name="reminder_failed_title">De herinnering kon niet worden gepland</string>
+    <string name="reminder_failed_detail">Android kon de wekker niet plannen. Probeer het opnieuw.</string>
+    <string name="reminder_retry">Opnieuw proberen</string>
+</resources>

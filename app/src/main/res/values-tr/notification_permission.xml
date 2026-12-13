@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">Bildirimleri açın</string>
+    <string name="permission_explanation_body">Folio\'nun, hatırlatıcı zamanı geldiğinde sizi bilgilendirebilmesi için izne ihtiyacı var. Bildirimleri Android ayarlarından açabilir veya hatırlatıcıyı bildirim olmadan kaydedebilirsiniz.</string>
+    <string name="permission_later">Şimdi değil</string>
+    <string name="permission_settings_unavailable">Bildirim ayarları bu cihazda kullanılamıyor.</string>
+    <string name="private_reminder_title">Folio hatırlatıcısı</string>
+    <string name="private_reminder_body">Kilitli bir not için hatırlatıcınız var.</string>
+</resources>

@@ -59,7 +59,7 @@ class PrivateVisualFixturesTest {
                                 Spacer(Modifier.weight(1f))
                                 ExtendedFloatingActionButton(onClick = {}, icon = { Icon(AppIcons.Edit, null) }, text = { Text(stringResource(R.string.private_new_note)) })
                             }
-                            "security" -> PrivateSecurity(false, true, true) {}
+                            "security" -> PrivateSecurity(false, true, androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS) {}
                         }
                     }
                 }

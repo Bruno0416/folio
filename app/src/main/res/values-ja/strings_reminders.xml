@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">リマインダー</string>
+    <string name="reminders_channel_description">ノートのリマインダーのローカル通知</string>
+    <string name="reminders_notification_public_title">Folio のリマインダー</string>
+    <string name="reminders_notification_public_text">リマインダーがあります</string>
+    <string name="reminders_notification_untitled_note">無題のノート</string>
+    <string name="reminders_notification_content_text">タップしてノートを開く</string>
+    <string name="reminder_early_label">事前通知</string>
+    <string name="reminder_early_none">なし</string>
+    <string name="reminder_early_custom">カスタム</string>
+    <string name="reminder_early_amount">数値</string>
+    <string name="reminder_early_past">事前通知の時刻を過ぎています。</string>
+    <string name="reminder_early_hours">%1$d 時間前</string>
+    <string name="reminder_early_day">1 日前</string>
+    <string name="reminder_early_minutes">%1$d 分前</string>
+    <string name="reminder_unit_minutes">分</string>
+    <string name="reminder_unit_hours">時間</string>
+    <string name="reminder_unit_days">日</string>
+    <string name="reminder_early_notification">事前通知 · タップしてノートを開く</string>
+</resources>

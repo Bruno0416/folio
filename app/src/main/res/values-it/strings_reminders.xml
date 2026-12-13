@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">Promemoria</string>
+    <string name="reminders_channel_description">Avvisi locali per i promemoria delle tue note</string>
+    <string name="reminders_notification_public_title">Promemoria di Folio</string>
+    <string name="reminders_notification_public_text">Hai un promemoria</string>
+    <string name="reminders_notification_untitled_note">Nota senza titolo</string>
+    <string name="reminders_notification_content_text">Tocca per aprire la nota</string>
+    <string name="reminder_early_label">Notifica anticipata</string>
+    <string name="reminder_early_none">Nessuna</string>
+    <string name="reminder_early_custom">Personalizzata</string>
+    <string name="reminder_early_amount">Quantità</string>
+    <string name="reminder_early_past">L\'orario della notifica anticipata è già passato.</string>
+    <string name="reminder_early_hours">%1$d h prima</string>
+    <string name="reminder_early_day">1 giorno prima</string>
+    <string name="reminder_early_minutes">%1$d min prima</string>
+    <string name="reminder_unit_minutes">Minuti</string>
+    <string name="reminder_unit_hours">Ore</string>
+    <string name="reminder_unit_days">Giorni</string>
+    <string name="reminder_early_notification">Notifica anticipata · Tocca per aprire la nota</string>
+</resources>

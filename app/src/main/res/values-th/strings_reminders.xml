@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">การเตือน</string>
+    <string name="reminders_channel_description">การแจ้งเตือนในเครื่องสำหรับการเตือนของโน้ต</string>
+    <string name="reminders_notification_public_title">การเตือนจาก Folio</string>
+    <string name="reminders_notification_public_text">คุณมีการเตือน</string>
+    <string name="reminders_notification_untitled_note">โน้ตที่ไม่มีชื่อเรื่อง</string>
+    <string name="reminders_notification_content_text">แตะเพื่อเปิดโน้ต</string>
+    <string name="reminder_early_label">แจ้งเตือนล่วงหน้า</string>
+    <string name="reminder_early_none">ไม่มี</string>
+    <string name="reminder_early_custom">กำหนดเอง</string>
+    <string name="reminder_early_amount">จำนวน</string>
+    <string name="reminder_early_past">เวลาแจ้งเตือนล่วงหน้าผ่านไปแล้ว</string>
+    <string name="reminder_early_hours">ก่อน %1$d ชม.</string>
+    <string name="reminder_early_day">ก่อน 1 วัน</string>
+    <string name="reminder_early_minutes">ก่อน %1$d นาที</string>
+    <string name="reminder_unit_minutes">นาที</string>
+    <string name="reminder_unit_hours">ชั่วโมง</string>
+    <string name="reminder_unit_days">วัน</string>
+    <string name="reminder_early_notification">แจ้งเตือนล่วงหน้า · แตะเพื่อเปิดโน้ต</string>
+</resources>

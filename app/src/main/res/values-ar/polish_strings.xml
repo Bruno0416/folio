@@ -1,0 +1,6 @@
+<resources>
+    <string name="drawer_locked">المقفلة</string>
+    <string name="action_lock_note">قفل الملاحظة</string>
+    <string name="settings_security_title">الأمان</string>
+    <string name="settings_security_summary">كلمة المرور والقياسات الحيوية</string>
+</resources>

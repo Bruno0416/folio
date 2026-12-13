@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">Erinnerungen</string>
+    <string name="reminders_channel_description">Lokale Hinweise für deine Notiz-Erinnerungen</string>
+    <string name="reminders_notification_public_title">Folio-Erinnerung</string>
+    <string name="reminders_notification_public_text">Du hast eine Erinnerung</string>
+    <string name="reminders_notification_untitled_note">Notiz ohne Titel</string>
+    <string name="reminders_notification_content_text">Tippen, um die Notiz zu öffnen</string>
+    <string name="reminder_early_label">Frühe Benachrichtigung</string>
+    <string name="reminder_early_none">Keine</string>
+    <string name="reminder_early_custom">Benutzerdefiniert</string>
+    <string name="reminder_early_amount">Anzahl</string>
+    <string name="reminder_early_past">Der Zeitpunkt der frühen Benachrichtigung ist bereits vorbei.</string>
+    <string name="reminder_early_hours">%1$d Std. vorher</string>
+    <string name="reminder_early_day">1 Tag vorher</string>
+    <string name="reminder_early_minutes">%1$d Min. vorher</string>
+    <string name="reminder_unit_minutes">Minuten</string>
+    <string name="reminder_unit_hours">Stunden</string>
+    <string name="reminder_unit_days">Tage</string>
+    <string name="reminder_early_notification">Frühe Benachrichtigung · Tippen, um die Notiz zu öffnen</string>
+</resources>

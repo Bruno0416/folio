@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">开启通知</string>
+    <string name="permission_explanation_body">Folio 需要通知权限，才能在提醒到期时通知你。你可以在 Android 设置中开启通知，也可以仅保存提醒而不发送通知。</string>
+    <string name="permission_later">暂不开启</string>
+    <string name="permission_settings_unavailable">此设备无法使用通知设置。</string>
+    <string name="private_reminder_title">Folio 提醒</string>
+    <string name="private_reminder_body">你有一条已锁定笔记的提醒。</string>
+</resources>

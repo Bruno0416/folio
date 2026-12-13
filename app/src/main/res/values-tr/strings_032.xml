@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">Erişilebilirlik</string>
+    <string name="settings_reduce_motion_title">Hareketi azalt</string>
+    <string name="settings_reduce_motion_description">Uygulamadaki animasyonları ve geçişleri sınırlar</string>
+    <string name="settings_haptics_title">Dokunsal geri bildirim</string>
+    <string name="settings_haptics_description">Denetimlerle etkileşirken hafif titreşim kullanır</string>
+    <string name="settings_language_section">Dil</string>
+    <string name="settings_language_title">Uygulama dili</string>
+    <string name="settings_language_description">Menüler ve iletiler için dili seçin</string>
+    <string name="settings_language_system">Sistem</string>
+
+    <string name="private_empty_title">Henüz özel not yok</string>
+    <string name="private_empty_detail">Burada tutmak için özel bir not oluşturun veya mevcut bir notu kilitleyin.</string>
+    <string name="private_trash_empty_detail">Sildiğiniz özel notlar burada görünür.</string>
+    <string name="private_nomatch_detail">“%1$s” ile eşleşen özel not yok.</string>
+    <string name="private_search_placeholder">Özel notlarda ara</string>
+    <string name="private_more_options">Diğer seçenekler</string>
+    <string name="private_clear_search">Aramayı temizle</string>
+    <string name="private_close_search">Aramayı kapat</string>
+    <string name="pin_change_detail">4 ila 6 haneli yeni bir PIN kullanın</string>
+    <string name="pin_switch_row_detail">Bu cihaz için parolanızı PIN ile değiştirin</string>
+    <string name="private_bio_row_on">Notlarınızı parmak izi veya yüzle açın</string>
+    <string name="private_bio_row_off">Kapalı. PIN\'iniz yine de çalışır</string>
+    <string name="private_bio_none_enrolled">Burada kullanmak için Android ayarlarında güçlü bir parmak izi veya yüz kaydedin.</string>
+    <string name="private_bio_no_hardware">Bu cihazda desteklenen güçlü biyometri yok.</string>
+</resources>

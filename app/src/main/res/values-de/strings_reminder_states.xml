@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_time_24h">Uhrzeit wählen (24 Stunden)</string>
+    <string name="reminder_edit_title">Erinnerung bearbeiten</string>
+    <string name="reminder_overdue_title">Überfällige Erinnerung</string>
+    <string name="reminder_overdue_detail">Diese Erinnerung war am %1$s fällig.</string>
+    <string name="reminder_overdue_guidance">Wähle ein neues Datum, um sie neu zu planen, oder entferne sie aus der Notiz.</string>
+    <string name="reminder_main_label">Haupterinnerung</string>
+    <string name="reminder_main_pending">Ausstehend · %1$s</string>
+    <string name="reminder_sent_value">%1$s (gesendet)</string>
+    <string name="reminder_sent_detail">Bereits gesendet · %1$s</string>
+    <string name="reminder_previous_day">%1$s (am Vortag)</string>
+    <string name="reminder_invalid_main">Datum und Uhrzeit liegen in der Vergangenheit</string>
+    <string name="reminder_invalid_early">Die frühe Benachrichtigung läge in der Vergangenheit</string>
+    <string name="reminder_invalid_early_detail">Die frühe Benachrichtigung würde am %1$s erfolgen. Ändere das Intervall oder behalte nur die Haupterinnerung.</string>
+    <string name="reminder_change_advance">Intervall ändern</string>
+    <string name="reminder_main_only">Nur Haupterinnerung</string>
+    <string name="reminder_custom_title">Benutzerdefinierte frühe Benachrichtigung</string>
+    <string name="reminder_amount_error">Gib eine positive ganze Zahl im unterstützten Bereich ein.</string>
+    <string name="reminder_remove_title">Erinnerung entfernen?</string>
+    <string name="reminder_remove_main_detail">Die Erinnerung für %1$s wird abgebrochen.</string>
+    <string name="reminder_remove_both_detail">Die Erinnerung für %1$s und ihre frühe Benachrichtigung (%2$s) werden abgebrochen.</string>
+    <string name="reminder_remove_confirm">Entfernen</string>
+    <string name="reminder_save_changes">Änderungen speichern</string>
+    <string name="reminder_reschedule">Neu planen</string>
+    <string name="reminder_save_without">Ohne Benachrichtigung speichern</string>
+    <string name="reminder_permission_title">Benachrichtigungsberechtigung erforderlich</string>
+    <string name="reminder_permission_detail">Folio speichert das Datum. Aktiviere Benachrichtigungen, um die Erinnerung und die frühe Benachrichtigung zu erhalten.</string>
+    <string name="reminder_channel_title">Der Kanal „Erinnerungen“ ist deaktiviert</string>
+    <string name="reminder_channel_detail">Aktiviere den Kanal „Erinnerungen“, um die Erinnerung und die frühe Benachrichtigung zu erhalten.</string>
+    <string name="reminder_open_channel">Kanaleinstellungen öffnen</string>
+    <string name="reminder_app_blocked">Folio-Benachrichtigungen sind deaktiviert</string>
+    <string name="reminder_failed_title">Erinnerung konnte nicht geplant werden</string>
+    <string name="reminder_failed_detail">Android konnte den Alarm nicht planen. Versuche es erneut.</string>
+    <string name="reminder_retry">Erneut versuchen</string>
+</resources>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">Pengingat</string>
+    <string name="reminders_channel_description">Peringatan lokal untuk pengingat catatan Anda</string>
+    <string name="reminders_notification_public_title">Pengingat Folio</string>
+    <string name="reminders_notification_public_text">Anda memiliki pengingat</string>
+    <string name="reminders_notification_untitled_note">Catatan tanpa judul</string>
+    <string name="reminders_notification_content_text">Ketuk untuk membuka catatan</string>
+    <string name="reminder_early_label">Notifikasi awal</string>
+    <string name="reminder_early_none">Tidak ada</string>
+    <string name="reminder_early_custom">Kustom</string>
+    <string name="reminder_early_amount">Jumlah</string>
+    <string name="reminder_early_past">Waktu notifikasi awal sudah lewat.</string>
+    <string name="reminder_early_hours">%1$d jam sebelumnya</string>
+    <string name="reminder_early_day">1 hari sebelumnya</string>
+    <string name="reminder_early_minutes">%1$d mnt sebelumnya</string>
+    <string name="reminder_unit_minutes">Menit</string>
+    <string name="reminder_unit_hours">Jam</string>
+    <string name="reminder_unit_days">Hari</string>
+    <string name="reminder_early_notification">Notifikasi awal · Ketuk untuk membuka catatan</string>
+</resources>

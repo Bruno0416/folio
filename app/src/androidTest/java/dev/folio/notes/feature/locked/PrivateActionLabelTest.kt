@@ -33,7 +33,7 @@ class PrivateActionLabelTest {
             vault.setup("Synthetic test passphrase".toCharArray())
             compose.setContent {
                 FolioTheme {
-                    PrivateLibrary(vault, writes, 0, false, AppearanceSettings(), engine, {}, {}, {}, {})
+                    PrivateLibrary(vault, writes, 0, false, "", AppearanceSettings(), engine, {}, {}, {}, {})
                 }
             }
             val label = context.getString(R.string.private_new_note)

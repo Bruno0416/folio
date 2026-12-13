@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_time_24h">Chọn giờ (24 giờ)</string>
+    <string name="reminder_edit_title">Sửa lời nhắc</string>
+    <string name="reminder_overdue_title">Lời nhắc quá hạn</string>
+    <string name="reminder_overdue_detail">Lời nhắc này đã đến hạn vào %1$s.</string>
+    <string name="reminder_overdue_guidance">Chọn ngày mới để đặt lại lịch hoặc xóa lời nhắc khỏi ghi chú.</string>
+    <string name="reminder_main_label">Lời nhắc chính</string>
+    <string name="reminder_main_pending">Đang chờ · %1$s</string>
+    <string name="reminder_sent_value">%1$s (đã gửi)</string>
+    <string name="reminder_sent_detail">Đã gửi · %1$s</string>
+    <string name="reminder_previous_day">%1$s (ngày hôm trước)</string>
+    <string name="reminder_invalid_main">Ngày và giờ đã qua</string>
+    <string name="reminder_invalid_early">Thông báo sớm sẽ rơi vào quá khứ</string>
+    <string name="reminder_invalid_early_detail">Thông báo sớm sẽ diễn ra vào %1$s. Hãy đổi khoảng thời gian hoặc chỉ giữ lời nhắc chính.</string>
+    <string name="reminder_change_advance">Đổi khoảng thời gian</string>
+    <string name="reminder_main_only">Chỉ lời nhắc chính</string>
+    <string name="reminder_custom_title">Thông báo sớm tùy chỉnh</string>
+    <string name="reminder_amount_error">Nhập một số nguyên dương trong phạm vi được hỗ trợ.</string>
+    <string name="reminder_remove_title">Xóa lời nhắc?</string>
+    <string name="reminder_remove_main_detail">Lời nhắc lúc %1$s sẽ bị hủy.</string>
+    <string name="reminder_remove_both_detail">Lời nhắc lúc %1$s và thông báo sớm (%2$s) sẽ bị hủy.</string>
+    <string name="reminder_remove_confirm">Xóa</string>
+    <string name="reminder_save_changes">Lưu thay đổi</string>
+    <string name="reminder_reschedule">Đặt lại lịch</string>
+    <string name="reminder_save_without">Lưu không thông báo</string>
+    <string name="reminder_permission_title">Cần quyền thông báo</string>
+    <string name="reminder_permission_detail">Folio sẽ lưu ngày. Hãy bật thông báo để nhận lời nhắc và thông báo sớm.</string>
+    <string name="reminder_channel_title">Kênh Lời nhắc đang tắt</string>
+    <string name="reminder_channel_detail">Hãy bật kênh Lời nhắc để nhận lời nhắc và thông báo sớm.</string>
+    <string name="reminder_open_channel">Mở cài đặt kênh</string>
+    <string name="reminder_app_blocked">Thông báo của Folio đang tắt</string>
+    <string name="reminder_failed_title">Không thể đặt lịch lời nhắc</string>
+    <string name="reminder_failed_detail">Android không thể đặt báo thức. Hãy thử lại.</string>
+    <string name="reminder_retry">Thử lại</string>
+</resources>

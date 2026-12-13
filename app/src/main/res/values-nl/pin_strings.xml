@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">Je notities, alleen voor jou</string>
+    <string name="pin_intro_detail">Bescherm notities op dit apparaat. Als je je PIN vergeet en de biometrische toegang kwijtraakt, kan Folio ze niet herstellen.</string>
+    <string name="pin_create">PIN maken</string>
+    <string name="pin_create_title">Maak een PIN</string>
+    <string name="pin_repeat">Herhaal je PIN</string>
+    <string name="pin_unlock">Voer je PIN in</string>
+    <string name="pin_create_detail">Gebruik 4 tot 6 cijfers om je notities te beschermen.</string>
+    <string name="pin_confirm_detail">Voer dezelfde PIN in om te bevestigen.</string>
+    <string name="pin_unlock_detail">Ontgrendel de notities op dit apparaat.</string>
+    <string name="pin_continue">Doorgaan</string>
+    <string name="pin_delete_digit">Laatste cijfer verwijderen</string>
+    <string name="pin_wait">Probeer het over %1$d s opnieuw.</string>
+    <string name="pin_mismatch">De PIN-codes komen niet overeen. Probeer het opnieuw.</string>
+    <string name="pin_wrong">Onjuiste PIN. Probeer het opnieuw.</string>
+    <string name="pin_count">%1$d van %2$d cijfers ingevoerd</string>
+    <string name="pin_key_missing">De apparaatsleutel is niet beschikbaar. Probeer biometrie als die eerder was ingeschakeld.</string>
+    <string name="pin_corrupt">De opgeslagen beveiliging is beschadigd. Je notities zijn bewaard.</string>
+    <string name="pin_bio_changed">De biometrische beveiliging is gewijzigd. Gebruik je inloggegevens en schakel biometrie opnieuw in.</string>
+    <string name="pin_bio_unavailable">Sterke biometrie is niet beschikbaar op dit apparaat.</string>
+    <string name="pin_switch">Overstappen op PIN</string>
+    <string name="pin_switch_detail">Ontgrendel met een PIN op dit apparaat. Je kunt je wachtwoord blijven gebruiken als je deze stap overslaat.</string>
+    <string name="pin_quick">Sneller ontgrendelen</string>
+    <string name="pin_quick_detail">Gebruik de biometrie van je apparaat om toegang te krijgen tot je vergrendelde notities.</string>
+    <string name="pin_not_now">Niet nu</string>
+    <string name="pin_access">Ontgrendelmethoden</string>
+    <string name="pin_change">PIN wijzigen</string>
+    <string name="pin_bio_busy">Biometrie is bezet of tijdelijk vergrendeld. Je kunt in plaats daarvan je inloggegevens gebruiken.</string>
+</resources>

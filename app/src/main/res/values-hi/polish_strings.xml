@@ -1,0 +1,6 @@
+<resources>
+    <string name="drawer_locked">लॉक किए गए</string>
+    <string name="action_lock_note">नोट लॉक करें</string>
+    <string name="settings_security_title">सुरक्षा</string>
+    <string name="settings_security_summary">पासवर्ड और बायोमेट्रिक</string>
+</resources>

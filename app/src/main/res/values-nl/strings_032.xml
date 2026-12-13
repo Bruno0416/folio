@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">Toegankelijkheid</string>
+    <string name="settings_reduce_motion_title">Beweging verminderen</string>
+    <string name="settings_reduce_motion_description">Beperkt animaties en overgangen in de app</string>
+    <string name="settings_haptics_title">Haptische feedback</string>
+    <string name="settings_haptics_description">Gebruikt lichte trillingen wanneer je bedieningselementen aanraakt</string>
+    <string name="settings_language_section">Taal</string>
+    <string name="settings_language_title">App-taal</string>
+    <string name="settings_language_description">Kies de taal voor menu\'s en berichten</string>
+    <string name="settings_language_system">Systeem</string>
+
+    <string name="private_empty_title">Nog geen privénotities</string>
+    <string name="private_empty_detail">Maak een privénotitie of vergrendel een bestaande notitie om die hier te bewaren.</string>
+    <string name="private_trash_empty_detail">Privénotities die je verwijdert, verschijnen hier.</string>
+    <string name="private_nomatch_detail">Geen privénotitie gevonden voor “%1$s”.</string>
+    <string name="private_search_placeholder">Privénotities zoeken</string>
+    <string name="private_more_options">Meer opties</string>
+    <string name="private_clear_search">Zoekopdracht wissen</string>
+    <string name="private_close_search">Zoeken sluiten</string>
+    <string name="pin_change_detail">Gebruik een nieuwe PIN van 4 tot 6 cijfers</string>
+    <string name="pin_switch_row_detail">Vervang je wachtwoord door een PIN voor dit apparaat</string>
+    <string name="private_bio_row_on">Open je notities met je vingerafdruk of gezicht</string>
+    <string name="private_bio_row_off">Uit. Je PIN werkt nog steeds</string>
+    <string name="private_bio_none_enrolled">Registreer een sterke vingerafdruk of gezichtsherkenning in de Android-instellingen om die hier te gebruiken.</string>
+    <string name="private_bio_no_hardware">Dit apparaat ondersteunt geen sterke biometrie.</string>
+</resources>

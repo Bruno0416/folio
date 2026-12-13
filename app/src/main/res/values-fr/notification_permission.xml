@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">Activer les notifications</string>
+    <string name="permission_explanation_body">Folio a besoin de votre autorisation pour vous prévenir quand un rappel arrive à échéance. Vous pouvez activer les notifications dans les paramètres Android ou enregistrer le rappel sans notification.</string>
+    <string name="permission_later">Plus tard</string>
+    <string name="permission_settings_unavailable">Les paramètres de notification ne sont pas disponibles sur cet appareil.</string>
+    <string name="private_reminder_title">Rappel Folio</string>
+    <string name="private_reminder_body">Vous avez un rappel pour une note verrouillée.</string>
+</resources>

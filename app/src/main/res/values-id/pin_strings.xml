@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">Catatan Anda, hanya untuk Anda</string>
+    <string name="pin_intro_detail">Lindungi catatan di perangkat ini. Jika Anda lupa PIN dan kehilangan akses biometrik, Folio tidak dapat memulihkannya.</string>
+    <string name="pin_create">Buat PIN</string>
+    <string name="pin_create_title">Buat PIN</string>
+    <string name="pin_repeat">Ulangi PIN Anda</string>
+    <string name="pin_unlock">Masukkan PIN Anda</string>
+    <string name="pin_create_detail">Gunakan 4 hingga 6 digit untuk melindungi catatan Anda.</string>
+    <string name="pin_confirm_detail">Masukkan PIN yang sama untuk konfirmasi.</string>
+    <string name="pin_unlock_detail">Buka kunci catatan di perangkat ini.</string>
+    <string name="pin_continue">Lanjutkan</string>
+    <string name="pin_delete_digit">Hapus digit terakhir</string>
+    <string name="pin_wait">Coba lagi dalam %1$d dtk.</string>
+    <string name="pin_mismatch">PIN tidak cocok. Coba lagi.</string>
+    <string name="pin_wrong">PIN salah. Coba lagi.</string>
+    <string name="pin_count">%1$d dari %2$d digit dimasukkan</string>
+    <string name="pin_key_missing">Kunci perangkat tidak tersedia. Coba biometrik jika sebelumnya sudah diaktifkan.</string>
+    <string name="pin_corrupt">Perlindungan yang tersimpan rusak. Catatan Anda tetap aman.</string>
+    <string name="pin_bio_changed">Perlindungan biometrik telah berubah. Gunakan kredensial Anda dan aktifkan biometrik lagi.</string>
+    <string name="pin_bio_unavailable">Biometrik kuat tidak tersedia di perangkat ini.</string>
+    <string name="pin_switch">Beralih ke PIN</string>
+    <string name="pin_switch_detail">Buka kunci dengan PIN di perangkat ini. Anda tetap dapat menggunakan kata sandi jika melewati langkah ini.</string>
+    <string name="pin_quick">Buka kunci lebih cepat</string>
+    <string name="pin_quick_detail">Gunakan biometrik perangkat untuk mengakses catatan terkunci Anda.</string>
+    <string name="pin_not_now">Nanti saja</string>
+    <string name="pin_access">Metode buka kunci</string>
+    <string name="pin_change">Ubah PIN</string>
+    <string name="pin_bio_busy">Biometrik sedang sibuk atau terkunci sementara. Anda dapat menggunakan kredensial sebagai gantinya.</string>
+</resources>

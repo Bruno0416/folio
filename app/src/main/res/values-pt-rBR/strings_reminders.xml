@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">Lembretes</string>
+    <string name="reminders_channel_description">Alertas locais para os lembretes das suas notas</string>
+    <string name="reminders_notification_public_title">Lembrete do Folio</string>
+    <string name="reminders_notification_public_text">Você tem um lembrete</string>
+    <string name="reminders_notification_untitled_note">Nota sem título</string>
+    <string name="reminders_notification_content_text">Toque para abrir a nota</string>
+    <string name="reminder_early_label">Aviso antecipado</string>
+    <string name="reminder_early_none">Nenhum</string>
+    <string name="reminder_early_custom">Personalizado</string>
+    <string name="reminder_early_amount">Quantidade</string>
+    <string name="reminder_early_past">O horário do aviso antecipado já passou.</string>
+    <string name="reminder_early_hours">%1$d h antes</string>
+    <string name="reminder_early_day">1 dia antes</string>
+    <string name="reminder_early_minutes">%1$d min antes</string>
+    <string name="reminder_unit_minutes">Minutos</string>
+    <string name="reminder_unit_hours">Horas</string>
+    <string name="reminder_unit_days">Dias</string>
+    <string name="reminder_early_notification">Aviso antecipado · Toque para abrir a nota</string>
+</resources>

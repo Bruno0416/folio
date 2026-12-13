@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">Trợ năng</string>
+    <string name="settings_reduce_motion_title">Giảm chuyển động</string>
+    <string name="settings_reduce_motion_description">Hạn chế hiệu ứng động và chuyển cảnh trong ứng dụng</string>
+    <string name="settings_haptics_title">Phản hồi xúc giác</string>
+    <string name="settings_haptics_description">Rung nhẹ khi bạn thao tác với các nút điều khiển</string>
+    <string name="settings_language_section">Ngôn ngữ</string>
+    <string name="settings_language_title">Ngôn ngữ ứng dụng</string>
+    <string name="settings_language_description">Chọn ngôn ngữ cho menu và thông báo</string>
+    <string name="settings_language_system">Hệ thống</string>
+
+    <string name="private_empty_title">Chưa có ghi chú riêng tư</string>
+    <string name="private_empty_detail">Tạo ghi chú riêng tư hoặc khóa một ghi chú có sẵn để lưu tại đây.</string>
+    <string name="private_trash_empty_detail">Các ghi chú riêng tư bạn xóa sẽ xuất hiện ở đây.</string>
+    <string name="private_nomatch_detail">Không có ghi chú riêng tư nào khớp với “%1$s”.</string>
+    <string name="private_search_placeholder">Tìm ghi chú riêng tư</string>
+    <string name="private_more_options">Tùy chọn khác</string>
+    <string name="private_clear_search">Xóa tìm kiếm</string>
+    <string name="private_close_search">Đóng tìm kiếm</string>
+    <string name="pin_change_detail">Dùng mã PIN mới gồm 4 đến 6 chữ số</string>
+    <string name="pin_switch_row_detail">Thay mật khẩu bằng mã PIN trên thiết bị này</string>
+    <string name="private_bio_row_on">Mở ghi chú bằng vân tay hoặc khuôn mặt</string>
+    <string name="private_bio_row_off">Đang tắt. Mã PIN vẫn dùng được</string>
+    <string name="private_bio_none_enrolled">Hãy đăng ký vân tay hoặc khuôn mặt mạnh trong cài đặt Android để dùng tại đây.</string>
+    <string name="private_bio_no_hardware">Thiết bị này không có sinh trắc học mạnh được hỗ trợ.</string>
+</resources>

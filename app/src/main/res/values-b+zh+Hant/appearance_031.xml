@@ -1,0 +1,6 @@
+<resources>
+    <string name="settings_font">字型</string>
+    <string name="settings_font_description">應用程式字型</string>
+    <string name="font_folio">Folio 預設</string>
+    <string name="font_system">系統字型</string>
+</resources>

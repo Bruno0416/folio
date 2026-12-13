@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">Włącz powiadomienia</string>
+    <string name="permission_explanation_body">Folio potrzebuje uprawnienia, aby powiadomić Cię, gdy nadejdzie czas przypomnienia. Możesz włączyć powiadomienia w ustawieniach Androida lub zapisać przypomnienie bez powiadomienia.</string>
+    <string name="permission_later">Nie teraz</string>
+    <string name="permission_settings_unavailable">Ustawienia powiadomień są niedostępne na tym urządzeniu.</string>
+    <string name="private_reminder_title">Przypomnienie Folio</string>
+    <string name="private_reminder_body">Masz przypomnienie dotyczące zablokowanej notatki.</string>
+</resources>

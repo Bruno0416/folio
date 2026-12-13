@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminders_channel_name">미리 알림</string>
+    <string name="reminders_channel_description">메모 미리 알림을 위한 로컬 알림</string>
+    <string name="reminders_notification_public_title">Folio 미리 알림</string>
+    <string name="reminders_notification_public_text">미리 알림이 있습니다</string>
+    <string name="reminders_notification_untitled_note">제목 없는 메모</string>
+    <string name="reminders_notification_content_text">탭하여 메모 열기</string>
+    <string name="reminder_early_label">사전 알림</string>
+    <string name="reminder_early_none">없음</string>
+    <string name="reminder_early_custom">직접 설정</string>
+    <string name="reminder_early_amount">수량</string>
+    <string name="reminder_early_past">사전 알림 시간이 지났습니다.</string>
+    <string name="reminder_early_hours">%1$d시간 전</string>
+    <string name="reminder_early_day">1일 전</string>
+    <string name="reminder_early_minutes">%1$d분 전</string>
+    <string name="reminder_unit_minutes">분</string>
+    <string name="reminder_unit_hours">시간</string>
+    <string name="reminder_unit_days">일</string>
+    <string name="reminder_early_notification">사전 알림 · 탭하여 메모 열기</string>
+</resources>

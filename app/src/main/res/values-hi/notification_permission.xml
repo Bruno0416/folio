@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">सूचनाएँ चालू करें</string>
+    <string name="permission_explanation_body">रिमाइंडर का समय होने पर आपको सूचित करने के लिए Folio को अनुमति चाहिए। आप Android सेटिंग में सूचनाएँ चालू कर सकते हैं या रिमाइंडर को बिना सूचना के सहेज सकते हैं।</string>
+    <string name="permission_later">अभी नहीं</string>
+    <string name="permission_settings_unavailable">इस डिवाइस पर सूचना सेटिंग उपलब्ध नहीं हैं।</string>
+    <string name="private_reminder_title">Folio रिमाइंडर</string>
+    <string name="private_reminder_body">आपके पास एक लॉक किए गए नोट का रिमाइंडर है।</string>
+</resources>

@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_time_24h">اختر الوقت (24 ساعة)</string>
+    <string name="reminder_edit_title">تعديل التذكير</string>
+    <string name="reminder_overdue_title">تذكير فائت</string>
+    <string name="reminder_overdue_detail">كان موعد هذا التذكير في %1$s.</string>
+    <string name="reminder_overdue_guidance">اختر تاريخًا جديدًا لإعادة الجدولة أو أزل التذكير من الملاحظة.</string>
+    <string name="reminder_main_label">التذكير الأساسي</string>
+    <string name="reminder_main_pending">قيد الانتظار · %1$s</string>
+    <string name="reminder_sent_value">%1$s (أُرسل)</string>
+    <string name="reminder_sent_detail">أُرسل بالفعل · %1$s</string>
+    <string name="reminder_previous_day">%1$s (اليوم السابق)</string>
+    <string name="reminder_invalid_main">التاريخ والوقت في الماضي</string>
+    <string name="reminder_invalid_early">سيكون الإشعار المبكر في الماضي</string>
+    <string name="reminder_invalid_early_detail">سيصل الإشعار المبكر في %1$s. غيّر المدة أو احتفظ بالتذكير الأساسي فقط.</string>
+    <string name="reminder_change_advance">تغيير المدة</string>
+    <string name="reminder_main_only">التذكير الأساسي فقط</string>
+    <string name="reminder_custom_title">إشعار مبكر مخصص</string>
+    <string name="reminder_amount_error">أدخل عددًا صحيحًا موجبًا ضمن النطاق المدعوم.</string>
+    <string name="reminder_remove_title">إزالة التذكير؟</string>
+    <string name="reminder_remove_main_detail">سيتم إلغاء التذكير المحدد في %1$s.</string>
+    <string name="reminder_remove_both_detail">سيتم إلغاء التذكير المحدد في %1$s وإشعاره المبكر (%2$s).</string>
+    <string name="reminder_remove_confirm">إزالة</string>
+    <string name="reminder_save_changes">حفظ التغييرات</string>
+    <string name="reminder_reschedule">إعادة الجدولة</string>
+    <string name="reminder_save_without">حفظ بدون إشعار</string>
+    <string name="reminder_permission_title">إذن الإشعارات مطلوب</string>
+    <string name="reminder_permission_detail">سيحفظ Folio التاريخ. فعّل الإشعارات لتلقي التذكير وإشعاره المبكر.</string>
+    <string name="reminder_channel_title">قناة التذكيرات متوقفة</string>
+    <string name="reminder_channel_detail">فعّل قناة التذكيرات لتلقي التذكير وإشعاره المبكر.</string>
+    <string name="reminder_open_channel">فتح إعدادات القناة</string>
+    <string name="reminder_app_blocked">إشعارات Folio متوقفة</string>
+    <string name="reminder_failed_title">تعذّرت جدولة التذكير</string>
+    <string name="reminder_failed_detail">لم يتمكن Android من جدولة المنبّه. حاول مرة أخرى.</string>
+    <string name="reminder_retry">إعادة المحاولة</string>
+</resources>

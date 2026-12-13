@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">Aktifkan notifikasi</string>
+    <string name="permission_explanation_body">Folio memerlukan izin untuk memberi tahu Anda saat pengingat tiba. Anda dapat mengaktifkan notifikasi di setelan Android atau menyimpan pengingat tanpa notifikasi.</string>
+    <string name="permission_later">Nanti saja</string>
+    <string name="permission_settings_unavailable">Setelan notifikasi tidak tersedia di perangkat ini.</string>
+    <string name="private_reminder_title">Pengingat Folio</string>
+    <string name="private_reminder_body">Anda memiliki pengingat untuk catatan terkunci.</string>
+</resources>

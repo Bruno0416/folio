@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">আপনার নোট, শুধু আপনার জন্য</string>
+    <string name="pin_intro_detail">এই ডিভাইসের নোট সুরক্ষিত রাখুন। আপনি PIN ভুলে গেলে এবং বায়োমেট্রিক অ্যাক্সেস হারালে Folio সেগুলো ফিরিয়ে দিতে পারবে না।</string>
+    <string name="pin_create">PIN তৈরি করুন</string>
+    <string name="pin_create_title">একটি PIN তৈরি করুন</string>
+    <string name="pin_repeat">PIN আবার লিখুন</string>
+    <string name="pin_unlock">আপনার PIN লিখুন</string>
+    <string name="pin_create_detail">নোট সুরক্ষিত রাখতে ৪ থেকে ৬টি সংখ্যা ব্যবহার করুন।</string>
+    <string name="pin_confirm_detail">নিশ্চিত করতে একই PIN লিখুন।</string>
+    <string name="pin_unlock_detail">এই ডিভাইসের নোট আনলক করুন।</string>
+    <string name="pin_continue">চালিয়ে যান</string>
+    <string name="pin_delete_digit">শেষ সংখ্যা মুছুন</string>
+    <string name="pin_wait">%1$d সেকেন্ড পরে আবার চেষ্টা করুন।</string>
+    <string name="pin_mismatch">PIN দুটি মেলেনি। আবার চেষ্টা করুন।</string>
+    <string name="pin_wrong">PIN ভুল। আবার চেষ্টা করুন।</string>
+    <string name="pin_count">%2$d-এর মধ্যে %1$d সংখ্যা লেখা হয়েছে</string>
+    <string name="pin_key_missing">ডিভাইসের কী উপলব্ধ নেই। আগে চালু করা থাকলে বায়োমেট্রিক চেষ্টা করুন।</string>
+    <string name="pin_corrupt">সংরক্ষিত সুরক্ষা ক্ষতিগ্রস্ত। আপনার নোট অক্ষত আছে।</string>
+    <string name="pin_bio_changed">বায়োমেট্রিক সুরক্ষা বদলে গেছে। আপনার ক্রেডেনশিয়াল ব্যবহার করুন এবং বায়োমেট্রিক আবার চালু করুন।</string>
+    <string name="pin_bio_unavailable">এই ডিভাইসে শক্তিশালী বায়োমেট্রিক উপলব্ধ নেই।</string>
+    <string name="pin_switch">PIN-এ পরিবর্তন করুন</string>
+    <string name="pin_switch_detail">এই ডিভাইসে PIN দিয়ে আনলক করুন। এই ধাপ বাদ দিলে আপনি পাসওয়ার্ড ব্যবহার চালিয়ে যেতে পারবেন।</string>
+    <string name="pin_quick">দ্রুত আনলক করুন</string>
+    <string name="pin_quick_detail">লক করা নোট খুলতে ডিভাইসের বায়োমেট্রিক ব্যবহার করুন।</string>
+    <string name="pin_not_now">এখন নয়</string>
+    <string name="pin_access">আনলক করার পদ্ধতি</string>
+    <string name="pin_change">PIN পরিবর্তন করুন</string>
+    <string name="pin_bio_busy">বায়োমেট্রিক ব্যস্ত বা সাময়িকভাবে লক। এর বদলে আপনি ক্রেডেনশিয়াল ব্যবহার করতে পারেন।</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="settings_font">फ़ॉन्ट</string>
+    <string name="settings_font_description">ऐप का टाइपफ़ेस</string>
+    <string name="font_folio">Folio डिफ़ॉल्ट</string>
+    <string name="font_system">सिस्टम फ़ॉन्ट</string>
+</resources>

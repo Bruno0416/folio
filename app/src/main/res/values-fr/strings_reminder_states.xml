@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_time_24h">Choisir l\'heure (24 h)</string>
+    <string name="reminder_edit_title">Modifier le rappel</string>
+    <string name="reminder_overdue_title">Rappel en retard</string>
+    <string name="reminder_overdue_detail">Ce rappel était prévu le %1$s.</string>
+    <string name="reminder_overdue_guidance">Choisissez une nouvelle date pour le reprogrammer ou supprimez-le de la note.</string>
+    <string name="reminder_main_label">Rappel principal</string>
+    <string name="reminder_main_pending">En attente · %1$s</string>
+    <string name="reminder_sent_value">%1$s (envoyé)</string>
+    <string name="reminder_sent_detail">Déjà envoyé · %1$s</string>
+    <string name="reminder_previous_day">%1$s (la veille)</string>
+    <string name="reminder_invalid_main">La date et l\'heure sont dans le passé</string>
+    <string name="reminder_invalid_early">La notification anticipée serait dans le passé</string>
+    <string name="reminder_invalid_early_detail">La notification anticipée aurait lieu le %1$s. Modifiez l\'intervalle ou conservez uniquement le rappel principal.</string>
+    <string name="reminder_change_advance">Modifier l\'intervalle</string>
+    <string name="reminder_main_only">Rappel principal uniquement</string>
+    <string name="reminder_custom_title">Notification anticipée personnalisée</string>
+    <string name="reminder_amount_error">Saisissez un nombre entier positif dans la plage prise en charge.</string>
+    <string name="reminder_remove_title">Supprimer le rappel ?</string>
+    <string name="reminder_remove_main_detail">Le rappel du %1$s sera annulé.</string>
+    <string name="reminder_remove_both_detail">Le rappel du %1$s et sa notification anticipée (%2$s) seront annulés.</string>
+    <string name="reminder_remove_confirm">Supprimer</string>
+    <string name="reminder_save_changes">Enregistrer les modifications</string>
+    <string name="reminder_reschedule">Reprogrammer</string>
+    <string name="reminder_save_without">Enregistrer sans notification</string>
+    <string name="reminder_permission_title">Autorisation de notification requise</string>
+    <string name="reminder_permission_detail">Folio enregistrera la date. Activez les notifications pour recevoir le rappel et sa notification anticipée.</string>
+    <string name="reminder_channel_title">Le canal Rappels est désactivé</string>
+    <string name="reminder_channel_detail">Activez le canal Rappels pour recevoir le rappel et sa notification anticipée.</string>
+    <string name="reminder_open_channel">Ouvrir les paramètres du canal</string>
+    <string name="reminder_app_blocked">Les notifications de Folio sont désactivées</string>
+    <string name="reminder_failed_title">Impossible de programmer le rappel</string>
+    <string name="reminder_failed_detail">Android n\'a pas pu programmer l\'alarme. Réessayez.</string>
+    <string name="reminder_retry">Réessayer</string>
+</resources>

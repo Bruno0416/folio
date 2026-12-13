@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_time_24h">Wybierz godzinę (24-godzinny)</string>
+    <string name="reminder_edit_title">Edytuj przypomnienie</string>
+    <string name="reminder_overdue_title">Zaległe przypomnienie</string>
+    <string name="reminder_overdue_detail">To przypomnienie miało być o %1$s.</string>
+    <string name="reminder_overdue_guidance">Wybierz nową datę, aby zmienić termin, lub usuń przypomnienie z notatki.</string>
+    <string name="reminder_main_label">Główne przypomnienie</string>
+    <string name="reminder_main_pending">Oczekuje · %1$s</string>
+    <string name="reminder_sent_value">%1$s (wysłano)</string>
+    <string name="reminder_sent_detail">Już wysłano · %1$s</string>
+    <string name="reminder_previous_day">%1$s (dzień wcześniej)</string>
+    <string name="reminder_invalid_main">Data i godzina są w przeszłości</string>
+    <string name="reminder_invalid_early">Wcześniejsze powiadomienie wypadłoby w przeszłości</string>
+    <string name="reminder_invalid_early_detail">Wcześniejsze powiadomienie pojawiłoby się: %1$s. Zmień odstęp lub zostaw tylko główne przypomnienie.</string>
+    <string name="reminder_change_advance">Zmień odstęp</string>
+    <string name="reminder_main_only">Tylko główne przypomnienie</string>
+    <string name="reminder_custom_title">Własne wcześniejsze powiadomienie</string>
+    <string name="reminder_amount_error">Wpisz dodatnią liczbę całkowitą z obsługiwanego zakresu.</string>
+    <string name="reminder_remove_title">Usunąć przypomnienie?</string>
+    <string name="reminder_remove_main_detail">Przypomnienie na %1$s zostanie anulowane.</string>
+    <string name="reminder_remove_both_detail">Przypomnienie na %1$s i jego wcześniejsze powiadomienie (%2$s) zostaną anulowane.</string>
+    <string name="reminder_remove_confirm">Usuń</string>
+    <string name="reminder_save_changes">Zapisz zmiany</string>
+    <string name="reminder_reschedule">Zmień termin</string>
+    <string name="reminder_save_without">Zapisz bez powiadomienia</string>
+    <string name="reminder_permission_title">Wymagane uprawnienie do powiadomień</string>
+    <string name="reminder_permission_detail">Folio zapisze datę. Włącz powiadomienia, aby otrzymywać przypomnienie i jego wcześniejsze powiadomienie.</string>
+    <string name="reminder_channel_title">Kanał Przypomnienia jest wyłączony</string>
+    <string name="reminder_channel_detail">Włącz kanał Przypomnienia, aby otrzymywać przypomnienie i jego wcześniejsze powiadomienie.</string>
+    <string name="reminder_open_channel">Otwórz ustawienia kanału</string>
+    <string name="reminder_app_blocked">Powiadomienia Folio są wyłączone</string>
+    <string name="reminder_failed_title">Nie udało się zaplanować przypomnienia</string>
+    <string name="reminder_failed_detail">Android nie mógł zaplanować alarmu. Spróbuj ponownie.</string>
+    <string name="reminder_retry">Spróbuj ponownie</string>
+</resources>

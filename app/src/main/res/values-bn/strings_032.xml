@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_accessibility_section">অ্যাক্সেসিবিলিটি</string>
+    <string name="settings_reduce_motion_title">গতি কমান</string>
+    <string name="settings_reduce_motion_description">অ্যাপে অ্যানিমেশন ও ট্রানজিশন সীমিত করে</string>
+    <string name="settings_haptics_title">হ্যাপটিক ফিডব্যাক</string>
+    <string name="settings_haptics_description">কন্ট্রোল ব্যবহারের সময় হালকা কম্পন দেয়</string>
+    <string name="settings_language_section">ভাষা</string>
+    <string name="settings_language_title">অ্যাপের ভাষা</string>
+    <string name="settings_language_description">মেনু ও বার্তার ভাষা বেছে নিন</string>
+    <string name="settings_language_system">সিস্টেম</string>
+
+    <string name="private_empty_title">এখনও কোনো ব্যক্তিগত নোট নেই</string>
+    <string name="private_empty_detail">একটি ব্যক্তিগত নোট তৈরি করুন বা বিদ্যমান নোট লক করুন, সেটি এখানে থাকবে।</string>
+    <string name="private_trash_empty_detail">আপনার মুছে ফেলা ব্যক্তিগত নোট এখানে দেখা যাবে।</string>
+    <string name="private_nomatch_detail">“%1$s” এর সাথে মেলে এমন কোনো ব্যক্তিগত নোট নেই।</string>
+    <string name="private_search_placeholder">ব্যক্তিগত নোট খুঁজুন</string>
+    <string name="private_more_options">আরও বিকল্প</string>
+    <string name="private_clear_search">অনুসন্ধান মুছুন</string>
+    <string name="private_close_search">অনুসন্ধান বন্ধ করুন</string>
+    <string name="pin_change_detail">৪ থেকে ৬ সংখ্যার নতুন PIN ব্যবহার করুন</string>
+    <string name="pin_switch_row_detail">এই ডিভাইসের জন্য পাসওয়ার্ডের বদলে PIN রাখুন</string>
+    <string name="private_bio_row_on">আঙুলের ছাপ বা মুখ দিয়ে নোট খুলুন</string>
+    <string name="private_bio_row_off">বন্ধ। আপনার PIN এখনও কাজ করে</string>
+    <string name="private_bio_none_enrolled">এখানে ব্যবহার করতে Android সেটিংসে একটি শক্তিশালী আঙুলের ছাপ বা মুখ যোগ করুন।</string>
+    <string name="private_bio_no_hardware">এই ডিভাইসে সমর্থিত কোনো শক্তিশালী বায়োমেট্রিক নেই।</string>
+</resources>

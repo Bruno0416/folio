@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_time_24h">時刻を選択（24 時間表記）</string>
+    <string name="reminder_edit_title">リマインダーを編集</string>
+    <string name="reminder_overdue_title">期限切れのリマインダー</string>
+    <string name="reminder_overdue_detail">このリマインダーの期限は %1$s でした。</string>
+    <string name="reminder_overdue_guidance">新しい日付を選んで再設定するか、ノートから削除してください。</string>
+    <string name="reminder_main_label">メインのリマインダー</string>
+    <string name="reminder_main_pending">保留中 · %1$s</string>
+    <string name="reminder_sent_value">%1$s（通知済み）</string>
+    <string name="reminder_sent_detail">通知済み · %1$s</string>
+    <string name="reminder_previous_day">%1$s（前日）</string>
+    <string name="reminder_invalid_main">日時が過去になっています</string>
+    <string name="reminder_invalid_early">事前通知の時刻が過去になります</string>
+    <string name="reminder_invalid_early_detail">事前通知は %1$s になります。間隔を変更するか、メインのリマインダーだけにしてください。</string>
+    <string name="reminder_change_advance">間隔を変更</string>
+    <string name="reminder_main_only">メインのリマインダーのみ</string>
+    <string name="reminder_custom_title">事前通知のカスタム設定</string>
+    <string name="reminder_amount_error">対応範囲内の正の整数を入力してください。</string>
+    <string name="reminder_remove_title">リマインダーを削除しますか？</string>
+    <string name="reminder_remove_main_detail">%1$s のリマインダーが取り消されます。</string>
+    <string name="reminder_remove_both_detail">%1$s のリマインダーと事前通知（%2$s）が取り消されます。</string>
+    <string name="reminder_remove_confirm">削除</string>
+    <string name="reminder_save_changes">変更を保存</string>
+    <string name="reminder_reschedule">再設定</string>
+    <string name="reminder_save_without">通知なしで保存</string>
+    <string name="reminder_permission_title">通知の許可が必要です</string>
+    <string name="reminder_permission_detail">Folio は日付を保存します。リマインダーと事前通知を受け取るには、通知をオンにしてください。</string>
+    <string name="reminder_channel_title">リマインダーのチャンネルがオフです</string>
+    <string name="reminder_channel_detail">リマインダーと事前通知を受け取るには、リマインダーのチャンネルをオンにしてください。</string>
+    <string name="reminder_open_channel">チャンネル設定を開く</string>
+    <string name="reminder_app_blocked">Folio の通知がオフです</string>
+    <string name="reminder_failed_title">リマインダーを設定できませんでした</string>
+    <string name="reminder_failed_detail">Android がアラームを設定できませんでした。もう一度お試しください。</string>
+    <string name="reminder_retry">再試行</string>
+</resources>

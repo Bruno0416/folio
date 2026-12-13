@@ -1,0 +1,29 @@
+<resources>
+    <string name="pin_intro_title">Le tue note, solo per te</string>
+    <string name="pin_intro_detail">Proteggi le note su questo dispositivo. Se dimentichi il PIN e perdi l\'accesso biometrico, Folio non potrà recuperarle.</string>
+    <string name="pin_create">Crea PIN</string>
+    <string name="pin_create_title">Crea un PIN</string>
+    <string name="pin_repeat">Ripeti il PIN</string>
+    <string name="pin_unlock">Inserisci il PIN</string>
+    <string name="pin_create_detail">Usa da 4 a 6 cifre per proteggere le tue note.</string>
+    <string name="pin_confirm_detail">Inserisci di nuovo lo stesso PIN per confermare.</string>
+    <string name="pin_unlock_detail">Sblocca le note su questo dispositivo.</string>
+    <string name="pin_continue">Continua</string>
+    <string name="pin_delete_digit">Elimina l\'ultima cifra</string>
+    <string name="pin_wait">Riprova tra %1$d s.</string>
+    <string name="pin_mismatch">I PIN non coincidono. Riprova.</string>
+    <string name="pin_wrong">PIN errato. Riprova.</string>
+    <string name="pin_count">%1$d cifre inserite su %2$d</string>
+    <string name="pin_key_missing">La chiave del dispositivo non è disponibile. Prova con la biometria, se era stata attivata.</string>
+    <string name="pin_corrupt">La protezione salvata è danneggiata. Le tue note sono state conservate.</string>
+    <string name="pin_bio_changed">La protezione biometrica è cambiata. Usa le tue credenziali e attiva di nuovo la biometria.</string>
+    <string name="pin_bio_unavailable">La biometria forte non è disponibile su questo dispositivo.</string>
+    <string name="pin_switch">Passa al PIN</string>
+    <string name="pin_switch_detail">Sblocca con un PIN su questo dispositivo. Se salti questo passaggio, puoi continuare a usare la password.</string>
+    <string name="pin_quick">Sblocca più velocemente</string>
+    <string name="pin_quick_detail">Usa la biometria del dispositivo per accedere alle note bloccate.</string>
+    <string name="pin_not_now">Non ora</string>
+    <string name="pin_access">Metodi di sblocco</string>
+    <string name="pin_change">Cambia PIN</string>
+    <string name="pin_bio_busy">La biometria è occupata o temporaneamente bloccata. Puoi usare le tue credenziali.</string>
+</resources>

@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_time_24h">Escolher hora (24 horas)</string>
+    <string name="reminder_edit_title">Editar lembrete</string>
+    <string name="reminder_overdue_title">Lembrete atrasado</string>
+    <string name="reminder_overdue_detail">Este lembrete era para %1$s.</string>
+    <string name="reminder_overdue_guidance">Escolha uma nova data para reagendar ou remova-o da nota.</string>
+    <string name="reminder_main_label">Lembrete principal</string>
+    <string name="reminder_main_pending">Pendente · %1$s</string>
+    <string name="reminder_sent_value">%1$s (enviado)</string>
+    <string name="reminder_sent_detail">Já enviado · %1$s</string>
+    <string name="reminder_previous_day">%1$s (dia anterior)</string>
+    <string name="reminder_invalid_main">A data e a hora estão no passado</string>
+    <string name="reminder_invalid_early">O aviso antecipado ficaria no passado</string>
+    <string name="reminder_invalid_early_detail">O aviso antecipado ocorreria em %1$s. Altere o intervalo ou mantenha apenas o lembrete principal.</string>
+    <string name="reminder_change_advance">Alterar intervalo</string>
+    <string name="reminder_main_only">Somente o lembrete principal</string>
+    <string name="reminder_custom_title">Aviso antecipado personalizado</string>
+    <string name="reminder_amount_error">Digite um número inteiro positivo dentro do limite permitido.</string>
+    <string name="reminder_remove_title">Remover lembrete?</string>
+    <string name="reminder_remove_main_detail">O lembrete de %1$s será cancelado.</string>
+    <string name="reminder_remove_both_detail">O lembrete de %1$s e o aviso antecipado (%2$s) serão cancelados.</string>
+    <string name="reminder_remove_confirm">Remover</string>
+    <string name="reminder_save_changes">Salvar alterações</string>
+    <string name="reminder_reschedule">Reagendar</string>
+    <string name="reminder_save_without">Salvar sem notificação</string>
+    <string name="reminder_permission_title">Permissão de notificação necessária</string>
+    <string name="reminder_permission_detail">O Folio salvará a data. Ative as notificações para receber o lembrete e o aviso antecipado.</string>
+    <string name="reminder_channel_title">O canal de lembretes está desativado</string>
+    <string name="reminder_channel_detail">Ative o canal de lembretes para receber o lembrete e o aviso antecipado.</string>
+    <string name="reminder_open_channel">Abrir configurações do canal</string>
+    <string name="reminder_app_blocked">As notificações do Folio estão desativadas</string>
+    <string name="reminder_failed_title">Não foi possível agendar o lembrete</string>
+    <string name="reminder_failed_detail">O Android não conseguiu agendar o alarme. Tente novamente.</string>
+    <string name="reminder_retry">Tentar novamente</string>
+</resources>

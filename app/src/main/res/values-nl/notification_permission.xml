@@ -1,0 +1,8 @@
+<resources>
+    <string name="permission_explanation_title">Meldingen inschakelen</string>
+    <string name="permission_explanation_body">Folio heeft toestemming nodig om je te waarschuwen wanneer het tijd is voor een herinnering. Je kunt meldingen inschakelen in de Android-instellingen of de herinnering opslaan zonder melding.</string>
+    <string name="permission_later">Niet nu</string>
+    <string name="permission_settings_unavailable">Meldingsinstellingen zijn niet beschikbaar op dit apparaat.</string>
+    <string name="private_reminder_title">Folio-herinnering</string>
+    <string name="private_reminder_body">Je hebt een herinnering voor een vergrendelde notitie.</string>
+</resources>

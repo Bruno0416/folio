@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_time_24h">Saat seçin (24 saat)</string>
+    <string name="reminder_edit_title">Hatırlatıcıyı düzenle</string>
+    <string name="reminder_overdue_title">Süresi geçmiş hatırlatıcı</string>
+    <string name="reminder_overdue_detail">Bu hatırlatıcının zamanı %1$s idi.</string>
+    <string name="reminder_overdue_guidance">Yeniden planlamak için yeni bir tarih seçin veya hatırlatıcıyı nottan kaldırın.</string>
+    <string name="reminder_main_label">Ana hatırlatıcı</string>
+    <string name="reminder_main_pending">Bekliyor · %1$s</string>
+    <string name="reminder_sent_value">%1$s (gönderildi)</string>
+    <string name="reminder_sent_detail">Zaten gönderildi · %1$s</string>
+    <string name="reminder_previous_day">%1$s (önceki gün)</string>
+    <string name="reminder_invalid_main">Tarih ve saat geçmişte kalıyor</string>
+    <string name="reminder_invalid_early">Erken bildirim geçmişte kalırdı</string>
+    <string name="reminder_invalid_early_detail">Erken bildirim %1$s zamanında olurdu. Aralığı değiştirin veya yalnızca ana hatırlatıcıyı tutun.</string>
+    <string name="reminder_change_advance">Aralığı değiştir</string>
+    <string name="reminder_main_only">Yalnızca ana hatırlatıcı</string>
+    <string name="reminder_custom_title">Özel erken bildirim</string>
+    <string name="reminder_amount_error">Desteklenen aralıkta pozitif bir tam sayı girin.</string>
+    <string name="reminder_remove_title">Hatırlatıcı kaldırılsın mı?</string>
+    <string name="reminder_remove_main_detail">%1$s için olan hatırlatıcı iptal edilecek.</string>
+    <string name="reminder_remove_both_detail">%1$s için olan hatırlatıcı ve erken bildirimi (%2$s) iptal edilecek.</string>
+    <string name="reminder_remove_confirm">Kaldır</string>
+    <string name="reminder_save_changes">Değişiklikleri kaydet</string>
+    <string name="reminder_reschedule">Yeniden planla</string>
+    <string name="reminder_save_without">Bildirimsiz kaydet</string>
+    <string name="reminder_permission_title">Bildirim izni gerekli</string>
+    <string name="reminder_permission_detail">Folio tarihi kaydedecek. Hatırlatıcıyı ve erken bildirimini almak için bildirimleri açın.</string>
+    <string name="reminder_channel_title">Hatırlatıcılar kanalı kapalı</string>
+    <string name="reminder_channel_detail">Hatırlatıcıyı ve erken bildirimini almak için Hatırlatıcılar kanalını açın.</string>
+    <string name="reminder_open_channel">Kanal ayarlarını aç</string>
+    <string name="reminder_app_blocked">Folio bildirimleri kapalı</string>
+    <string name="reminder_failed_title">Hatırlatıcı planlanamadı</string>
+    <string name="reminder_failed_detail">Android alarmı planlayamadı. Tekrar deneyin.</string>
+    <string name="reminder_retry">Tekrar dene</string>
+</resources>
