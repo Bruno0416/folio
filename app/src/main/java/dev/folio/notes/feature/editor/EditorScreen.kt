@@ -318,7 +318,8 @@ fun EditorScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .then(if (backMotion.reduced) Modifier else Modifier.predictiveBackScale({ backProgress.value })),
+            // The preview follows the finger in every mode; reduced motion only snaps the return to rest.
+            .predictiveBackScale({ backProgress.value }),
         containerColor = colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
