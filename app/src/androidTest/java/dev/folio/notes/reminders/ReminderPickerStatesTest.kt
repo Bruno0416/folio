@@ -223,7 +223,11 @@ class ReminderPickerStatesTest {
         capture("16-channel")
         ui.runOnIdle { availability.value = NotificationAvailability.PERMISSION_DENIED }
         node(R.string.reminder_permission_title).assertExists()
-        node(R.string.reminder_open_settings).assertExists()
+        // While Android can still show its own dialog (API 33+, never asked) Folio offers that
+        // dialog; otherwise it offers Android settings.
+        node(
+            if (android.os.Build.VERSION.SDK_INT >= 33) R.string.notification_allow_action else R.string.reminder_open_settings,
+        ).assertExists()
         capture("15-permission")
         ui.runOnIdle { availability.value = NotificationAvailability.AVAILABLE; error = true }
         open(R.string.reminder_action_schedule)

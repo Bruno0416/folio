@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.2 — Final UX polish (review)
+
+- **Logo:** the colour mark no longer has a gap between the coral page and the pale fold. The fold sits directly on the page and the two read by tone alone. One-colour marks, including the themed launcher icon, keep the crease so they still read.
+- **Notifications:** when you set a reminder and Android can still show its own permission dialog, Folio asks through that dialog and keeps the chosen date and time. Folio's explanation, with an "Open settings" button, appears only once Android will no longer ask. A dismissed dialog no longer counts as a denial. Updates are never prompted at launch.
+- **Locked:**
+  - When biometrics are on and available, the gate opens on a biometric view with a "Use PIN" action, and Android's prompt appears once.
+  - A cancelled or failed prompt falls back to the keypad. Retrying is manual, through the fingerprint key.
+  - A late prompt result after switching to the PIN can no longer unlock.
+- **PIN:**
+  - The security shape and icon are larger, and the spacing is tighter and continuous.
+  - The delete key uses the Fluent Backspace glyph, auto-mirrored, and is disabled while the PIN is empty.
+  - New expressive indicators: tonal dots that grow into primary capsules, with an error tint and shake. All of this is still under Reduce motion.
+- **Snackbars:**
+  - The editor's messages no longer draw under the status bar or a display cutout.
+  - The host now applies its caller's alignment and insets on its outer node, and keeps horizontal safe-drawing padding.
+  - Colours follow the theme, and AMOLED adds a subtle outline.
+
 ## 0.4.1 — Final visual identity (review)
 
 - Folio's official colour is now **Folio Coral `#FF817B`**. The logo keeps its approved geometry and is recoloured: coral page, light coral fold, deep coral lines, on a warm off-white launcher tile.
