@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_amoled_description">خلفية سوداء خالصة عندما يكون المظهر داكنًا</string>
     <string name="settings_accessibility_section">سهولة الاستخدام</string>
     <string name="settings_reduce_motion_title">تقليل الحركة</string>
     <string name="settings_reduce_motion_description">يحدّ من الرسوم المتحركة والانتقالات في التطبيق</string>

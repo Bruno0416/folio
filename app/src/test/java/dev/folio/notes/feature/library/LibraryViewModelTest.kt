@@ -321,6 +321,7 @@ class LibraryViewModelTest {
         override suspend fun setFont(font: AppFont) { _settings.value = _settings.value.copy(font = font) }
         override suspend fun setThemeMode(mode: ThemeMode) { _settings.value = _settings.value.copy(themeMode = mode) }
         override suspend fun setUseDynamicColor(enabled: Boolean) { _settings.value = _settings.value.copy(useDynamicColor = enabled) }
+        override suspend fun setAmoledEnabled(enabled: Boolean) { _settings.value = _settings.value.copy(amoledEnabled = enabled) }
         override suspend fun setLayoutMode(mode: LibraryLayoutMode) { _settings.value = _settings.value.copy(layoutMode = mode) }
         override suspend fun setDensity(density: ContentDensity) { _settings.value = _settings.value.copy(density = density) }
         override suspend fun setEditorTextSize(size: EditorTextSize) { _settings.value = _settings.value.copy(editorTextSize = size) }

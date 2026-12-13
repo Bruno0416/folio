@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_amoled_description">深色主題時使用純黑背景</string>
     <string name="settings_accessibility_section">無障礙</string>
     <string name="settings_reduce_motion_title">減少動態效果</string>
     <string name="settings_reduce_motion_description">減少應用程式中的動畫與轉場效果</string>

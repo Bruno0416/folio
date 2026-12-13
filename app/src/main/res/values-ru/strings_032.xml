@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_amoled_description">Чисто чёрный фон при тёмной теме</string>
     <string name="settings_accessibility_section">Специальные возможности</string>
     <string name="settings_reduce_motion_title">Уменьшить анимацию</string>
     <string name="settings_reduce_motion_description">Ограничивает анимацию и переходы в приложении</string>

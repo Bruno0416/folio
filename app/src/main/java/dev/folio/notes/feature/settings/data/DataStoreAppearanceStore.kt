@@ -75,6 +75,10 @@ class DataStoreAppearanceStore(
         }
     }
 
+    override suspend fun setAmoledEnabled(enabled: Boolean) {
+        updatePreferences { it[Keys.AMOLED_ENABLED] = enabled }
+    }
+
     override suspend fun setUseDynamicColor(enabled: Boolean) {
         updatePreferences { prefs ->
             prefs[Keys.USE_DYNAMIC_COLOR] = enabled
@@ -112,6 +116,7 @@ class DataStoreAppearanceStore(
             prefs.remove(Keys.FONT)
             prefs.remove(Keys.THEME_MODE)
             prefs.remove(Keys.USE_DYNAMIC_COLOR)
+            prefs.remove(Keys.AMOLED_ENABLED)
             prefs.remove(Keys.LAYOUT_MODE)
             prefs.remove(Keys.DENSITY)
             prefs.remove(Keys.EDITOR_TEXT_SIZE)
@@ -152,6 +157,12 @@ class DataStoreAppearanceStore(
                 // Folio 0.4.0 replaced the manual palettes with one official theme. The stale
                 // choice is ignored on read and dropped on the next write.
                 prefs.remove(Keys.LEGACY_MANUAL_PALETTE)
+                // Folio 0.4.0 also split AMOLED from the theme choice. A stored AMOLED theme becomes
+                // Dark with the AMOLED switch on, unless the switch was already written.
+                if (prefs[Keys.THEME_MODE] == LEGACY_AMOLED_THEME) {
+                    prefs[Keys.THEME_MODE] = ThemeMode.DARK.name
+                    if (prefs[Keys.AMOLED_ENABLED] == null) prefs[Keys.AMOLED_ENABLED] = true
+                }
                 transform(prefs)
             }
             _settings.value = updated.toAppearanceSettings()
@@ -168,9 +179,12 @@ class DataStoreAppearanceStore(
 
     private fun Preferences.toAppearanceSettings(): AppearanceSettings {
         val defaults = AppearanceSettings()
+        val rawTheme = this[Keys.THEME_MODE]
+        val legacyAmoled = rawTheme == LEGACY_AMOLED_THEME
         return AppearanceSettings(
             font = parseEnum(this[Keys.FONT], defaults.font),
-            themeMode = parseEnum(this[Keys.THEME_MODE], defaults.themeMode),
+            themeMode = if (legacyAmoled) ThemeMode.DARK else parseEnum(rawTheme, defaults.themeMode),
+            amoledEnabled = this[Keys.AMOLED_ENABLED] ?: (legacyAmoled || defaults.amoledEnabled),
             useDynamicColor = this[Keys.USE_DYNAMIC_COLOR] ?: defaults.useDynamicColor,
             layoutMode = parseEnum(this[Keys.LAYOUT_MODE], defaults.layoutMode),
             density = parseEnum(this[Keys.DENSITY], defaults.density),
@@ -187,6 +201,7 @@ class DataStoreAppearanceStore(
         val FONT = stringPreferencesKey("font")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val USE_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
+        val AMOLED_ENABLED = booleanPreferencesKey("amoled_enabled")
 
         /** Written by Folio 0.3.x and earlier; never read. */
         val LEGACY_MANUAL_PALETTE = stringPreferencesKey("manual_palette")
@@ -198,6 +213,8 @@ class DataStoreAppearanceStore(
     }
 
     companion object {
+        /** theme_mode value written by Folio 0.3.x when AMOLED was a fourth theme. */
+        private const val LEGACY_AMOLED_THEME = "AMOLED"
         private const val DEFAULT_LOAD_ERROR_MESSAGE = "No se pudo leer la configuración de apariencia."
     }
 }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_amoled_description">थीम गहरी होने पर पूरी तरह काली पृष्ठभूमि</string>
     <string name="settings_accessibility_section">एक्सेसिबिलिटी</string>
     <string name="settings_reduce_motion_title">गति कम करें</string>
     <string name="settings_reduce_motion_description">ऐप में ऐनिमेशन और ट्रांज़िशन सीमित करता है</string>

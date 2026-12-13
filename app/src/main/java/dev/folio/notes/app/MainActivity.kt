@@ -114,7 +114,8 @@ class MainActivity : FragmentActivity() {
                     onDispose { }
                 }
                 val themeMode = appearanceSettings.themeMode
-                LaunchedEffect(themeMode) { StartingWindowTheme.apply(this@MainActivity, themeMode) }
+                val amoled = appearanceSettings.amoledEnabled
+                LaunchedEffect(themeMode, amoled) { StartingWindowTheme.apply(this@MainActivity, themeMode, amoled) }
                 Surface(modifier = Modifier.fillMaxSize()) {
                     FolioNavHost(
                         container = container,
@@ -161,13 +162,13 @@ internal object WindowBackgroundHint {
  * manifest theme, whose night variant already matches dark mode.
  */
 internal object StartingWindowTheme {
-    fun apply(activity: android.app.Activity, mode: ThemeMode) {
+    fun apply(activity: android.app.Activity, mode: ThemeMode, amoled: Boolean) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         val theme = when (mode) {
+            // The night resources cover a dark system; AMOLED's black follows from the window hint.
             ThemeMode.SYSTEM -> 0
             ThemeMode.LIGHT -> R.style.Theme_Folio_Splash_Light
-            ThemeMode.DARK -> R.style.Theme_Folio_Splash_Dark
-            ThemeMode.AMOLED -> R.style.Theme_Folio_Splash_Amoled
+            ThemeMode.DARK -> if (amoled) R.style.Theme_Folio_Splash_Amoled else R.style.Theme_Folio_Splash_Dark
         }
         activity.splashScreen.setSplashScreenTheme(theme)
     }

@@ -1,0 +1,41 @@
+{
+  "generator": "@material/material-color-utilities 0.4.0 DynamicScheme (Variant.TONAL_SPOT tone mapping, custom palettes, documented overrides)",
+  "seed": "#FF817B",
+  "seedHct": {
+    "hue": 22.04,
+    "chroma": 55.01,
+    "tone": 68.31
+  },
+  "light": {
+    "destructive": "#BE0034",
+    "onDestructive": "#FFFFFF",
+    "warning": "#8A5100",
+    "onWarning": "#FFFFFF",
+    "warningContainer": "#FFDCBD",
+    "onWarningContainer": "#2C1600",
+    "success": "#1A6C31",
+    "onSuccess": "#FFFFFF",
+    "successContainer": "#A3F5AA",
+    "onSuccessContainer": "#002108",
+    "info": "#215FA6",
+    "onInfo": "#FFFFFF",
+    "infoContainer": "#D5E3FF",
+    "onInfoContainer": "#001C3B"
+  },
+  "dark": {
+    "destructive": "#FF5165",
+    "onDestructive": "#40000B",
+    "warning": "#FFB86E",
+    "onWarning": "#492900",
+    "warningContainer": "#693C00",
+    "onWarningContainer": "#FFDCBD",
+    "success": "#88D990",
+    "onSuccess": "#003913",
+    "successContainer": "#00531F",
+    "onSuccessContainer": "#A3F5AA",
+    "info": "#A6C8FF",
+    "onInfo": "#003060",
+    "infoContainer": "#004787",
+    "onInfoContainer": "#D5E3FF"
+  }
+}

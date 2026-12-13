@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_amoled_description">Reines Schwarz als Hintergrund, wenn das Design dunkel ist</string>
     <string name="settings_accessibility_section">Barrierefreiheit</string>
     <string name="settings_reduce_motion_title">Bewegung reduzieren</string>
     <string name="settings_reduce_motion_description">Schränkt Animationen und Übergänge in der App ein</string>

@@ -98,9 +98,11 @@ class BrandScreenshotsTest {
 
     @Test
     fun captureBrandReviewScreens() {
-        for (mode in listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.AMOLED)) {
-            val tag = mode.name.lowercase()
-            runBlocking { container.appearanceStore.setThemeMode(mode) }
+        for ((tag, mode, amoled) in Variants) {
+            runBlocking {
+                container.appearanceStore.setThemeMode(mode)
+                container.appearanceStore.setAmoledEnabled(amoled)
+            }
             settle()
             capture("01-library-$tag")
 
@@ -148,13 +150,30 @@ class BrandScreenshotsTest {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             runBlocking { container.appearanceStore.setUseDynamicColor(true) }
-            for (mode in listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.AMOLED)) {
-                runBlocking { container.appearanceStore.setThemeMode(mode) }
+            for ((tag, mode, amoled) in Variants) {
+                runBlocking {
+                    container.appearanceStore.setThemeMode(mode)
+                    container.appearanceStore.setAmoledEnabled(amoled)
+                }
                 settle()
-                capture("09-material-you-library-${mode.name.lowercase()}")
+                capture("09-material-you-library-$tag")
+                openDrawer()
+                composeRule.onNodeWithText(string(R.string.drawer_settings)).performClick()
+                settle()
+                capture("10-material-you-settings-$tag")
+                pressBack()
+                settle()
             }
             runBlocking { container.appearanceStore.setUseDynamicColor(false) }
         }
+    }
+
+    private companion object {
+        val Variants = listOf(
+            Triple("light", ThemeMode.LIGHT, false),
+            Triple("dark", ThemeMode.DARK, false),
+            Triple("amoled", ThemeMode.DARK, true),
+        )
     }
 
     private fun openDrawer() {

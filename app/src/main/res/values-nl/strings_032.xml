@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_amoled_description">Puur zwarte achtergrond als het thema donker is</string>
     <string name="settings_accessibility_section">Toegankelijkheid</string>
     <string name="settings_reduce_motion_title">Beweging verminderen</string>
     <string name="settings_reduce_motion_description">Beperkt animaties en overgangen in de app</string>

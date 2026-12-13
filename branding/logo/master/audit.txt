@@ -1,7 +1,7 @@
 
 === folio-mark-layered.svg  (970 bytes)
 viewBox 0 0 512 512 · aspect 1.0 (square)
-colours 3: #27f5cc #a6ffe4 #00382c · gradients 0 · anchors 42
+colours 3: #ff817b #ffd0cc #491a19 · gradients 0 · anchors 42
 margins L84.0 R84.0 T41.0 B41.0 · bbox fill 0.564
 ✔ no issues found
 production-readiness score: 100/100 (heuristic)

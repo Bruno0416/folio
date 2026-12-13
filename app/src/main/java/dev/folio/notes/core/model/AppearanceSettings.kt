@@ -4,9 +4,6 @@ enum class ThemeMode {
     SYSTEM,
     LIGHT,
     DARK,
-
-    /** Dark theme whose primary backgrounds are true black for OLED displays. */
-    AMOLED,
 }
 
 enum class LibraryLayoutMode {
@@ -34,6 +31,11 @@ data class AppearanceSettings(
      * theme is the first impression; an explicit earlier choice is kept.
      */
     val useDynamicColor: Boolean = false,
+    /**
+     * True black backgrounds whenever the effective theme is dark. Independent of [themeMode]: it
+     * is kept while the app is light and applies as soon as the theme resolves to dark.
+     */
+    val amoledEnabled: Boolean = false,
     val layoutMode: LibraryLayoutMode = LibraryLayoutMode.GRID,
     val density: ContentDensity = ContentDensity.COMFORTABLE,
     val editorTextSize: EditorTextSize = EditorTextSize.NORMAL,

@@ -1,7 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-labelledby="t">
   <title id="t">Folio app icon, unmasked</title>
-  <rect id="background" width="100%" height="100%" fill="#27F5CC"/>
+  <rect id="background" width="100%" height="100%" fill="#FFFAF9"/>
   <g id="folio-mark" transform="translate(24.88 24.656) scale(0.112)">
-    <path id="document" fill="#00382C" fill-rule="evenodd" d="M168 41H246Q276 41 297.21 62.21L406.79 171.79Q428 193 428 223V411C428 448 405 471 368 471H144C107 471 84 448 84 411V125C84 73 116 41 168 41ZM269 90V149A51 51 0 0 0 320 200H390A7 7 0 0 0 390 186H320A37 37 0 0 1 283 149V90A7 7 0 0 0 269 90ZM164 262H348A16 16 0 0 1 348 294H164A16 16 0 0 1 164 262ZM164 322H348A16 16 0 0 1 348 354H164A16 16 0 0 1 164 322ZM164 382H276A16 16 0 0 1 276 414H164A16 16 0 0 1 164 382Z"/>
+    <path id="document" fill="#FF817B" fill-rule="evenodd" d="M168 41H246Q276 41 297.21 62.21L406.79 171.79Q428 193 428 223V411C428 448 405 471 368 471H144C107 471 84 448 84 411V125C84 73 116 41 168 41ZM269 90V149A51 51 0 0 0 320 200H390A7 7 0 0 0 390 186H320A37 37 0 0 1 283 149V90A7 7 0 0 0 269 90Z"/>
+    <path id="fold" fill="#FFD0CC" d="M283 50.97V149A37 37 0 0 0 320 186H418.03Q413.46 178.46 406.79 171.79L297.21 62.21Q290.54 55.54 283 50.97Z"/>
+    <g id="lines" fill="#491A19">
+      <path id="line-top" d="M164 262H348A16 16 0 0 1 348 294H164A16 16 0 0 1 164 262Z"/>
+      <path id="line-middle" d="M164 322H348A16 16 0 0 1 348 354H164A16 16 0 0 1 164 322Z"/>
+      <path id="line-bottom" d="M164 382H276A16 16 0 0 1 276 414H164A16 16 0 0 1 164 382Z"/>
+    </g>
   </g>
 </svg>

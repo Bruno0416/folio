@@ -51,6 +51,7 @@ interface AppearanceStore {
     suspend fun setFont(font: AppFont)
     suspend fun setThemeMode(mode: ThemeMode)
     suspend fun setUseDynamicColor(enabled: Boolean)
+    suspend fun setAmoledEnabled(enabled: Boolean)
     suspend fun setLayoutMode(mode: LibraryLayoutMode)
     suspend fun setDensity(density: ContentDensity)
     suspend fun setEditorTextSize(size: EditorTextSize)

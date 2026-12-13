@@ -59,6 +59,8 @@ class DataStoreAppearanceStoreTest {
         val defaults = AppearanceSettings()
         assertEquals(ThemeMode.SYSTEM, defaults.themeMode)
         assertFalse(defaults.useDynamicColor)
+        assertFalse(defaults.amoledEnabled)
+        assertEquals(listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK), ThemeMode.entries)
     }
 
     @Test
@@ -67,7 +69,7 @@ class DataStoreAppearanceStoreTest {
         val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file })
         // Folio 0.3.3 preferences: Material You turned off explicitly, Rose palette, AMOLED.
         dataStore.edit { prefs ->
-            prefs[stringPreferencesKey("theme_mode")] = ThemeMode.AMOLED.name
+            prefs[stringPreferencesKey("theme_mode")] = "AMOLED"
             prefs[booleanPreferencesKey("use_dynamic_color")] = false
             prefs[stringPreferencesKey("manual_palette")] = "ROSE"
             prefs[stringPreferencesKey("font")] = AppFont.SYSTEM.name
@@ -78,7 +80,8 @@ class DataStoreAppearanceStoreTest {
         withTimeout(5_000L) { store.isLoaded.first { it } }
 
         val migrated = store.settings.value
-        assertEquals(ThemeMode.AMOLED, migrated.themeMode)
+        assertEquals(ThemeMode.DARK, migrated.themeMode)
+        assertTrue(migrated.amoledEnabled)
         assertFalse(migrated.useDynamicColor)
         assertEquals(AppFont.SYSTEM, migrated.font)
         assertEquals(ContentDensity.COMPACT, migrated.density)
@@ -88,8 +91,71 @@ class DataStoreAppearanceStoreTest {
         store.setLayoutMode(LibraryLayoutMode.LIST)
         val stored = dataStore.data.first()
         assertNull(stored[stringPreferencesKey("manual_palette")])
-        assertEquals(ThemeMode.AMOLED.name, stored[stringPreferencesKey("theme_mode")])
+        assertEquals(ThemeMode.DARK.name, stored[stringPreferencesKey("theme_mode")])
+        assertEquals(true, stored[booleanPreferencesKey("amoled_enabled")])
         assertEquals(false, stored[booleanPreferencesKey("use_dynamic_color")])
+
+        // Idempotent: another write and a restart read the same migrated values.
+        store.setLayoutMode(LibraryLayoutMode.GRID)
+        val restarted = DataStoreAppearanceStore(dataStore = dataStore, scope = backgroundScope)
+        withTimeout(5_000L) { restarted.isLoaded.first { it } }
+        assertEquals(ThemeMode.DARK, restarted.settings.value.themeMode)
+        assertTrue(restarted.settings.value.amoledEnabled)
+        assertEquals(AppFont.SYSTEM, restarted.settings.value.font)
+    }
+
+    @Test
+    fun legacyAmoledThemeWithMaterialYouKeepsBoth() = runTest(UnconfinedTestDispatcher()) {
+        val file = File(tempFolder.newFolder(), "appearance_legacy_amoled_dynamic.preferences_pb")
+        val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file })
+        dataStore.edit { prefs ->
+            prefs[stringPreferencesKey("theme_mode")] = "AMOLED"
+            prefs[booleanPreferencesKey("use_dynamic_color")] = true
+            prefs[stringPreferencesKey("manual_palette")] = "AMBER"
+        }
+        val store = DataStoreAppearanceStore(dataStore = dataStore, scope = backgroundScope)
+        withTimeout(5_000L) { store.isLoaded.first { it } }
+        store.setThemeMode(ThemeMode.LIGHT)
+
+        // The user's later choice of Light wins; the AMOLED switch stays on for the next dark theme.
+        val stored = dataStore.data.first()
+        assertEquals(ThemeMode.LIGHT.name, stored[stringPreferencesKey("theme_mode")])
+        assertEquals(true, stored[booleanPreferencesKey("amoled_enabled")])
+        assertEquals(AppearanceSettings(themeMode = ThemeMode.LIGHT, useDynamicColor = true, amoledEnabled = true), store.settings.value)
+    }
+
+    @Test
+    fun amoledSwitchPersistsIndependentlyOfThemeAndMaterialYou() = runTest(UnconfinedTestDispatcher()) {
+        val file = File(tempFolder.newFolder(), "appearance_amoled.preferences_pb")
+        val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file })
+        val store = DataStoreAppearanceStore(dataStore = dataStore, scope = backgroundScope)
+        withTimeout(5_000L) { store.isLoaded.first { it } }
+
+        store.setThemeMode(ThemeMode.LIGHT)
+        store.setAmoledEnabled(true)
+        store.setThemeMode(ThemeMode.SYSTEM)
+        store.setUseDynamicColor(true)
+        store.setUseDynamicColor(false)
+        store.setThemeMode(ThemeMode.DARK)
+        val restarted = DataStoreAppearanceStore(dataStore = dataStore, scope = backgroundScope)
+        withTimeout(5_000L) { restarted.isLoaded.first { it } }
+        assertTrue(restarted.settings.value.amoledEnabled)
+        assertEquals(ThemeMode.DARK, restarted.settings.value.themeMode)
+
+        store.setAmoledEnabled(false)
+        assertFalse(store.settings.value.amoledEnabled)
+        assertEquals(ThemeMode.DARK, store.settings.value.themeMode)
+    }
+
+    @Test
+    fun unknownThemeValueFallsBackToSystem() = runTest(UnconfinedTestDispatcher()) {
+        val file = File(tempFolder.newFolder(), "appearance_unknown_theme.preferences_pb")
+        val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file })
+        dataStore.edit { prefs -> prefs[stringPreferencesKey("theme_mode")] = "SEPIA" }
+        val store = DataStoreAppearanceStore(dataStore = dataStore, scope = backgroundScope)
+        withTimeout(5_000L) { store.isLoaded.first { it } }
+        assertNull(store.loadError.value)
+        assertEquals(AppearanceSettings(), store.settings.value)
     }
 
     @Test
@@ -129,17 +195,20 @@ class DataStoreAppearanceStoreTest {
         assertFalse(store.settings.value.reduceMotion)
         assertTrue(store.settings.value.hapticsEnabled)
 
-        store.setThemeMode(ThemeMode.AMOLED)
+        store.setThemeMode(ThemeMode.DARK)
+        store.setAmoledEnabled(true)
         store.setReduceMotion(true)
         store.setHapticsEnabled(false)
         val restarted = DataStoreAppearanceStore(dataStore = dataStore, scope = backgroundScope)
         withTimeout(5_000L) { restarted.isLoaded.first { it } }
-        assertEquals(ThemeMode.AMOLED, restarted.settings.value.themeMode)
+        assertEquals(ThemeMode.DARK, restarted.settings.value.themeMode)
+        assertTrue(restarted.settings.value.amoledEnabled)
         assertTrue(restarted.settings.value.reduceMotion)
         assertFalse(restarted.settings.value.hapticsEnabled)
 
         store.resetAppearance()
         assertEquals(ThemeMode.SYSTEM, store.settings.value.themeMode)
+        assertFalse(store.settings.value.amoledEnabled)
         assertTrue(store.settings.value.reduceMotion)
         assertFalse(store.settings.value.hapticsEnabled)
     }
@@ -160,6 +229,7 @@ class DataStoreAppearanceStoreTest {
         store.setFont(AppFont.SYSTEM)
         store.setThemeMode(ThemeMode.DARK)
         store.setUseDynamicColor(true)
+        store.setAmoledEnabled(true)
         store.setLayoutMode(LibraryLayoutMode.LIST)
         store.setDensity(ContentDensity.COMPACT)
         store.setEditorTextSize(EditorTextSize.LARGE)
@@ -168,6 +238,7 @@ class DataStoreAppearanceStoreTest {
             font = AppFont.SYSTEM,
             themeMode = ThemeMode.DARK,
             useDynamicColor = true,
+            amoledEnabled = true,
             layoutMode = LibraryLayoutMode.LIST,
             density = ContentDensity.COMPACT,
             editorTextSize = EditorTextSize.LARGE,

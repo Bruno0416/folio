@@ -15,6 +15,7 @@ internal object AppIcons {
     val TrashRegular get() = FluentIcons.Regular.Delete
     val Theme get() = FluentIcons.Filled.DarkTheme
     val Palette get() = FluentIcons.Filled.Color
+    val Amoled get() = FluentIcons.Filled.WeatherMoon
     val OpenChoice get() = FluentIcons.Filled.ChevronRight
     val PinInactive get() = FluentIcons.Regular.Pin
     val ReminderInactive get() = FluentIcons.Regular.Alert

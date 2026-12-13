@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build/brand/app-icon"
 FG = (ROOT / "branding/app-icon/foreground/ic_launcher_foreground.svg").read_text()
 MONO = (ROOT / "branding/app-icon/monochrome/ic_launcher_monochrome.svg").read_text()
-SEED, DEEP = "#27F5CC", "#00382C"
+BG = "#FFFAF9"  # launcher tile; the coral mark carries the colour
 
 
 def inner(svg: str) -> str:
@@ -54,19 +54,33 @@ def render(svg: str, path: Path, size: int) -> None:
     subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), str(src), "-o", str(path)], check=True)
 
 
+def on_wallpaper(mask: str, fg: str, wall: str, glow: str) -> str:
+    """The masked icon centred on a wallpaper-like gradient, as on a home screen."""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs>'
+            f'<linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{wall}"/>'
+            f'<stop offset="1" stop-color="{glow}"/></linearGradient>'
+            f'<clipPath id="m">{mask}</clipPath></defs><rect width="160" height="160" fill="url(#w)"/>'
+            f'<g transform="translate(44 44)"><g clip-path="url(#m)" transform="translate(-18 -18)">'
+            f'<rect width="108" height="108" fill="{BG}"/>{fg}</g></g></svg>')
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     fg = inner(FG)
     for name, mask in MASKS.items():
-        render(icon(mask, fg, SEED), OUT / f"mask-{name}.png", 432)
+        render(icon(mask, fg, BG), OUT / f"mask-{name}.png", 432)
+    # The same masks on light and dark wallpapers (the icon is 72 of 160 units).
+    for name, mask in MASKS.items():
+        render(on_wallpaper(mask, fg, "#F3D9D4", "#E9E4EC"), OUT / f"wallpaper-light-{name}.png", 432)
+        render(on_wallpaper(mask, fg, "#1B1416", "#0E1620"), OUT / f"wallpaper-dark-{name}.png", 432)
     # Themed icon: the launcher tints the monochrome layer over a tonal background.
-    themed_fg = inner(MONO).replace("#000000", "#C9E9E2")
-    render(icon(MASKS["circle"], themed_fg, "#2F4C47"), OUT / "themed-dark.png", 432)
-    render(icon(MASKS["circle"], inner(MONO).replace("#000000", "#2F4C47"), "#C9E9E2"), OUT / "themed-light.png", 432)
+    themed_fg = inner(MONO).replace("#000000", "#FFDAD7")
+    render(icon(MASKS["circle"], themed_fg, "#5A3A38"), OUT / "themed-dark.png", 432)
+    render(icon(MASKS["circle"], inner(MONO).replace("#000000", "#5A3A38"), "#FFDAD7"), OUT / "themed-light.png", 432)
     for size in (16, 24, 32, 48, 64, 96, 128, 192, 256, 512, 1024):
-        render(icon(MASKS["circle"], fg, SEED), OUT / f"icon-circle-{size}.png", size)
+        render(icon(MASKS["circle"], fg, BG), OUT / f"icon-circle-{size}.png", size)
     # Unmasked square artwork for stores and legacy contexts.
-    full = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72"><rect width="108" height="108" fill="{SEED}"/>{fg}</svg>'
+    full = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72"><rect width="108" height="108" fill="{BG}"/>{fg}</svg>'
     render(full, OUT / "legacy-square-512.png", 512)
     for p in OUT.glob("*.svg"):
         p.unlink()

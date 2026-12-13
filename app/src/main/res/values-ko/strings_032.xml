@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_amoled_description">어두운 테마일 때 완전한 검은색 배경 사용</string>
     <string name="settings_accessibility_section">접근성</string>
     <string name="settings_reduce_motion_title">동작 줄이기</string>
     <string name="settings_reduce_motion_description">앱의 애니메이션과 화면 전환을 줄입니다</string>

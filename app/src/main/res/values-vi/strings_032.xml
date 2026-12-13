@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_amoled_description">Nền đen tuyệt đối khi giao diện tối</string>
     <string name="settings_accessibility_section">Trợ năng</string>
     <string name="settings_reduce_motion_title">Giảm chuyển động</string>
     <string name="settings_reduce_motion_description">Hạn chế hiệu ứng động và chuyển cảnh trong ứng dụng</string>

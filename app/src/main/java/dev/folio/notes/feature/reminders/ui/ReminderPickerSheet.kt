@@ -1,5 +1,6 @@
 package dev.folio.notes.feature.reminders.ui
 
+import dev.folio.notes.design.LocalFolioSemanticColors
 import dev.folio.notes.design.ReducedMaterialMotionInside
 import dev.folio.notes.design.InstantMaterialMotionWhenReduced
 import dev.folio.notes.design.FolioAlertDialog
@@ -654,7 +655,13 @@ private fun ReminderTile(label: String, value: String, error: Boolean, modifier:
 
 @Composable
 private fun ReminderPanel(title: String, message: String, advanceWarning: Boolean = false, actions: @Composable () -> Unit = {}) {
-    Surface(shape = RoundedCornerShape(16.dp), color = if (advanceWarning) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.errorContainer) {
+    // A preventive notice uses the amber warning colour; a reminder that cannot fire uses error.
+    val semantic = LocalFolioSemanticColors.current
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = if (advanceWarning) semantic.warningContainer else MaterialTheme.colorScheme.errorContainer,
+        contentColor = if (advanceWarning) semantic.onWarningContainer else MaterialTheme.colorScheme.onErrorContainer,
+    ) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(AppIcons.Warning, null, Modifier.size(20.dp))

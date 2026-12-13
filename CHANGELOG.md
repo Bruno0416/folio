@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 — Final visual identity (review)
+
+- Folio's official colour is now **Folio Coral `#FF817B`**. The logo keeps its approved geometry and is recoloured: coral page, light coral fold, deep coral lines, on a warm off-white launcher tile.
+- The official theme is rebuilt from the coral seed with every Material 3 role, including fixed roles, for light and dark. Surfaces are near-neutral warm greys and warm graphites; cards stay subtle.
+- Errors and destructive actions use a crimson clearly separate from the brand coral. Warnings use amber; success and information colours are defined for future use.
+- **AMOLED is now its own switch** under Appearance. The Theme choice offers System, Light and Dark only. AMOLED is kept while the app is light and applies whenever the theme resolves to dark, with Folio's colours or Material You.
+- Upgrades keep every preference: a 0.3.x AMOLED theme becomes Dark with the AMOLED switch on; an old manual palette shows Folio Coral.
+
 ## 0.4.0 — Brand identity round 1 (proposal, pending approval)
 
 - Folio has an official aqua theme built from the brand colour `#27F5CC`, with complete light, dark and AMOLED colour roles.

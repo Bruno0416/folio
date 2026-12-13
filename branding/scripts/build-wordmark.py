@@ -74,8 +74,8 @@ out = BRAND / "wordmark"
 out.mkdir(parents=True, exist_ok=True)
 (out / "folio-wordmark.svg").write_text(
     f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{xmin:.1f} {-cap - 0.25*cap:.1f} {W:.1f} {cap*1.5 + max(0, ymax):.1f}" role="img" aria-labelledby="t">\n'
-    f'  <title id="t">Folio wordmark</title>\n  <path id="wordmark" fill="#171D1B" d="{word}"/>\n</svg>\n')
+    f'  <title id="t">Folio wordmark</title>\n  <path id="wordmark" fill="#1F1A1A" d="{word}"/>\n</svg>\n')
 for kind in ("horizontal", "stacked"):
-    (out / f"folio-lockup-{kind}-light.svg").write_text(lockup(kind, "#171D1B", "#006B58"))
-    (out / f"folio-lockup-{kind}-dark.svg").write_text(lockup(kind, "#DEE4E0", "#27F5CC"))
+    (out / f"folio-lockup-{kind}-light.svg").write_text(lockup(kind, "#1F1A1A", "#A33B39"))
+    (out / f"folio-lockup-{kind}-dark.svg").write_text(lockup(kind, "#EBE0DF", "#FF817B"))
 print("ok", W, cap)

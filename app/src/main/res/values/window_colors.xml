@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Starting-window colours match the official Folio light, dark and AMOLED backgrounds. -->
-    <color name="folio_window_light">#FFF5FBF7</color>
-    <color name="folio_window_dark">#FF0F1513</color>
+    <color name="folio_window_light">#FFFFF8F7</color>
+    <color name="folio_window_dark">#FF171212</color>
     <color name="folio_window_amoled">#FF000000</color>
 </resources>

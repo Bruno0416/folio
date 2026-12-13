@@ -10,7 +10,7 @@ Select a few lines and tap the checkbox tool to make a checklist. Enter continue
 
 Use the bell in the editor to schedule a reminder and optionally receive an earlier alert. Android may delay delivery to save battery. On a new installation running Android 13 or later, Folio asks for notification permission once. You can keep writing and save local reminders if you decline. Open the reminder settings to enable delivery later.
 
-Follow your device's light or dark mode in Folio's own aqua theme, or switch on Material You to use Android's system colors on Android 12 and later. Under Appearance, you can also choose the Android system typeface or a true black AMOLED theme. Settings › Accessibility lets you reduce motion and turn haptic feedback off. Settings › Language offers 20 languages, or follows your device.
+Follow your device's light or dark mode in Folio's own coral theme, or switch on Material You to use Android's system colors on Android 12 and later. Under Appearance, a separate AMOLED switch gives dark mode true black backgrounds, and you can choose the Android system typeface. Settings › Accessibility lets you reduce motion and turn haptic feedback off. Settings › Language offers 20 languages, or follows your device.
 
 ## Locked notes
 

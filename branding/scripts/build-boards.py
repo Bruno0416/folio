@@ -16,7 +16,7 @@ B = ROOT / "branding"
 OUT, ICONS, SCREENS = (Path(a) for a in sys.argv[1:4])
 OUT.mkdir(parents=True, exist_ok=True)
 FONT = "Inter, sans-serif"
-INK, MUTED, PAPER, DARK = "#171D1B", "#3D4945", "#F5FBF7", "#0F1513"
+INK, MUTED, PAPER, DARK = "#1F1A1A", "#534342", "#FFFAF9", "#151113"
 
 
 def body(svg_file: Path) -> tuple[str, str]:
@@ -69,25 +69,25 @@ L = B / "logo"
 p = []
 p.append(rect(0, 0, 1200, 1000, DARK))
 p.append(place(L / "color/folio-mark-color.svg", 300, 140, 600, 600))
-p.append(text(600, 860, "Folio", 92, "#DEE4E0", 600, "middle", -1.5))
-p.append(text(1290, 140, "FOLIO · VISUAL IDENTITY · ROUND 1", 22, MUTED, 600, spacing=3))
+p.append(text(600, 860, "Folio", 92, "#EBE0DF", 600, "middle", -1.5))
+p.append(text(1290, 140, "FOLIO · VISUAL IDENTITY · CORAL", 22, MUTED, 600, spacing=3))
 p.append(text(1290, 200, "A page that turns over, softly.", 48, INK, 600))
 p.append(text(1290, 250, "The All Notes document, rebuilt as Folio’s own mark: one silhouette,", 24, MUTED))
 p.append(text(1290, 284, "a fine curved crease and three lines written long, long, short.", 24, MUTED))
 p.append(place(B / "wordmark/folio-lockup-horizontal-light.svg", 1270, 340, 560, 210))
-tiles = [("light/folio-mark-light.svg", PAPER, "On light", "#006B58"), ("dark/folio-mark-dark.svg", DARK, "On dark", "#27F5CC"),
-         ("monochrome/folio-mark-black.svg", "#FFFFFF", "Monochrome", "#000000"), ("inverse/folio-mark-white.svg", "#00382C", "Inverse", "#FFFFFF")]
+tiles = [("light/folio-mark-light.svg", PAPER, "On light", "#A33B39"), ("dark/folio-mark-dark.svg", DARK, "On dark", "#FF817B"),
+         ("monochrome/folio-mark-black.svg", "#FFFFFF", "Monochrome", "#000000"), ("inverse/folio-mark-white.svg", "#491A19", "Inverse", "#FFFFFF")]
 for i, (f, bg, label, hx) in enumerate(tiles):
     x = 1290 + i * 270
-    p.append(rect(x, 600, 240, 260, bg, 28, "#DEE4E0" if bg in (PAPER, "#FFFFFF") else None))
+    p.append(rect(x, 600, 240, 260, bg, 28, "#EBE0DF" if bg in (PAPER, "#FFFFFF") else None))
     p.append(place(L / f, x + 40, 620, 160, 160))
     p.append(text(x + 120, 830, label, 20, on_text(bg), 500, "middle"))
     p.append(text(x + 120, 900, hx, 18, MUTED, 400, "middle"))
 # Colour band
 p.append(rect(0, 1000, 2400, 600, "#FFFFFF"))
-p.append(rect(80, 1080, 420, 420, "#27F5CC", 40))
-p.append(text(110, 1420, "Brand seed", 26, "#00382C", 600))
-p.append(text(110, 1462, "#27F5CC · RGB 39 245 204", 22, "#00382C"))
+p.append(rect(80, 1080, 420, 420, "#FF817B", 40))
+p.append(text(110, 1420, "Folio Coral", 26, "#491A19", 600))
+p.append(text(110, 1462, "#FF817B · RGB 255 129 123", 22, "#491A19"))
 tones = ["10", "20", "30", "40", "50", "60", "70", "80", "87", "90", "95", "98"]
 for i, t in enumerate(tones):
     hx = palette["primary"]["tones"][t]
@@ -95,7 +95,7 @@ for i, t in enumerate(tones):
     p.append(rect(x, 1080, 110, 300, hx, 18))
     p.append(text(x + 55, 1350, f"T{t}", 18, on_text(hx), 600, "middle"))
     p.append(text(x + 55, 1414, hx, 15, MUTED, 400, "middle"))
-p.append(text(560, 1470, "Primary tonal palette · HCT hue 176.5, chroma 60", 20, MUTED))
+p.append(text(560, 1470, "Primary tonal palette · HCT hue 22, chroma 55", 20, MUTED))
 icon = ICONS / "mask-squircle.png"
 p.append(image(icon, 2000, 1090, 300, 300))
 p.append(text(2150, 1440, "Launcher icon", 20, MUTED, 500, "middle"))
@@ -105,9 +105,9 @@ render("brand-board", 2400, 1600, p)
 p = []
 p.append(rect(0, 0, 900, 1500, DARK))
 p.append(image(ICONS / "mask-circle.png", 150, 260, 600, 600))
-p.append(text(450, 980, "Adaptive icon", 36, "#DEE4E0", 600, "middle"))
-p.append(text(450, 1030, "Seed #27F5CC · mark #00382C · contrast 9.4:1", 22, "#BCCAC3", 400, "middle"))
-p.append(text(450, 1070, "Mark inside R28 dp of the R33 dp safe zone", 22, "#BCCAC3", 400, "middle"))
+p.append(text(450, 980, "Adaptive icon", 36, "#EBE0DF", 600, "middle"))
+p.append(text(450, 1030, "Coral #FF817B · fold #FFD0CC · lines #491A19 on #FFFAF9", 22, "#D8C2C0", 400, "middle"))
+p.append(text(450, 1070, "Mark inside R28 dp of the R33 dp safe zone", 22, "#D8C2C0", 400, "middle"))
 p.append(text(990, 130, "Masks", 30, INK, 600))
 for i, m in enumerate(("circle", "rounded-square", "squircle", "teardrop")):
     x = 990 + i * 340
@@ -136,17 +136,17 @@ roles = ["primary", "onPrimary", "primaryContainer", "onPrimaryContainer", "seco
          "outlineVariant", "error", "errorContainer", "inverseSurface"]
 p = []
 p.append(text(80, 110, "Folio official theme", 48, INK, 600))
-p.append(text(80, 160, "Material Color Utilities · Tonal Spot mapping · seed #27F5CC kept as light primaryContainer and dark primary", 24, MUTED))
+p.append(text(80, 160, "Material Color Utilities · Tonal Spot mapping · Folio Coral #FF817B kept as light primaryContainer and dark primary", 24, MUTED))
 for c, (mode, bg) in enumerate((("light", "#FFFFFF"), ("dark", DARK), ("amoled", "#000000"))):
     x0 = 80 + c * 760
     r = schemes[mode]
-    p.append(rect(x0, 210, 720, 1060, bg, 32, "#DEE4E0"))
+    p.append(rect(x0, 210, 720, 1060, bg, 32, "#EBE0DF"))
     p.append(text(x0 + 36, 270, mode.upper(), 26, on_text(bg), 700, spacing=3))
     for i, role in enumerate(roles):
         col, row = i % 2, i // 2
         x, y = x0 + 36 + col * 330, 300 + row * 96
         hx = r[role]
-        p.append(rect(x, y, 312, 80, hx, 16, "#3D4945" if hx in ("#000000", bg) else None))
+        p.append(rect(x, y, 312, 80, hx, 16, "#534342" if hx in ("#000000", bg) else None))
         p.append(text(x + 18, y + 34, role, 19, on_text(hx), 600))
         p.append(text(x + 18, y + 62, hx, 17, on_text(hx), 400))
 p.append(text(80, 1350, "Tonal palettes", 30, INK, 600))
@@ -158,7 +158,7 @@ for j, (k, label) in enumerate(names):
     for i, t in enumerate(ptones):
         hx = palette[k]["tones"][t]
         x = 330 + i * 145
-        p.append(rect(x, y, 137, 78, hx, 12, "#DEE4E0" if t == "100" else None))
+        p.append(rect(x, y, 137, 78, hx, 12, "#EBE0DF" if t == "100" else None))
         p.append(text(x + 12, y + 30, f"T{t}", 16, on_text(hx), 600))
         p.append(text(x + 12, y + 58, hx, 15, on_text(hx)))
 render("theme-board", 2400, 1900, p)

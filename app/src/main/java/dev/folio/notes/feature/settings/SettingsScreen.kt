@@ -161,7 +161,6 @@ fun SettingsScreen(
                         R.string.settings_theme_system,
                         R.string.settings_theme_light,
                         R.string.settings_theme_dark,
-                        R.string.settings_theme_amoled,
                     ),
                     position = GroupPosition.First,
                     onSelect = { scope.launch { appearanceStore.setThemeMode(it) } },
@@ -181,6 +180,16 @@ fun SettingsScreen(
                     enabled = dynamicSupported,
                     checked = dynamicActive,
                     onClick = { scope.launch { appearanceStore.setUseDynamicColor(!dynamicActive) } },
+                )
+                // Independent of the theme choice: kept while the app is light and applied whenever
+                // the effective theme is dark.
+                SettingsListItem(
+                    title = stringResource(R.string.settings_theme_amoled),
+                    supporting = stringResource(R.string.settings_amoled_description),
+                    icon = AppIcons.Amoled,
+                    position = GroupPosition.Middle,
+                    checked = settings.amoledEnabled,
+                    onClick = { scope.launch { appearanceStore.setAmoledEnabled(!settings.amoledEnabled) } },
                 )
                 PreferenceChoice(
                     title = stringResource(R.string.settings_font),

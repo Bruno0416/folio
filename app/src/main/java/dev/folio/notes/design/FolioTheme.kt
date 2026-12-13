@@ -159,10 +159,27 @@ fun isDarkThemeFor(themeMode: ThemeMode, systemInDarkTheme: Boolean): Boolean =
     when (themeMode) {
         ThemeMode.SYSTEM -> systemInDarkTheme
         ThemeMode.LIGHT -> false
-        ThemeMode.DARK, ThemeMode.AMOLED -> true
+        ThemeMode.DARK -> true
     }
 
 fun supportsDynamicColor(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+/** AMOLED is a separate switch that only takes effect when the effective theme is dark. */
+fun isAmoledActive(settings: AppearanceSettings, darkTheme: Boolean): Boolean =
+    darkTheme && settings.amoledEnabled
+
+/**
+ * Final scheme: the device's dynamic scheme when Material You is on and available, Folio Coral
+ * otherwise, then AMOLED applied to the dark result. A dynamic scheme is never re-seeded.
+ */
+fun folioColorScheme(
+    settings: AppearanceSettings,
+    darkTheme: Boolean,
+    dynamicScheme: ColorScheme?,
+): ColorScheme {
+    val base = dynamicScheme ?: FolioBrandColors.colorScheme(darkTheme)
+    return if (isAmoledActive(settings, darkTheme)) base.toAmoled() else base
+}
 
 @Composable
 fun resolveFolioColorScheme(
@@ -170,12 +187,12 @@ fun resolveFolioColorScheme(
     darkTheme: Boolean,
 ): ColorScheme {
     val context = LocalContext.current
-    val scheme = if (settings.useDynamicColor && supportsDynamicColor()) {
+    val dynamic = if (settings.useDynamicColor && supportsDynamicColor()) {
         if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else {
-        FolioBrandColors.colorScheme(darkTheme)
+        null
     }
-    return if (settings.themeMode == ThemeMode.AMOLED) scheme.toAmoled() else scheme
+    return folioColorScheme(settings, darkTheme, dynamic)
 }
 
 /** True black used by AMOLED backgrounds. */
@@ -222,6 +239,7 @@ fun FolioTheme(
         LocalReducedMotion provides motionMode.reduced,
         LocalFolioHaptics provides haptics,
         LocalHapticFeedback provides gatedHaptics,
+        LocalFolioSemanticColors provides FolioSemanticPalette.forScheme(colorScheme, darkTheme),
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,

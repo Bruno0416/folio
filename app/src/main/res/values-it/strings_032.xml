@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_amoled_description">Sfondo nero puro quando il tema è scuro</string>
     <string name="settings_accessibility_section">Accessibilità</string>
     <string name="settings_reduce_motion_title">Riduci animazioni</string>
     <string name="settings_reduce_motion_description">Limita animazioni e transizioni nell\'app</string>

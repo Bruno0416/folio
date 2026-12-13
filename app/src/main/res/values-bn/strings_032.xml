@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_amoled_description">থিম গাঢ় থাকলে সম্পূর্ণ কালো পটভূমি</string>
     <string name="settings_accessibility_section">অ্যাক্সেসিবিলিটি</string>
     <string name="settings_reduce_motion_title">গতি কমান</string>
     <string name="settings_reduce_motion_description">অ্যাপে অ্যানিমেশন ও ট্রানজিশন সীমিত করে</string>

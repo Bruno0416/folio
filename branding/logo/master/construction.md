@@ -23,7 +23,7 @@ Same body and fold geometry, channel width 22 since v8 (top cap y=87, right end 
 
 ## Files
 - folio-mark.svg: one colour, evenodd; ids `folio-mark > document` (the lines and the crease channel are holes).
-- folio-mark-layered.svg: `document` #27F5CC (silhouette with the crease channel hole), `fold` #A6FFE4 (flap region, overlays the document and shares its edge with the channel, so it attaches visually), `lines > line-top, line-middle, line-bottom` #00382C.
+- folio-mark-layered.svg: `document` #FF817B (Folio Coral) (silhouette with the crease channel hole), `fold` #FFD0CC (flap region, overlays the document and shares its edge with the channel, so it attaches visually), `lines > line-top, line-middle, line-bottom` #491A19 (dark coral).
 - folio-mark-small.svg: small cut (one-colour).
 - Iterations v1..v4 (detached leaf versions, rejected), v5 (fold continuous, channel 20, leg 140), v6 (channel 26, leg 152, fillet 30, channel radius 44), v7 (channel 18, small cut 26), v8 (final, by the creative director after owner feedback: channel 14, small cut 22; the layered fold region recomputed by exact quadratic splits of the fillets).
 

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_amoled_description">ダークテーマのときに純粋な黒の背景を使用</string>
     <string name="settings_accessibility_section">ユーザー補助</string>
     <string name="settings_reduce_motion_title">アニメーションを減らす</string>
     <string name="settings_reduce_motion_description">アプリ内のアニメーションと画面遷移を抑えます</string>
