@@ -7,6 +7,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.IntentFilter
 import androidx.core.content.ContextCompat
+import dev.folio.notes.R
+import dev.folio.notes.core.model.ThemeMode
+import androidx.compose.runtime.LaunchedEffect
+import android.os.Build
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.content.edit
 import androidx.fragment.app.FragmentActivity
@@ -107,6 +111,8 @@ class MainActivity : FragmentActivity() {
                     window.setBackgroundDrawable(background.toDrawable())
                     onDispose { }
                 }
+                val themeMode = appearanceSettings.themeMode
+                LaunchedEffect(themeMode) { StartingWindowTheme.apply(this@MainActivity, themeMode) }
                 Surface(modifier = Modifier.fillMaxSize()) {
                     FolioNavHost(
                         container = container,
@@ -144,5 +150,23 @@ internal object WindowBackgroundHint {
     fun write(context: Context, color: Int) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (read(context) != color) prefs.edit { putInt(KEY, color) }
+    }
+}
+
+/**
+ * Chooses the splash theme for the next cold start on Android 13 and later, so a dark or AMOLED
+ * choice in Folio does not start with the system's light splash. Following the system leaves the
+ * manifest theme, whose night variant already matches dark mode.
+ */
+internal object StartingWindowTheme {
+    fun apply(activity: android.app.Activity, mode: ThemeMode) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val theme = when (mode) {
+            ThemeMode.SYSTEM -> 0
+            ThemeMode.LIGHT -> R.style.Theme_Folio_Splash_Light
+            ThemeMode.DARK -> R.style.Theme_Folio_Splash_Dark
+            ThemeMode.AMOLED -> R.style.Theme_Folio_Splash_Amoled
+        }
+        activity.splashScreen.setSplashScreenTheme(theme)
     }
 }

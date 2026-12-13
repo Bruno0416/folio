@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Folio" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/folio_window_light</item>
+        <item name="android:windowSplashScreenBackground">@color/folio_window_light</item>
+    </style>
+
+    <!--
+        Splash themes selected with SplashScreen.setSplashScreenTheme on Android 13 and later, so the
+        next cold start matches the theme chosen in Folio rather than the system mode.
+    -->
+    <style name="Theme.Folio.Splash.Light" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/folio_window_light</item>
+        <item name="android:windowSplashScreenBackground">@color/folio_window_light</item>
+    </style>
+
+    <style name="Theme.Folio.Splash.Dark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/folio_window_dark</item>
+        <item name="android:windowSplashScreenBackground">@color/folio_window_dark</item>
+    </style>
+
+    <style name="Theme.Folio.Splash.Amoled" parent="Theme.Folio.Splash.Dark">
+        <item name="android:windowBackground">@color/folio_window_amoled</item>
+        <item name="android:windowSplashScreenBackground">@color/folio_window_amoled</item>
+    </style>
+</resources>
