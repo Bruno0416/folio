@@ -282,6 +282,7 @@ fun SettingsScreen(
                     options = listOf<String?>(null) + AppLocales.supported,
                     label = { tag -> if (tag == null) systemLabel else AppLocales.nativeName(tag) },
                     position = GroupPosition.Single,
+                    applyAfterClose = true,
                     onSelect = { tag -> activity?.let { AppLocales.apply(it, tag) } },
                 )
             }

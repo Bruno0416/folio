@@ -67,6 +67,7 @@ internal fun <T> PreferenceChoice(
     position: GroupPosition,
     enabled: Boolean = true,
     supportingFor: (T) -> String? = { null },
+    applyAfterClose: Boolean = false,
     onSelect: (T) -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
@@ -111,9 +112,14 @@ internal fun <T> PreferenceChoice(
                         supporting = supportingFor(option),
                         onSelect = {
                             haptics.selection(selected, option)
-                            if (option != selected) onSelect(option)
-                            // Close with the sheet's own exit motion before removing it.
-                            scope.launch { sheet.hide() }.invokeOnCompletion { open = false }
+                            val changed = option != selected
+                            if (changed && !applyAfterClose) onSelect(option)
+                            // Close with the sheet's own exit motion before removing it. Choices that
+                            // recreate the activity apply afterwards, so the sheet is not restored open.
+                            scope.launch { sheet.hide() }.invokeOnCompletion {
+                                open = false
+                                if (changed && applyAfterClose) onSelect(option)
+                            }
                         },
                     )
                 }
