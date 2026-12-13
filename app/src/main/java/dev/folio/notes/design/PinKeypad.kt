@@ -24,6 +24,7 @@ internal fun PinKeypad(
     onContinue: (() -> Unit)?,
     onBiometric: (() -> Unit)?,
     compact: Boolean,
+    canDelete: Boolean = true,
 ) {
     val focus = remember { FocusRequester() }
     val haptics = LocalFolioHaptics.current
@@ -33,8 +34,9 @@ internal fun PinKeypad(
             onDigit(number)
         }
     }
+    // Erasing an empty PIN is a silent no-op: no haptic, no callback.
     fun delete() {
-        if (enabled) {
+        if (enabled && canDelete) {
             haptics.perform(AppHaptic.PinDelete)
             onDelete()
         }
@@ -71,11 +73,12 @@ internal fun PinKeypad(
                             onClick = { digit(number) }, enabled = enabled,
                             modifier = Modifier.size(cell), shape = CircleShape, contentPadding = PaddingValues(0.dp),
                         ) { Text(number.toString(), style = MaterialTheme.typography.headlineSmall) }
-                        number == -2 -> IconButton(onClick = ::delete, enabled = enabled, modifier = Modifier.size(cell)) {
-                            Icon(AppIcons.ArrowBack, stringResource(R.string.pin_delete_digit))
+                        // IconButton clips its ripple to its circular shape.
+                        number == -2 -> IconButton(onClick = ::delete, enabled = enabled && canDelete, modifier = Modifier.size(cell)) {
+                            Icon(AppIcons.Backspace, stringResource(R.string.pin_delete_digit), Modifier.size(28.dp))
                         }
                         onBiometric != null -> FilledTonalIconButton(onClick = haptics.withFeedback(AppHaptic.Tap, onBiometric), enabled = enabled, modifier = Modifier.size(cell)) {
-                            Icon(AppIcons.Lock, stringResource(R.string.private_biometric))
+                            Icon(AppIcons.Fingerprint, stringResource(R.string.lock_bio_retry), Modifier.size(28.dp))
                         }
                         else -> Spacer(Modifier.size(cell))
                     }

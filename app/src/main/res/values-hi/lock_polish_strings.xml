@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_bio_title">बायोमेट्रिक्स से अनलॉक करें</string>
+    <string name="lock_bio_detail">अपने निजी नोट खोलने के लिए अपनी पहचान की पुष्टि करें।</string>
+    <string name="lock_use_pin">PIN का उपयोग करें</string>
+    <string name="lock_bio_retry">बायोमेट्रिक्स फिर से आज़माएं</string>
+</resources>

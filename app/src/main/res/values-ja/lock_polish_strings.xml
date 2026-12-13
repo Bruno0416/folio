@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_bio_title">生体認証でロック解除</string>
+    <string name="lock_bio_detail">プライベートメモを開くには本人確認をしてください。</string>
+    <string name="lock_use_pin">PIN を使用</string>
+    <string name="lock_bio_retry">生体認証を再試行</string>
+</resources>

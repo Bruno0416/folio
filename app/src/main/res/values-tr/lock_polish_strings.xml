@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_bio_title">Biyometri ile kilidi aç</string>
+    <string name="lock_bio_detail">Özel notlarınızı açmak için kimliğinizi doğrulayın.</string>
+    <string name="lock_use_pin">PIN kullan</string>
+    <string name="lock_bio_retry">Biyometriyi yeniden dene</string>
+</resources>

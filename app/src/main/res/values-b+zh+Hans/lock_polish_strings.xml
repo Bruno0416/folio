@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_bio_title">使用生物识别解锁</string>
+    <string name="lock_bio_detail">请验证您的身份以打开私密笔记。</string>
+    <string name="lock_use_pin">使用 PIN 码</string>
+    <string name="lock_bio_retry">重试生物识别</string>
+</resources>

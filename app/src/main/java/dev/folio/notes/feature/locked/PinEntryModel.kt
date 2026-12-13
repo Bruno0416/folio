@@ -13,6 +13,8 @@ internal data class PinPresentation(
     val digits: Int = 0,
     val length: Int = 6,
     val mismatch: Boolean = false,
+    /** The unlock gate shows the biometric view instead of the keypad. Only for [PinStep.Unlock]. */
+    val biometric: Boolean = false,
 )
 
 /** Secrets never enter Compose state, the saved-state registry or a serialized navigation argument. */
@@ -33,14 +35,53 @@ internal class PinEntryModel : ViewModel() {
 
     fun suppressAutomaticPrompt() { autoPromptUsed = true }
 
+    /** True while the one automatic prompt of this entry has not been claimed yet. */
+    val automaticPromptPending: Boolean get() = !autoPromptUsed
+
+    // Monotonic: every attempt, fallback and clear moves it, so a stale token never matches again.
+    private var attempt = 0L
+    private var attemptActive = false
+
+    /**
+     * Starts a biometric attempt for the unlock gate and returns its token. The PIN gate switches to
+     * the biometric view; any earlier attempt is invalidated.
+     */
+    fun beginBiometricAttempt(): Long {
+        attempt++
+        attemptActive = true
+        val state = mutable.value
+        if (state.step == PinStep.Unlock) {
+            input.fill('\u0000')
+            mutable.value = state.copy(biometric = true, digits = 0, mismatch = false)
+        }
+        return attempt
+    }
+
+    /** A prompt result may act only while its attempt is still the current one. */
+    fun isCurrentAttempt(token: Long): Boolean = attemptActive && token == attempt
+
+    /** The prompt for [token] ended without success: show the keypad. Stale tokens are ignored. */
+    fun endBiometricAttempt(token: Long) {
+        if (token == attempt) fallBackToPin()
+    }
+
+    /** Leaves the biometric view for the keypad and invalidates the running attempt, if any. */
+    fun fallBackToPin() {
+        attempt++
+        attemptActive = false
+        val state = mutable.value
+        if (state.biometric) mutable.value = state.copy(biometric = false)
+    }
+
     val initialized: Boolean get() = mutable.value.step != PinStep.Loading
     var generation: Long? = null
     var ticket: dev.folio.notes.feature.locked.data.VaultActionTicket? = null
 
-    fun begin(step: PinStep, length: Int = 6, purpose: CredentialTask = CredentialTask.Enter) {
+    fun begin(step: PinStep, length: Int = 6, purpose: CredentialTask = CredentialTask.Enter, biometricFirst: Boolean = false) {
         clear()
         task = purpose
-        mutable.value = PinPresentation(step, length = length)
+        mutable.value = PinPresentation(step, length = length,
+            biometric = biometricFirst && step == PinStep.Unlock && purpose == CredentialTask.Enter)
     }
 
     fun step(step: PinStep, length: Int = 6) {
@@ -50,7 +91,7 @@ internal class PinEntryModel : ViewModel() {
 
     fun type(digit: Int): Boolean {
         val state = mutable.value
-        if (digit !in 0..9 || state.step !in setOf(PinStep.Create, PinStep.Confirm, PinStep.Unlock) || state.digits >= state.length) return false
+        if (digit !in 0..9 || state.biometric || state.step !in setOf(PinStep.Create, PinStep.Confirm, PinStep.Unlock) || state.digits >= state.length) return false
         input[state.digits] = '0' + digit
         mutable.value = state.copy(digits = state.digits + 1, mismatch = false)
         return state.digits + 1 == state.length
@@ -103,6 +144,8 @@ internal class PinEntryModel : ViewModel() {
         created = CharArray(0)
         current = CharArray(0)
         ticket = null
+        attempt++
+        attemptActive = false
         mutable.value = PinPresentation()
         task = CredentialTask.Enter
     }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_bio_title">생체 인식으로 잠금 해제</string>
+    <string name="lock_bio_detail">비공개 메모를 열려면 본인 인증을 하세요.</string>
+    <string name="lock_use_pin">PIN 사용</string>
+    <string name="lock_bio_retry">생체 인식 다시 시도</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_bio_title">Déverrouiller avec la biométrie</string>
+    <string name="lock_bio_detail">Confirmez votre identité pour ouvrir vos notes privées.</string>
+    <string name="lock_use_pin">Utiliser le code PIN</string>
+    <string name="lock_bio_retry">Réessayer la biométrie</string>
+</resources>

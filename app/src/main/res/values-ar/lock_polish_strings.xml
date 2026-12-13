@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_bio_title">الفتح باستخدام القياسات الحيوية</string>
+    <string name="lock_bio_detail">أكّد هويتك لفتح ملاحظاتك الخاصة.</string>
+    <string name="lock_use_pin">استخدام رمز PIN</string>
+    <string name="lock_bio_retry">إعادة محاولة القياسات الحيوية</string>
+</resources>

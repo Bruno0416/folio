@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_bio_title">Mit Biometrie entsperren</string>
+    <string name="lock_bio_detail">Bestätige deine Identität, um deine privaten Notizen zu öffnen.</string>
+    <string name="lock_use_pin">PIN verwenden</string>
+    <string name="lock_bio_retry">Biometrie erneut versuchen</string>
+</resources>

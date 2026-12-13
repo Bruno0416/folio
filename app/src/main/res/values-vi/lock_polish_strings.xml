@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_bio_title">Mở khóa bằng sinh trắc học</string>
+    <string name="lock_bio_detail">Xác nhận danh tính để mở ghi chú riêng tư của bạn.</string>
+    <string name="lock_use_pin">Dùng mã PIN</string>
+    <string name="lock_bio_retry">Thử lại sinh trắc học</string>
+</resources>

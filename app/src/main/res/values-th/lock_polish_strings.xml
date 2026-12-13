@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_bio_title">ปลดล็อกด้วยไบโอเมตริก</string>
+    <string name="lock_bio_detail">ยืนยันตัวตนเพื่อเปิดโน้ตส่วนตัวของคุณ</string>
+    <string name="lock_use_pin">ใช้ PIN</string>
+    <string name="lock_bio_retry">ลองใช้ไบโอเมตริกอีกครั้ง</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_bio_title">使用生物辨識解鎖</string>
+    <string name="lock_bio_detail">請驗證您的身分以開啟私人筆記。</string>
+    <string name="lock_use_pin">使用 PIN 碼</string>
+    <string name="lock_bio_retry">重試生物辨識</string>
+</resources>

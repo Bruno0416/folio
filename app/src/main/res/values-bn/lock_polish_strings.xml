@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_bio_title">বায়োমেট্রিক্স দিয়ে আনলক করুন</string>
+    <string name="lock_bio_detail">আপনার ব্যক্তিগত নোট খুলতে আপনার পরিচয় নিশ্চিত করুন।</string>
+    <string name="lock_use_pin">PIN ব্যবহার করুন</string>
+    <string name="lock_bio_retry">আবার বায়োমেট্রিক্স চেষ্টা করুন</string>
+</resources>

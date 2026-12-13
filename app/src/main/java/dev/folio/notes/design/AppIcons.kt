@@ -67,6 +67,8 @@ internal object AppIcons {
     val ReduceMotion get() = FluentIcons.Filled.Sparkle
     val Key get() = FluentIcons.Filled.Key
     val Biometrics get() = FluentIcons.Filled.ShieldKeyhole
+    val Backspace get() = FluentSupplementIcons.BackspaceFilled
+    val Fingerprint get() = FluentSupplementIcons.FingerprintFilled
 
     /**
      * Phone with vibration marks. The Fluent catalog in use has no vibration glyph, so this filled

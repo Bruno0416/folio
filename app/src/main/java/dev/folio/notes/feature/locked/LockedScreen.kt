@@ -81,7 +81,9 @@ fun LockedScreen(
             val available = availability == BiometricManager.BIOMETRIC_SUCCESS
             fun primary(purpose: CredentialTask = CredentialTask.Enter) {
                 when (val type = credential) {
-                    is VaultCredential.Pin -> model.begin(PinStep.Unlock, type.length, purpose)
+                    // Open straight on the biometric view only when the automatic prompt will follow.
+                    is VaultCredential.Pin -> model.begin(PinStep.Unlock, type.length, purpose,
+                        biometricFirst = purpose == CredentialTask.Enter && bio && available && model.automaticPromptPending)
                     VaultCredential.LegacyPassword -> model.begin(PinStep.Legacy, purpose = purpose)
                     VaultCredential.Unconfigured -> model.begin(PinStep.Welcome)
                     else -> return
@@ -107,11 +109,11 @@ fun LockedScreen(
                 // A rotation can cancel an in-flight operation before the screen receives its result.
                 if (presented.step == PinStep.Working && !busy) gate()
             }
-            fun act(action: suspend () -> Unit) {
-                if (busy) return
+            fun act(action: suspend () -> Unit): Job? {
+                if (busy) return null
                 busy = true
                 feedback = 0
-                scope.launch {
+                return scope.launch {
                     try {
                         action()
                     } catch (cancelled: CancellationException) {
@@ -131,12 +133,14 @@ fun LockedScreen(
                 model.begin(PinStep.Finished)
                 requestedNote?.let { editorId = it; requestedNote = null }
             }
-            suspend fun biometric(enable: Boolean) {
+            suspend fun biometric(enable: Boolean, token: Long? = null) {
                 val expected = activity.privateSurfaceGeneration.value
                 val iv = if (enable) null else vault.biometricIv() ?: throw java.security.InvalidKeyException()
                 val cipher = withContext(Dispatchers.IO) { VaultBiometrics.prepare(iv) }
                 val authorized = VaultBiometrics.authenticate(activity, cipher)
                 if (activity.privateSurfaceGeneration.value != expected) throw CancellationException()
+                // A result that arrives after the user switched to the PIN must not unlock.
+                if (token != null && !model.isCurrentAttempt(token)) throw CancellationException()
                 if (enable) vault.enableBiometric(authorized, checkNotNull(model.ticket)) else vault.unlockBiometric(authorized)
             }
             suspend fun afterAuth(value: CharArray? = null, newSetup: Boolean = false) {
@@ -178,7 +182,28 @@ fun LockedScreen(
                     }
                 }
             }
-            fun bioUnlock() = act { biometric(false); afterAuth() }
+            var promptJob by remember { mutableStateOf<Job?>(null) }
+            fun bioUnlock() {
+                if (busy) return
+                val token = model.beginBiometricAttempt()
+                promptJob = act {
+                    var unlocked = false
+                    try {
+                        biometric(false, token)
+                        unlocked = true
+                    } finally {
+                        // Error, cancel, lockout or a cancelled coroutine: the keypad takes over.
+                        // Retrying is manual from here; nothing prompts again on its own.
+                        if (!unlocked) model.endBiometricAttempt(token)
+                    }
+                    afterAuth()
+                } ?: run { model.endBiometricAttempt(token); null }
+            }
+            fun usePin() {
+                model.fallBackToPin()
+                promptJob?.cancel()
+                promptJob = null
+            }
             val gateStep = presented.step == PinStep.Unlock || presented.step == PinStep.Legacy
             LaunchedEffect(bio, available, presented.step, credential) {
                 if (gateStep && model.initialized && model.task == CredentialTask.Enter && bio && available && model.claimAutomaticPrompt()) {
@@ -348,12 +373,13 @@ fun LockedScreen(
                                         presented.copy(step = page), busy || presented.step != page, feedback, wait,
                                         ::digit, model::erase, model::continueCreation,
                                         if (page == PinStep.Unlock && model.task == CredentialTask.Enter && bio && available) ::bioUnlock else null,
+                                        onUsePin = ::usePin,
                                     )
                                     PinStep.Legacy -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
                                         GateHeading(stringResource(R.string.private_locked))
                                         LegacyPasswordForm(busy || wait > 0, ::submit)
                                         if (wait > 0) Text(stringResource(R.string.pin_wait, wait))
-                                        if (model.task == CredentialTask.Enter && bio && available) TextButton(onClick = haptics.withFeedback(AppHaptic.Tap, ::bioUnlock)) { Text(stringResource(R.string.private_biometric)) }
+                                        if (model.task == CredentialTask.Enter && bio && available) TextButton(onClick = haptics.withFeedback(AppHaptic.Tap) { bioUnlock() }) { Text(stringResource(R.string.private_biometric)) }
                                     }
                                     PinStep.Migration, PinStep.Biometrics -> GateChoice(
                                         if (page == PinStep.Migration) R.string.pin_switch else R.string.pin_quick,

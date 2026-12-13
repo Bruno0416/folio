@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_bio_title">Odblokuj biometrią</string>
+    <string name="lock_bio_detail">Potwierdź swoją tożsamość, aby otworzyć prywatne notatki.</string>
+    <string name="lock_use_pin">Użyj kodu PIN</string>
+    <string name="lock_bio_retry">Ponów biometrię</string>
+</resources>

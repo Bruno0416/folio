@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_bio_title">Buka kunci dengan biometrik</string>
+    <string name="lock_bio_detail">Konfirmasi identitas Anda untuk membuka catatan pribadi.</string>
+    <string name="lock_use_pin">Gunakan PIN</string>
+    <string name="lock_bio_retry">Coba biometrik lagi</string>
+</resources>

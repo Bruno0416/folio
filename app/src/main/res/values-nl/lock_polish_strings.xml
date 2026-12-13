@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_bio_title">Ontgrendelen met biometrie</string>
+    <string name="lock_bio_detail">Bevestig je identiteit om je privénotities te openen.</string>
+    <string name="lock_use_pin">Pincode gebruiken</string>
+    <string name="lock_bio_retry">Biometrie opnieuw proberen</string>
+</resources>
