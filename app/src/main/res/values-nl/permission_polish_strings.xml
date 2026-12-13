@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">Folio heeft toestemming voor meldingen nodig om je aan je notities te herinneren. Je kunt meldingen inschakelen in de Android-instellingen.</string>
+    <string name="notification_allow_action">Meldingen toestaan</string>
+</resources>

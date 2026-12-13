@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">आपको आपके नोट याद दिलाने के लिए Folio को सूचना की अनुमति चाहिए। आप Android सेटिंग में सूचनाएँ चालू कर सकते हैं।</string>
+    <string name="notification_allow_action">सूचनाओं की अनुमति दें</string>
+</resources>

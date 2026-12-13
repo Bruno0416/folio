@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">Folio cần quyền thông báo để nhắc bạn về các ghi chú. Bạn có thể bật thông báo trong phần cài đặt Android.</string>
+    <string name="notification_allow_action">Cho phép thông báo</string>
+</resources>

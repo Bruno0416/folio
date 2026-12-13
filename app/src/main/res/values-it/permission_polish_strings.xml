@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">Folio ha bisogno dell’autorizzazione per le notifiche per ricordarti le tue note. Puoi attivare le notifiche nelle impostazioni di Android.</string>
+    <string name="notification_allow_action">Consenti le notifiche</string>
+</resources>

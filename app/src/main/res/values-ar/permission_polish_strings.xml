@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">يحتاج Folio إلى إذن الإشعارات لتذكيرك بملاحظاتك. يمكنك تفعيل الإشعارات من إعدادات Android.</string>
+    <string name="notification_allow_action">السماح بالإشعارات</string>
+</resources>

@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -239,7 +240,7 @@ fun FolioNavHost(
 
             val editorUiState by editorViewModel.uiState.collectAsStateWithLifecycle()
             var showFolderSheet by remember { mutableStateOf(false) }
-            var showReminderSheet by remember { mutableStateOf(false) }
+            var showReminderSheet by rememberSaveable { mutableStateOf(false) }
 
             val resolvedFolderName = remember(editorUiState.folderId, folders) {
                 editorUiState.folderId?.let { id ->

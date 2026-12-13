@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">Folio benötigt die Benachrichtigungsberechtigung, um dich an deine Notizen zu erinnern. Du kannst Benachrichtigungen in den Android-Einstellungen aktivieren.</string>
+    <string name="notification_allow_action">Benachrichtigungen erlauben</string>
+</resources>

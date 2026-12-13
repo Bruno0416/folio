@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">Folio가 메모를 알려 드리려면 알림 권한이 필요합니다. Android 설정에서 알림을 켤 수 있습니다.</string>
+    <string name="notification_allow_action">알림 허용</string>
+</resources>

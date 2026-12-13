@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">Folio memerlukan izin notifikasi untuk mengingatkan Anda tentang catatan. Anda dapat mengaktifkan notifikasi di pengaturan Android.</string>
+    <string name="notification_allow_action">Izinkan notifikasi</string>
+</resources>

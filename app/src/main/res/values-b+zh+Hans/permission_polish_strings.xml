@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">Folio 需要通知权限才能提醒你查看笔记。你可以在 Android 设置中开启通知。</string>
+    <string name="notification_allow_action">允许通知</string>
+</resources>

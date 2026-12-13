@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">Folio がノートについてお知らせするには、通知の許可が必要です。通知は Android の設定でオンにできます。</string>
+    <string name="notification_allow_action">通知を許可</string>
+</resources>

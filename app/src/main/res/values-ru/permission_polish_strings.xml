@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">Folio нужно разрешение на уведомления, чтобы напоминать вам о заметках. Включить уведомления можно в настройках Android.</string>
+    <string name="notification_allow_action">Разрешить уведомления</string>
+</resources>

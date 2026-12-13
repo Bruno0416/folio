@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">Folio potrzebuje uprawnienia do powiadomień, aby przypominać o Twoich notatkach. Powiadomienia możesz włączyć w ustawieniach Androida.</string>
+    <string name="notification_allow_action">Zezwól na powiadomienia</string>
+</resources>

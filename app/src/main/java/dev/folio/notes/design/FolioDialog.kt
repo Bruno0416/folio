@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -102,11 +103,15 @@ internal fun FolioAlertDialog(
             ) {
                 Column(Modifier.padding(24.dp)) {
                     if (icon != null) {
-                        Icon(
-                            icon, null,
-                            Modifier.size(24.dp).align(Alignment.CenterHorizontally),
-                            tint = MaterialTheme.colorScheme.secondary,
-                        )
+                        // Tonal header: the glyph sits on a primary container disc.
+                        Surface(
+                            Modifier.size(48.dp).align(Alignment.CenterHorizontally),
+                            shape = androidx.compose.foundation.shape.CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ) {
+                            Box(contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(24.dp)) }
+                        }
                     }
                     androidx.compose.material3.Text(
                         text = title,

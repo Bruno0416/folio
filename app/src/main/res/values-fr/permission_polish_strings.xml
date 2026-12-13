@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">Folio a besoin de l’autorisation de notification pour vous rappeler vos notes. Vous pouvez activer les notifications dans les paramètres d’Android.</string>
+    <string name="notification_allow_action">Autoriser les notifications</string>
+</resources>

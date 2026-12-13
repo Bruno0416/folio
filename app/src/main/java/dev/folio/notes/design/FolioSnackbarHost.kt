@@ -1,6 +1,12 @@
 package dev.folio.notes.design
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -69,7 +75,10 @@ internal fun FolioSnackbarHost(hostState: SnackbarHostState, modifier: Modifier 
             enter = motion.enter { fadeIn(motion.effects()) + slideInVertically(motion.spatial()) { it / 2 } },
         ) {
         SwipeToDismissBox(
-            modifier = modifier.pointerInput(data) {
+            // Horizontal safe-drawing only: vertical placement belongs to the host's parent (Scaffold or
+            // the editor box), which already applies and consumes the bottom/top insets once.
+            modifier = modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .pointerInput(data) {
                 awaitPointerEventScope {
                     while (true) touched = awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed }
                 }
@@ -83,7 +92,7 @@ internal fun FolioSnackbarHost(hostState: SnackbarHostState, modifier: Modifier 
         ) {
             val colors = MaterialTheme.colorScheme
             Snackbar(
-                modifier = Modifier.padding(12.dp).graphicsLayer {
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).border(1.dp, colors.outlineVariant, RoundedCornerShape(14.dp)).graphicsLayer {
                     alpha = if (size.width > 0 && swipe.dismissDirection != SwipeToDismissBoxValue.Settled) {
                         (1f - abs(swipe.requireOffset()) / size.width).coerceIn(0f, 1f)
                     } else 1f

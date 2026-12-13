@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">Folio necesita permiso de notificaciones para recordarte tus notas. Puedes activar las notificaciones en los ajustes de Android.</string>
+    <string name="notification_allow_action">Permitir notificaciones</string>
+</resources>

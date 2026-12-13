@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">Folio ต้องได้รับสิทธิ์การแจ้งเตือนเพื่อเตือนคุณเกี่ยวกับโน้ต คุณเปิดการแจ้งเตือนได้ในการตั้งค่า Android</string>
+    <string name="notification_allow_action">อนุญาตการแจ้งเตือน</string>
+</resources>

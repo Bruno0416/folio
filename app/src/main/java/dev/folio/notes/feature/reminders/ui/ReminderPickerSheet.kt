@@ -18,6 +18,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.activity.compose.LocalActivity
+import android.os.Build
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -245,11 +248,48 @@ fun ReminderPickerSheet(
     val canSchedule = !saving && resolvedInstantMillis != null && !mainPast && !earlyPast
     var explain by rememberSaveable(noteId) { mutableStateOf(false) }
     var acknowledged by rememberSaveable(noteId, availability) { mutableStateOf(false) }
+    // True from the launch of Android's dialog until its result, across recreation.
+    var requesting by rememberSaveable(noteId) { mutableStateOf(false) }
+    var continueAfterGrant by rememberSaveable(noteId) { mutableStateOf(false) }
+    val activity = LocalActivity.current
+    val latestSchedule by rememberUpdatedState(newValue = { millis: Long? ->
+        if (millis != null) scope.launch { performSchedule(millis) }
+        Unit
+    })
+    val latestMillis by rememberUpdatedState(resolvedInstantMillis)
+    val requestPermission = rememberNotificationPermissionRequest { outcome ->
+        requesting = false
+        reminderService.refreshNotificationAvailability()
+        when (outcome) {
+            RequestOutcome.Granted -> if (continueAfterGrant) latestSchedule(latestMillis)
+            // Android will not show its dialog again: explain, then leave settings to an explicit tap.
+            RequestOutcome.Blocked -> explain = true
+            // A refusal is respected: the next save keeps the date and saves without a notification.
+            RequestOutcome.DeniedCanAskAgain, RequestOutcome.Dismissed -> acknowledged = continueAfterGrant
+        }
+        continueAfterGrant = false
+    }
+    fun gate() = notificationGate(
+        Build.VERSION.SDK_INT, availability, readPermissionRecord(context), canRequestAgain(activity),
+    )
+    // Opens the native dialog when Android still allows it; otherwise explains and offers Settings.
+    fun requestOrExplain(thenSchedule: Boolean) {
+        if (requesting) return
+        when (gate()) {
+            NotificationGate.RequestPermission -> {
+                requesting = true
+                continueAfterGrant = thenSchedule
+                requestPermission()
+            }
+            NotificationGate.Proceed -> if (thenSchedule) latestSchedule(latestMillis)
+            else -> explain = true
+        }
+    }
     val schedule = {
-        if (canSchedule) {
+        if (canSchedule && !requesting) {
             if (availability != NotificationAvailability.AVAILABLE && !acknowledged) {
                 haptics.perform(AppHaptic.Tap)
-                explain = true
+                requestOrExplain(thenSchedule = true)
             } else {
                 scope.launch { performSchedule(resolvedInstantMillis) }
             }
@@ -337,8 +377,16 @@ fun ReminderPickerSheet(
                         ) {
                             Button(colors = ButtonDefaults.buttonColors(containerColor = colors.error), onClick = {
                                 haptics.perform(AppHaptic.Tap)
-                                explain = true
-                            }) { Text(stringResource(if (channel) R.string.reminder_open_channel else R.string.reminder_open_settings)) }
+                                requestOrExplain(thenSchedule = false)
+                            }) {
+                                val canAsk = !channel && availability == NotificationAvailability.PERMISSION_DENIED &&
+                                    gate() == NotificationGate.RequestPermission
+                                Text(stringResource(when {
+                                    channel -> R.string.reminder_open_channel
+                                    canAsk -> R.string.notification_allow_action
+                                    else -> R.string.reminder_open_settings
+                                }))
+                            }
                         }
                     }
                     if (mainPast) {
@@ -519,7 +567,7 @@ fun ReminderPickerSheet(
             icon = AppIcons.NotificationsActive,
             title = stringResource(R.string.permission_explanation_title),
             text = { Text(stringResource(if (availability == NotificationAvailability.CHANNEL_BLOCKED)
-                R.string.reminder_channel_detail else R.string.permission_explanation_body)) },
+                R.string.reminder_channel_detail else R.string.notification_blocked_body)) },
             confirmButton = {
                 Button(onClick = {
                     dismiss(AppHaptic.Tap) {

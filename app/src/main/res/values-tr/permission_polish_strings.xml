@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">Folio’nun size notlarınızı hatırlatabilmesi için bildirim izni gerekir. Bildirimleri Android ayarlarından açabilirsiniz.</string>
+    <string name="notification_allow_action">Bildirimlere izin ver</string>
+</resources>

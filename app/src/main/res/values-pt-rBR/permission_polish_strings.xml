@@ -1,0 +1,4 @@
+<resources>
+    <string name="notification_blocked_body">O Folio precisa de permissão de notificação para lembrar você das suas notas. Você pode ativar as notificações nas configurações do Android.</string>
+    <string name="notification_allow_action">Permitir notificações</string>
+</resources>
