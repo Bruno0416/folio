@@ -39,7 +39,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.safeDrawing
 import dev.folio.notes.core.model.ReminderDeliveryState
 import kotlinx.coroutines.delay
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

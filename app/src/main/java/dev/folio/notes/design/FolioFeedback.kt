@@ -1,5 +1,6 @@
 package dev.folio.notes.design
 
+import android.annotation.SuppressLint
 import android.os.Build
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
@@ -97,7 +98,11 @@ internal class ViewHapticController(
     }
 
     companion object {
-        /** Maps an event to the closest platform constant available on [sdk]. */
+        /**
+         * Maps an event to the closest platform constant available on [sdk]. Every newer constant
+         * is selected only behind its own [sdk] check, which Lint cannot follow through the parameter.
+         */
+        @SuppressLint("InlinedApi")
         fun constantFor(event: AppHaptic, sdk: Int): Int = when (event) {
             AppHaptic.Selection -> if (sdk >= 34) HapticFeedbackConstants.SEGMENT_TICK else HapticFeedbackConstants.CLOCK_TICK
             AppHaptic.ToggleOn -> if (sdk >= 34) HapticFeedbackConstants.TOGGLE_ON else HapticFeedbackConstants.CLOCK_TICK

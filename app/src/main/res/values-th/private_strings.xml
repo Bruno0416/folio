@@ -21,7 +21,6 @@
     <string name="private_retry_later">โปรดรอสักครู่แล้วลองอีกครั้ง</string>
     <string name="private_error">ดำเนินการไม่สำเร็จ โปรดลองอีกครั้ง</string>
     <string name="private_biometric">ปลดล็อกด้วยชีวมิติ</string>
-    <string name="private_bio_off">ปิดชีวมิติ</string>
     <string name="private_bio_unavailable">ไม่สามารถใช้ชีวมิติระดับความปลอดภัยสูงได้ โปรดใช้รหัสผ่าน</string>
     <string name="private_bio_missing">ลงทะเบียนชีวมิติระดับความปลอดภัยสูงใน Android เพื่อใช้งานที่นี่</string>
     <string name="private_bio_busy">ชีวมิติใช้งานไม่ได้ชั่วคราว โปรดลองใหม่ภายหลังหรือใช้รหัสผ่าน</string>
@@ -43,7 +42,6 @@
     <string name="private_new_note">โน้ตส่วนตัวใหม่</string>
     <string name="private_title">ชื่อเรื่อง</string>
     <string name="private_untitled">ไม่มีชื่อเรื่อง</string>
-    <string name="private_show_search">ค้นหา</string>
     <string name="private_nomatch">ไม่พบรายการที่ตรงกัน</string>
     <string name="private_actions">การดำเนินการกับโน้ต</string>
     <string name="private_body">เนื้อหาโน้ตส่วนตัว</string>

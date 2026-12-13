@@ -21,7 +21,6 @@
     <string name="private_retry_later">انتظر قليلًا قبل المحاولة مرة أخرى.</string>
     <string name="private_error">تعذّر إكمال العملية. حاول مرة أخرى.</string>
     <string name="private_biometric">فتح القفل بالقياسات الحيوية</string>
-    <string name="private_bio_off">إيقاف القياسات الحيوية</string>
     <string name="private_bio_unavailable">القياسات الحيوية القوية غير متاحة. استخدم كلمة المرور.</string>
     <string name="private_bio_missing">سجّل قياسًا حيويًا قويًا في Android لاستخدامه هنا.</string>
     <string name="private_bio_busy">القياسات الحيوية غير متاحة مؤقتًا. حاول لاحقًا أو استخدم كلمة المرور.</string>
@@ -43,7 +42,6 @@
     <string name="private_new_note">ملاحظة خاصة جديدة</string>
     <string name="private_title">العنوان</string>
     <string name="private_untitled">بلا عنوان</string>
-    <string name="private_show_search">بحث</string>
     <string name="private_nomatch">لا نتائج</string>
     <string name="private_actions">إجراءات الملاحظة</string>
     <string name="private_body">محتوى الملاحظة الخاصة</string>

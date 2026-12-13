@@ -21,7 +21,6 @@
     <string name="private_retry_later">Подождите немного, прежде чем повторить попытку.</string>
     <string name="private_error">Не удалось выполнить операцию. Попробуйте ещё раз.</string>
     <string name="private_biometric">Разблокировать по биометрии</string>
-    <string name="private_bio_off">Отключить биометрию</string>
     <string name="private_bio_unavailable">Надёжная биометрия недоступна. Используйте пароль.</string>
     <string name="private_bio_missing">Добавьте надёжные биометрические данные в настройках Android, чтобы использовать их здесь.</string>
     <string name="private_bio_busy">Биометрия временно недоступна. Повторите позже или используйте пароль.</string>
@@ -43,7 +42,6 @@
     <string name="private_new_note">Новая личная заметка</string>
     <string name="private_title">Заголовок</string>
     <string name="private_untitled">Без названия</string>
-    <string name="private_show_search">Поиск</string>
     <string name="private_nomatch">Ничего не найдено</string>
     <string name="private_actions">Действия с заметкой</string>
     <string name="private_body">Содержимое личной заметки</string>

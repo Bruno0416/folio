@@ -25,7 +25,7 @@ Folio ships 20 languages:
 | Thai | `th` |
 | Bengali | `bn` |
 
-Resource directories use Android qualifiers: `values-pt-rBR`, `values-b+zh+Hans` and `values-b+zh+Hant`. `res/xml/locales_config.xml` lists the same set and is referenced by the manifest's `android:localeConfig`.
+Resource directories use Android qualifiers: `values-pt-rBR`, `values-b+zh+Hans` and `values-b+zh+Hant`. Indonesian uses the legacy `values-in` directory, because Android does not resolve `values-id`. `res/xml/locales_config.xml` lists the same set and is referenced by the manifest's `android:localeConfig`.
 
 ## Choosing a language
 
@@ -54,7 +54,7 @@ The validator checks the following and fails on any error:
 
 ## Right-to-left
 
-Layouts use `start` and `end` throughout. Directional icons, such as back arrows and the chevrons in rows, are auto-mirrored. Markdown text keeps its own paragraph direction, so a Latin note in an Arabic UI still reads left to right.
+Layouts use `start` and `end` throughout. Directional icons, such as back arrows and the chevrons in rows, are auto-mirrored. The Markdown editor follows the layout direction. In an Arabic UI, checklist boxes sit at the start (right) edge and text aligns to the start, including Latin notes.
 
 ## Terminology
 

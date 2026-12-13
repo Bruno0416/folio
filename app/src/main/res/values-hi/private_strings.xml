@@ -21,7 +21,6 @@
     <string name="private_retry_later">फिर कोशिश करने से पहले थोड़ा इंतज़ार करें।</string>
     <string name="private_error">कार्रवाई पूरी नहीं हो सकी। फिर कोशिश करें।</string>
     <string name="private_biometric">बायोमेट्रिक से अनलॉक करें</string>
-    <string name="private_bio_off">बायोमेट्रिक बंद करें</string>
     <string name="private_bio_unavailable">मज़बूत बायोमेट्रिक उपलब्ध नहीं है। अपने पासवर्ड का उपयोग करें।</string>
     <string name="private_bio_missing">यहाँ उपयोग करने के लिए Android में मज़बूत बायोमेट्रिक जोड़ें।</string>
     <string name="private_bio_busy">बायोमेट्रिक कुछ समय के लिए उपलब्ध नहीं है। बाद में कोशिश करें या पासवर्ड का उपयोग करें।</string>
@@ -43,7 +42,6 @@
     <string name="private_new_note">नया निजी नोट</string>
     <string name="private_title">शीर्षक</string>
     <string name="private_untitled">बिना शीर्षक</string>
-    <string name="private_show_search">खोजें</string>
     <string name="private_nomatch">कोई मेल नहीं मिला</string>
     <string name="private_actions">नोट की कार्रवाइयाँ</string>
     <string name="private_body">निजी नोट की सामग्री</string>

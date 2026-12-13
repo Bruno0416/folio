@@ -21,7 +21,6 @@
     <string name="private_retry_later">Wait a moment before trying again.</string>
     <string name="private_error">The operation could not be completed. Try again.</string>
     <string name="private_biometric">Unlock with biometrics</string>
-    <string name="private_bio_off">Turn off biometrics</string>
     <string name="private_bio_unavailable">Strong biometrics are unavailable. Use your password.</string>
     <string name="private_bio_missing">Enroll a strong biometric in Android to use it here.</string>
     <string name="private_bio_busy">Biometrics are temporarily unavailable. Try later or use your password.</string>
@@ -43,7 +42,6 @@
     <string name="private_new_note">New private note</string>
     <string name="private_title">Title</string>
     <string name="private_untitled">Untitled</string>
-    <string name="private_show_search">Search</string>
     <string name="private_nomatch">No matches</string>
     <string name="private_actions">Note actions</string>
     <string name="private_body">Private note content</string>

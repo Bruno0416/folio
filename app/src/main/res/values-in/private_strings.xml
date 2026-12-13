@@ -21,7 +21,6 @@
     <string name="private_retry_later">Tunggu sebentar sebelum mencoba lagi.</string>
     <string name="private_error">Operasi tidak dapat diselesaikan. Coba lagi.</string>
     <string name="private_biometric">Buka kunci dengan biometrik</string>
-    <string name="private_bio_off">Nonaktifkan biometrik</string>
     <string name="private_bio_unavailable">Biometrik kuat tidak tersedia. Gunakan kata sandi Anda.</string>
     <string name="private_bio_missing">Daftarkan biometrik kuat di Android untuk menggunakannya di sini.</string>
     <string name="private_bio_busy">Biometrik sementara tidak tersedia. Coba lagi nanti atau gunakan kata sandi.</string>
@@ -43,7 +42,6 @@
     <string name="private_new_note">Catatan pribadi baru</string>
     <string name="private_title">Judul</string>
     <string name="private_untitled">Tanpa judul</string>
-    <string name="private_show_search">Cari</string>
     <string name="private_nomatch">Tidak ada yang cocok</string>
     <string name="private_actions">Tindakan catatan</string>
     <string name="private_body">Isi catatan pribadi</string>

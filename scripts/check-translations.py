@@ -26,7 +26,13 @@ PLURALS = {
 PLACEHOLDER = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[sdfxXc%]")
 
 
+# Android resolves these languages only through their legacy ISO 639 codes.
+LEGACY_LANGUAGE_DIRS = {"id": "in", "he": "iw", "yi": "ji"}
+
+
 def resource_dir(tag: str) -> Path:
+    if tag in LEGACY_LANGUAGE_DIRS:
+        return RES / f"values-{LEGACY_LANGUAGE_DIRS[tag]}"
     if tag == "es":
         return RES / "values"
     parts = tag.split("-")

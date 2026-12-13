@@ -21,7 +21,6 @@
     <string name="private_retry_later">Hãy đợi một lát rồi thử lại.</string>
     <string name="private_error">Không thể hoàn tất thao tác. Hãy thử lại.</string>
     <string name="private_biometric">Mở khóa bằng sinh trắc học</string>
-    <string name="private_bio_off">Tắt sinh trắc học</string>
     <string name="private_bio_unavailable">Không dùng được sinh trắc học mạnh. Hãy dùng mật khẩu.</string>
     <string name="private_bio_missing">Hãy đăng ký sinh trắc học mạnh trong Android để dùng tại đây.</string>
     <string name="private_bio_busy">Sinh trắc học tạm thời không khả dụng. Hãy thử lại sau hoặc dùng mật khẩu.</string>
@@ -43,7 +42,6 @@
     <string name="private_new_note">Ghi chú riêng tư mới</string>
     <string name="private_title">Tiêu đề</string>
     <string name="private_untitled">Chưa có tiêu đề</string>
-    <string name="private_show_search">Tìm kiếm</string>
     <string name="private_nomatch">Không có kết quả phù hợp</string>
     <string name="private_actions">Thao tác với ghi chú</string>
     <string name="private_body">Nội dung ghi chú riêng tư</string>

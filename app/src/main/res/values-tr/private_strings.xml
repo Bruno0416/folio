@@ -21,7 +21,6 @@
     <string name="private_retry_later">Tekrar denemeden önce biraz bekleyin.</string>
     <string name="private_error">İşlem tamamlanamadı. Tekrar deneyin.</string>
     <string name="private_biometric">Biyometri ile kilidi aç</string>
-    <string name="private_bio_off">Biyometriyi kapat</string>
     <string name="private_bio_unavailable">Güçlü biyometri kullanılamıyor. Parolanızı kullanın.</string>
     <string name="private_bio_missing">Burada kullanmak için Android\'de güçlü bir biyometrik veri kaydedin.</string>
     <string name="private_bio_busy">Biyometri geçici olarak kullanılamıyor. Daha sonra deneyin veya parolanızı kullanın.</string>
@@ -43,7 +42,6 @@
     <string name="private_new_note">Yeni özel not</string>
     <string name="private_title">Başlık</string>
     <string name="private_untitled">Başlıksız</string>
-    <string name="private_show_search">Ara</string>
     <string name="private_nomatch">Eşleşme yok</string>
     <string name="private_actions">Not işlemleri</string>
     <string name="private_body">Özel not içeriği</string>

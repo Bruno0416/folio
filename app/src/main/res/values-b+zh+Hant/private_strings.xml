@@ -21,7 +21,6 @@
     <string name="private_retry_later">請稍候再試。</string>
     <string name="private_error">無法完成操作，請再試一次。</string>
     <string name="private_biometric">使用生物辨識解鎖</string>
-    <string name="private_bio_off">關閉生物辨識</string>
     <string name="private_bio_unavailable">無法使用高強度生物辨識，請使用密碼。</string>
     <string name="private_bio_missing">請先在 Android 中登錄高強度生物辨識，才能在此使用。</string>
     <string name="private_bio_busy">生物辨識暫時無法使用。請稍後再試，或使用密碼。</string>
@@ -43,7 +42,6 @@
     <string name="private_new_note">新增私人筆記</string>
     <string name="private_title">標題</string>
     <string name="private_untitled">無標題</string>
-    <string name="private_show_search">搜尋</string>
     <string name="private_nomatch">沒有相符項目</string>
     <string name="private_actions">筆記操作</string>
     <string name="private_body">私人筆記內容</string>

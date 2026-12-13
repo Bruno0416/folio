@@ -21,7 +21,6 @@
     <string name="private_retry_later">Espera unos instantes antes de volver a intentarlo.</string>
     <string name="private_error">No se pudo completar la operación. Vuelve a intentarlo.</string>
     <string name="private_biometric">Desbloquear con biometría</string>
-    <string name="private_bio_off">Desactivar biometría</string>
     <string name="private_bio_unavailable">La biometría fuerte no está disponible. Utiliza tu contraseña.</string>
     <string name="private_bio_missing">Configura una biometría fuerte en Android para usarla aquí.</string>
     <string name="private_bio_busy">La biometría no está disponible por ahora. Inténtalo más tarde o utiliza tu contraseña.</string>
@@ -43,7 +42,6 @@
     <string name="private_new_note">Nueva nota privada</string>
     <string name="private_title">Título</string>
     <string name="private_untitled">Sin título</string>
-    <string name="private_show_search">Buscar</string>
     <string name="private_nomatch">Sin coincidencias</string>
     <string name="private_actions">Acciones de la nota</string>
     <string name="private_body">Contenido de la nota privada</string>

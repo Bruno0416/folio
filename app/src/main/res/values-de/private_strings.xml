@@ -21,7 +21,6 @@
     <string name="private_retry_later">Warte einen Moment, bevor du es erneut versuchst.</string>
     <string name="private_error">Der Vorgang konnte nicht abgeschlossen werden. Versuche es erneut.</string>
     <string name="private_biometric">Mit Biometrie entsperren</string>
-    <string name="private_bio_off">Biometrie deaktivieren</string>
     <string name="private_bio_unavailable">Starke Biometrie ist nicht verfügbar. Verwende dein Passwort.</string>
     <string name="private_bio_missing">Richte in Android eine starke Biometrie ein, um sie hier zu verwenden.</string>
     <string name="private_bio_busy">Die Biometrie ist vorübergehend nicht verfügbar. Versuche es später oder verwende dein Passwort.</string>
@@ -43,7 +42,6 @@
     <string name="private_new_note">Neue private Notiz</string>
     <string name="private_title">Titel</string>
     <string name="private_untitled">Ohne Titel</string>
-    <string name="private_show_search">Suchen</string>
     <string name="private_nomatch">Keine Treffer</string>
     <string name="private_actions">Notizaktionen</string>
     <string name="private_body">Inhalt der privaten Notiz</string>

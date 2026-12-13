@@ -21,7 +21,6 @@
     <string name="private_retry_later">しばらくしてからもう一度お試しください。</string>
     <string name="private_error">操作を完了できませんでした。もう一度お試しください。</string>
     <string name="private_biometric">生体認証でロック解除</string>
-    <string name="private_bio_off">生体認証をオフにする</string>
     <string name="private_bio_unavailable">強力な生体認証を利用できません。パスワードを使用してください。</string>
     <string name="private_bio_missing">ここで使うには、Android で強力な生体認証を登録してください。</string>
     <string name="private_bio_busy">生体認証を一時的に利用できません。後でもう一度お試しいただくか、パスワードを使用してください。</string>
@@ -43,7 +42,6 @@
     <string name="private_new_note">新しい非公開ノート</string>
     <string name="private_title">タイトル</string>
     <string name="private_untitled">無題</string>
-    <string name="private_show_search">検索</string>
     <string name="private_nomatch">一致なし</string>
     <string name="private_actions">ノートの操作</string>
     <string name="private_body">非公開ノートの内容</string>

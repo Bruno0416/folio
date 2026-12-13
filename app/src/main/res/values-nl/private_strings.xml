@@ -21,7 +21,6 @@
     <string name="private_retry_later">Wacht even voordat je het opnieuw probeert.</string>
     <string name="private_error">De actie kon niet worden voltooid. Probeer het opnieuw.</string>
     <string name="private_biometric">Ontgrendelen met biometrie</string>
-    <string name="private_bio_off">Biometrie uitschakelen</string>
     <string name="private_bio_unavailable">Sterke biometrie is niet beschikbaar. Gebruik je wachtwoord.</string>
     <string name="private_bio_missing">Registreer sterke biometrie in Android om die hier te gebruiken.</string>
     <string name="private_bio_busy">Biometrie is tijdelijk niet beschikbaar. Probeer het later opnieuw of gebruik je wachtwoord.</string>
@@ -43,7 +42,6 @@
     <string name="private_new_note">Nieuwe privénotitie</string>
     <string name="private_title">Titel</string>
     <string name="private_untitled">Zonder titel</string>
-    <string name="private_show_search">Zoeken</string>
     <string name="private_nomatch">Geen resultaten</string>
     <string name="private_actions">Notitieacties</string>
     <string name="private_body">Inhoud van privénotitie</string>

@@ -5,6 +5,13 @@ plugins {
 }
 
 android {
+    // The in-app language picker switches between all bundled locales, so the AAB must not split
+    // string resources by language: Play would install only the device's languages.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
     sourceSets.getByName("androidTest").assets.srcDir("schemas")
     namespace = "dev.folio.notes"
     compileSdk = 37

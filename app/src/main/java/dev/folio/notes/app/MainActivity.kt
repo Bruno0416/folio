@@ -7,6 +7,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.IntentFilter
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.content.edit
 import androidx.fragment.app.FragmentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -65,7 +67,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         // Paint the window with the last resolved background before preferences load, so dark and
         // AMOLED launches do not flash the light window background.
-        WindowBackgroundHint.read(this)?.let { window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(it)) }
+        WindowBackgroundHint.read(this)?.let { window.setBackgroundDrawable(it.toDrawable()) }
         ContextCompat.registerReceiver(this, screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
         enableEdgeToEdge()
         handleIntent(intent)
@@ -102,7 +104,7 @@ class MainActivity : FragmentActivity() {
                 val background = MaterialTheme.colorScheme.background.toArgb()
                 DisposableEffect(background) {
                     WindowBackgroundHint.write(this@MainActivity, background)
-                    window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(background))
+                    window.setBackgroundDrawable(background.toDrawable())
                     onDispose { }
                 }
                 Surface(modifier = Modifier.fillMaxSize()) {
@@ -141,6 +143,6 @@ internal object WindowBackgroundHint {
 
     fun write(context: Context, color: Int) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (read(context) != color) prefs.edit().putInt(KEY, color).apply()
+        if (read(context) != color) prefs.edit { putInt(KEY, color) }
     }
 }

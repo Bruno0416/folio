@@ -21,7 +21,6 @@
     <string name="private_retry_later">আবার চেষ্টা করার আগে একটু অপেক্ষা করুন।</string>
     <string name="private_error">কাজটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="private_biometric">বায়োমেট্রিক দিয়ে আনলক করুন</string>
-    <string name="private_bio_off">বায়োমেট্রিক বন্ধ করুন</string>
     <string name="private_bio_unavailable">শক্তিশালী বায়োমেট্রিক উপলব্ধ নেই। আপনার পাসওয়ার্ড ব্যবহার করুন।</string>
     <string name="private_bio_missing">এখানে ব্যবহার করতে Android-এ একটি শক্তিশালী বায়োমেট্রিক যোগ করুন।</string>
     <string name="private_bio_busy">বায়োমেট্রিক সাময়িকভাবে উপলব্ধ নেই। পরে চেষ্টা করুন বা পাসওয়ার্ড ব্যবহার করুন।</string>
@@ -43,7 +42,6 @@
     <string name="private_new_note">নতুন ব্যক্তিগত নোট</string>
     <string name="private_title">শিরোনাম</string>
     <string name="private_untitled">শিরোনামহীন</string>
-    <string name="private_show_search">খুঁজুন</string>
     <string name="private_nomatch">কোনো মিল পাওয়া যায়নি</string>
     <string name="private_actions">নোটের কাজ</string>
     <string name="private_body">ব্যক্তিগত নোটের বিষয়বস্তু</string>

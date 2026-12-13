@@ -58,6 +58,7 @@ import dev.folio.notes.design.GroupPosition
 import dev.folio.notes.design.LocalFolioHaptics
 import dev.folio.notes.design.SettingsGroup
 import dev.folio.notes.design.FolioAlertDialog
+import dev.folio.notes.design.NoteStatusIcons
 import dev.folio.notes.design.SettingsListItem
 import dev.folio.notes.design.SettingsSectionHeader
 import dev.folio.notes.app.AppLocales
@@ -393,34 +394,16 @@ private fun PreviewNoteCard(
             ),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                if (pinned) {
-                    Icon(
-                        imageVector = AppIcons.PushPin,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
-                if (favorite) {
-                    Icon(
-                        imageVector = AppIcons.Star,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
+            // Mirrors NoteCard: status indicators lead the header, the title follows at full width.
+            if (pinned || favorite) {
+                NoteStatusIcons(pinned = pinned, favorite = favorite, tint = MaterialTheme.colorScheme.primary)
             }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Text(
                 text = body,
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = bodyFontSize),

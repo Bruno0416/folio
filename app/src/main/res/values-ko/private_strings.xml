@@ -21,7 +21,6 @@
     <string name="private_retry_later">잠시 후 다시 시도하세요.</string>
     <string name="private_error">작업을 완료할 수 없습니다. 다시 시도하세요.</string>
     <string name="private_biometric">생체 인증으로 잠금 해제</string>
-    <string name="private_bio_off">생체 인증 끄기</string>
     <string name="private_bio_unavailable">강력한 생체 인증을 사용할 수 없습니다. 비밀번호를 사용하세요.</string>
     <string name="private_bio_missing">여기에서 사용하려면 Android에서 강력한 생체 인증을 등록하세요.</string>
     <string name="private_bio_busy">생체 인증을 일시적으로 사용할 수 없습니다. 나중에 다시 시도하거나 비밀번호를 사용하세요.</string>
@@ -43,7 +42,6 @@
     <string name="private_new_note">새 비공개 메모</string>
     <string name="private_title">제목</string>
     <string name="private_untitled">제목 없음</string>
-    <string name="private_show_search">검색</string>
     <string name="private_nomatch">일치하는 항목 없음</string>
     <string name="private_actions">메모 작업</string>
     <string name="private_body">비공개 메모 내용</string>

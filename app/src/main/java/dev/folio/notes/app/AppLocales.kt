@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
 import android.os.LocaleList
+import androidx.core.content.edit
 import java.util.Locale
 
 /**
@@ -40,9 +41,10 @@ object AppLocales {
             activity.getSystemService(LocaleManager::class.java).applicationLocales =
                 if (tag == null) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
         } else {
-            activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {
+            // Commit synchronously: recreate() reads the choice in attachBaseContext immediately.
+            activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit(commit = true) {
                 if (tag == null) remove(KEY) else putString(KEY, tag)
-            }.commit()
+            }
             activity.recreate()
         }
     }
