@@ -1,10 +1,12 @@
 package dev.folio.notes.feature.editor
 
+import dev.folio.notes.design.AppHaptic
 import dev.folio.notes.design.LocalFolioHaptics
+import dev.folio.notes.design.rememberFolioMotion
 import dev.folio.notes.design.toggle
+import dev.folio.notes.design.withFeedback
 import androidx.compose.animation.animateColorAsState
 import io.github.bruno0416.motion.MotionPreset
-import io.github.bruno0416.motion.rememberMotionSpec
 import dev.folio.notes.design.AppIcons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -49,7 +51,8 @@ fun EditorFormattingToolbar(
     onRedo: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // One haptic per explicit formatting action, however many lines the action transforms.
+    // One haptic per explicit formatting action, however many lines the action transforms. Menu
+    // items that call these pass `haptic = null` so the menu does not add a second event.
     val haptics = LocalFolioHaptics.current
     val inline: (MarkdownInlineStyle) -> Unit = { style ->
         val active = when (style) {
@@ -61,11 +64,19 @@ fun EditorFormattingToolbar(
         haptics.toggle(!active)
         onToggleInlineStyle(style)
     }
+    // Choosing a heading or block type from a menu is a selection.
+    // Choosing Paragraph on a paragraph changes nothing, so it stays silent.
     val block: (MarkdownBlockType) -> Unit = { type ->
-        val current = activeFormatting.blockType
-        val same = current == type || (type == MarkdownBlockType.CHECKLIST_UNCHECKED && current == MarkdownBlockType.CHECKLIST_CHECKED)
-        haptics.toggle(!same)
+        val unchanged = type == MarkdownBlockType.PARAGRAPH && activeFormatting.blockType == MarkdownBlockType.PARAGRAPH
+        if (!unchanged) haptics.perform(AppHaptic.Selection)
         onSetBlockType(type)
+    }
+    // The checklist button converts every selected line at once and toggles back when already on.
+    val checklist: () -> Unit = {
+        val current = activeFormatting.blockType
+        val isOn = current == MarkdownBlockType.CHECKLIST_UNCHECKED || current == MarkdownBlockType.CHECKLIST_CHECKED
+        haptics.toggle(!isOn)
+        onSetBlockType(MarkdownBlockType.CHECKLIST_UNCHECKED)
     }
     var showBlockMenu by remember { mutableStateOf(false) }
     var showMoreMenu by remember { mutableStateOf(false) }
@@ -86,7 +97,7 @@ fun EditorFormattingToolbar(
                 icon = AppIcons.Title,
                 contentDescription = stringResource(R.string.editor_format_block),
                 isActive = isHeadingOrBlockActive,
-                onClick = { showBlockMenu = true },
+                onClick = haptics.withFeedback(AppHaptic.Tap) { showBlockMenu = true },
                 testTag = EDITOR_TOOLBAR_BLOCK_TAG,
             )
             FolioMenu(
@@ -97,6 +108,7 @@ fun EditorFormattingToolbar(
                     first = true,
                     text = { Text(stringResource(R.string.editor_format_paragraph)) },
                     selected = activeFormatting.blockType == MarkdownBlockType.PARAGRAPH,
+                    haptic = null,
                     onClick = {
                         showBlockMenu = false
                         block(MarkdownBlockType.PARAGRAPH)
@@ -105,6 +117,7 @@ fun EditorFormattingToolbar(
                 FolioMenuItem(
                     text = { Text(stringResource(R.string.editor_format_heading_1)) },
                     selected = activeFormatting.blockType == MarkdownBlockType.HEADING_1,
+                    haptic = null,
                     onClick = {
                         showBlockMenu = false
                         block(MarkdownBlockType.HEADING_1)
@@ -113,6 +126,7 @@ fun EditorFormattingToolbar(
                 FolioMenuItem(
                     text = { Text(stringResource(R.string.editor_format_heading_2)) },
                     selected = activeFormatting.blockType == MarkdownBlockType.HEADING_2,
+                    haptic = null,
                     onClick = {
                         showBlockMenu = false
                         block(MarkdownBlockType.HEADING_2)
@@ -121,6 +135,7 @@ fun EditorFormattingToolbar(
                 FolioMenuItem(
                     text = { Text(stringResource(R.string.editor_format_heading_3)) },
                     selected = activeFormatting.blockType == MarkdownBlockType.HEADING_3,
+                    haptic = null,
                     onClick = {
                         showBlockMenu = false
                         block(MarkdownBlockType.HEADING_3)
@@ -129,6 +144,7 @@ fun EditorFormattingToolbar(
                 FolioMenuItem(
                     text = { Text(stringResource(R.string.editor_format_bullet_list)) },
                     selected = activeFormatting.blockType == MarkdownBlockType.BULLET_LIST,
+                    haptic = null,
                     onClick = {
                         showBlockMenu = false
                         block(MarkdownBlockType.BULLET_LIST)
@@ -137,6 +153,7 @@ fun EditorFormattingToolbar(
                 FolioMenuItem(
                     text = { Text(stringResource(R.string.editor_format_ordered_list)) },
                     selected = activeFormatting.blockType == MarkdownBlockType.ORDERED_LIST,
+                    haptic = null,
                     onClick = {
                         showBlockMenu = false
                         block(MarkdownBlockType.ORDERED_LIST)
@@ -146,6 +163,7 @@ fun EditorFormattingToolbar(
                     last = true,
                     text = { Text(stringResource(R.string.editor_format_quote)) },
                     selected = activeFormatting.blockType == MarkdownBlockType.QUOTE,
+                    haptic = null,
                     onClick = {
                         showBlockMenu = false
                         block(MarkdownBlockType.QUOTE)
@@ -177,7 +195,7 @@ fun EditorFormattingToolbar(
             icon = AppIcons.CheckBox,
             contentDescription = stringResource(R.string.editor_format_checklist),
             isActive = isChecklistActive,
-            onClick = { block(MarkdownBlockType.CHECKLIST_UNCHECKED) },
+            onClick = checklist,
             testTag = EDITOR_TOOLBAR_CHECKLIST_TAG,
         )
 
@@ -187,7 +205,7 @@ fun EditorFormattingToolbar(
             contentDescription = stringResource(R.string.editor_format_undo),
             isActive = false,
             enabled = canUndo,
-            onClick = onUndo,
+            onClick = haptics.withFeedback(AppHaptic.Tap, onUndo),
             testTag = EDITOR_TOOLBAR_UNDO_TAG,
         )
 
@@ -197,7 +215,7 @@ fun EditorFormattingToolbar(
                 icon = AppIcons.MoreHoriz,
                 contentDescription = stringResource(R.string.editor_format_more),
                 isActive = activeFormatting.isStrikethrough || activeFormatting.isInlineCode,
-                onClick = { showMoreMenu = true },
+                onClick = haptics.withFeedback(AppHaptic.Tap) { showMoreMenu = true },
                 testTag = EDITOR_TOOLBAR_MORE_TAG,
             )
             FolioMenu(
@@ -209,6 +227,7 @@ fun EditorFormattingToolbar(
                     text = { Text(stringResource(R.string.editor_format_heading_1)) },
                     leadingIcon = { Icon(AppIcons.Title, contentDescription = null) },
                     selected = activeFormatting.blockType == MarkdownBlockType.HEADING_1,
+                    haptic = null,
                     onClick = {
                         showMoreMenu = false
                         block(MarkdownBlockType.HEADING_1)
@@ -218,6 +237,7 @@ fun EditorFormattingToolbar(
                     text = { Text(stringResource(R.string.editor_format_heading_2)) },
                     leadingIcon = { Icon(AppIcons.Title, contentDescription = null) },
                     selected = activeFormatting.blockType == MarkdownBlockType.HEADING_2,
+                    haptic = null,
                     onClick = {
                         showMoreMenu = false
                         block(MarkdownBlockType.HEADING_2)
@@ -227,6 +247,7 @@ fun EditorFormattingToolbar(
                     text = { Text(stringResource(R.string.editor_format_heading_3)) },
                     leadingIcon = { Icon(AppIcons.Title, contentDescription = null) },
                     selected = activeFormatting.blockType == MarkdownBlockType.HEADING_3,
+                    haptic = null,
                     onClick = {
                         showMoreMenu = false
                         block(MarkdownBlockType.HEADING_3)
@@ -236,6 +257,7 @@ fun EditorFormattingToolbar(
                     text = { Text(stringResource(R.string.editor_format_bullet_list)) },
                     leadingIcon = { Icon(AppIcons.FormatListBulleted, contentDescription = null) },
                     selected = activeFormatting.blockType == MarkdownBlockType.BULLET_LIST,
+                    haptic = null,
                     onClick = {
                         showMoreMenu = false
                         block(MarkdownBlockType.BULLET_LIST)
@@ -245,6 +267,7 @@ fun EditorFormattingToolbar(
                     text = { Text(stringResource(R.string.editor_format_ordered_list)) },
                     leadingIcon = { Icon(AppIcons.FormatListNumbered, contentDescription = null) },
                     selected = activeFormatting.blockType == MarkdownBlockType.ORDERED_LIST,
+                    haptic = null,
                     onClick = {
                         showMoreMenu = false
                         block(MarkdownBlockType.ORDERED_LIST)
@@ -254,6 +277,7 @@ fun EditorFormattingToolbar(
                     text = { Text(stringResource(R.string.editor_format_quote)) },
                     leadingIcon = { Icon(AppIcons.FormatQuote, contentDescription = null) },
                     selected = activeFormatting.blockType == MarkdownBlockType.QUOTE,
+                    haptic = null,
                     onClick = {
                         showMoreMenu = false
                         block(MarkdownBlockType.QUOTE)
@@ -263,6 +287,7 @@ fun EditorFormattingToolbar(
                     text = { Text(stringResource(R.string.editor_format_strikethrough)) },
                     leadingIcon = { Icon(AppIcons.FormatStrikethrough, contentDescription = null) },
                     selected = activeFormatting.isStrikethrough,
+                    haptic = null,
                     onClick = {
                         showMoreMenu = false
                         inline(MarkdownInlineStyle.STRIKETHROUGH)
@@ -272,6 +297,7 @@ fun EditorFormattingToolbar(
                     text = { Text(stringResource(R.string.editor_format_inline_code)) },
                     leadingIcon = { Icon(AppIcons.Code, contentDescription = null) },
                     selected = activeFormatting.isInlineCode,
+                    haptic = null,
                     onClick = {
                         showMoreMenu = false
                         inline(MarkdownInlineStyle.INLINE_CODE)
@@ -302,7 +328,8 @@ private fun ToolbarFormatButton(
     enabled: Boolean = true,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val motion = rememberMotionSpec(MotionPreset.Snappy)
+    // Reduced motion: the active colours land at once.
+    val motion = rememberFolioMotion(MotionPreset.Snappy)
     val containerColor by animateColorAsState(
         if (isActive) colorScheme.secondaryContainer else colorScheme.secondaryContainer.copy(alpha = 0f), motion.effects(), label = "Format container",
     )

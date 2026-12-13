@@ -21,7 +21,7 @@ These rules are permanent. Each one has a shared implementation in the design pa
 3. Render notes only through NoteCard, in both the public and the Locked libraries.
 4. Use FolioTextField (Filled for search, Outlined for forms) for every text input except the Markdown editor and the PIN keypad.
 5. Use FolioAlertDialog for dialogs. Apply the confirmed action first, then let the exit animation play.
-6. Read motion only from LocalMotionMode and rememberMotionSpec. Reduced and Disabled modes keep the state change and remove scale, slide and overshoot.
+6. Read motion only from LocalMotionMode and rememberFolioMotion. Reduced and Disabled modes keep the state change and land it at once, without slide, scale, overshoot or decorative fades.
 7. Fire haptics only through LocalFolioHaptics with a semantic AppHaptic. Never call the Vibrator or performHapticFeedback directly.
 8. PIN feedback must reveal nothing about the credential. Use identical pulses for every key and Reject only after a complete attempt.
 9. Respect both Folio's haptic setting and Android's touch-feedback setting. Accessibility preferences survive the appearance reset.

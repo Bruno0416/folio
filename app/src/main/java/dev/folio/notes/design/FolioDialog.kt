@@ -40,19 +40,23 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.bruno0416.motion.MotionPreset
-import io.github.bruno0416.motion.rememberMotionSpec
 
 /** Lets dialog buttons close the dialog with its exit motion. */
 @Stable
-class FolioDialogScope internal constructor(private val close: () -> Unit) {
+class FolioDialogScope internal constructor(
+    private val haptics: HapticFeedbackController,
+    private val close: () -> Unit,
+) {
     /**
-     * Runs [action] immediately, so state and privacy changes are never delayed, then plays the
-     * exit motion. The caller's `onDismissRequest` is invoked after the exit finishes. Buttons stay
-     * composed during the exit, so only the first dismissal runs its action.
+     * Plays [haptic], when given, and runs [action] immediately, so state and privacy changes are
+     * never delayed, then plays the exit motion. The caller's `onDismissRequest` is invoked after the
+     * exit finishes. Buttons stay composed during the exit, so only the first dismissal runs its
+     * action and its haptic. Pass a haptic only for an explicit button: Back and outside taps are silent.
      */
-    fun dismiss(action: () -> Unit = {}) {
+    fun dismiss(haptic: AppHaptic? = null, action: () -> Unit = {}) {
         if (dismissed) return
         dismissed = true
+        haptic?.let(haptics::perform)
         action()
         close()
     }
@@ -63,7 +67,7 @@ class FolioDialogScope internal constructor(private val close: () -> Unit) {
 /**
  * Alert dialog with matching enter and exit motion for every dismissal path: confirm, cancel,
  * tapping outside and Back. The dialog stays composed until its exit completes; callers must
- * remove it only from [onDismissRequest]. Reduced motion keeps a short fade without scaling.
+ * remove it only from [onDismissRequest]. Reduced motion shows and removes it at once.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -79,16 +83,17 @@ internal fun FolioAlertDialog(
     val visible = remember { MutableTransitionState(false).apply { targetState = true } }
     var closing by remember { mutableStateOf(false) }
     val currentDismiss by rememberUpdatedState(onDismissRequest)
-    val scope = remember { FolioDialogScope { closing = true; visible.targetState = false } }
+    val haptics = LocalFolioHaptics.current
+    val scope = remember(haptics) { FolioDialogScope(haptics) { closing = true; visible.targetState = false } }
     LaunchedEffect(visible.isIdle, visible.currentState, closing) {
         if (closing && visible.isIdle && !visible.currentState) currentDismiss()
     }
-    val motion = rememberMotionSpec(MotionPreset.Expressive)
+    val motion = rememberFolioMotion(MotionPreset.Expressive)
     BasicAlertDialog(onDismissRequest = { scope.dismiss() }, modifier = modifier) {
         AnimatedVisibility(
             visibleState = visible,
-            enter = fadeIn(motion.effects()) + scaleIn(motion.spatial(), initialScale = if (motion.reducedMotion) 1f else 0.88f),
-            exit = fadeOut(motion.effects()) + scaleOut(motion.spatial(), targetScale = if (motion.reducedMotion) 1f else 0.94f),
+            enter = motion.enter { fadeIn(motion.effects()) + scaleIn(motion.spatial(), initialScale = 0.88f) },
+            exit = motion.exit { fadeOut(motion.effects()) + scaleOut(motion.spatial(), targetScale = 0.94f) },
         ) {
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,

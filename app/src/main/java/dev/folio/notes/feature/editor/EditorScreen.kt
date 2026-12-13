@@ -11,7 +11,8 @@ import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import io.github.bruno0416.motion.MotionPreset
 import io.github.bruno0416.motion.predictiveBackScale
-import io.github.bruno0416.motion.rememberMotionSpec
+import dev.folio.notes.design.rememberFolioMotion
+import dev.folio.notes.design.withFeedback
 import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
@@ -107,6 +108,7 @@ fun EditorScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val density = LocalDensity.current
+    val haptics = LocalFolioHaptics.current
 
     // Room and the retained ViewModel own the document. Android's saved-instance
     // bundle travels over Binder and must never contain the body or its edit history.
@@ -146,6 +148,7 @@ fun EditorScreen(
     }
 
     fun openReminder() {
+        haptics.perform(AppHaptic.Tap)
         captureVisibleEdits()
         keyboardController?.hide()
         onOpenReminderSheet()
@@ -212,8 +215,10 @@ fun EditorScreen(
         }
     }
 
+    // The preview follows the gesture directly. Reduced motion keeps the gesture and its commit but
+    // drops the decorative scale and snaps the return to rest instead of animating it.
     val backProgress = remember { Animatable(0f) }
-    val backMotion = rememberMotionSpec(MotionPreset.Snappy)
+    val backMotion = rememberFolioMotion(MotionPreset.Snappy)
     PredictiveBackHandler(enabled = !isExitInFlight) { events ->
         try {
             events.collect { event -> backProgress.snapTo(event.progress) }
@@ -309,10 +314,11 @@ fun EditorScreen(
     }
 
     val colorScheme = MaterialTheme.colorScheme
-    val haptics = LocalFolioHaptics.current
 
     Scaffold(
-        modifier = modifier.fillMaxSize().predictiveBackScale({ backProgress.value }),
+        modifier = modifier
+            .fillMaxSize()
+            .then(if (backMotion.reduced) Modifier else Modifier.predictiveBackScale({ backProgress.value })),
         containerColor = colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -323,7 +329,7 @@ fun EditorScreen(
                 ),
                 navigationIcon = {
                     IconButton(
-                        onClick = requestExit,
+                        onClick = haptics.withFeedback(AppHaptic.Navigation, requestExit),
                     ) {
                         Icon(
                             imageVector = AppIcons.ArrowBack,
@@ -413,7 +419,7 @@ fun EditorScreen(
                         }
 
                         Box {
-                            IconButton(onClick = { showOverflowMenu = true }) {
+                            IconButton(onClick = haptics.withFeedback(AppHaptic.Tap) { showOverflowMenu = true }) {
                                 Icon(
                                     imageVector = AppIcons.MoreVert,
                                     contentDescription = stringResource(R.string.editor_action_more),
@@ -528,18 +534,23 @@ fun EditorScreen(
                     TrashedReadOnlyBanner(
                         onRestore = {
                             viewModel.restoreFromTrash {
-                                onShowSnackbar(restoredMessage, null)
+                                // The repository reports success off the main thread.
+                                coroutineScope.launch(Dispatchers.Main.immediate) {
+                                    haptics.perform(AppHaptic.Confirm)
+                                    onShowSnackbar(restoredMessage, null)
+                                }
                             }
                         },
-                        onDeleteForever = { showDeleteForeverDialog = true },
+                        onDeleteForever = haptics.withFeedback(AppHaptic.Tap) { showDeleteForeverDialog = true },
                         modifier = Modifier.padding(bottom = 12.dp),
                     )
                 }
 
                 if (uiState.saveStatus == SaveStatus.ERROR) {
                     SaveErrorBanner(
-                        onRetry = { viewModel.retrySave() },
+                        onRetry = haptics.withFeedback(AppHaptic.Tap) { viewModel.retrySave() },
                         onCopy = {
+                            haptics.perform(AppHaptic.Tap)
                             onCopyText(viewModel.getCopyableContent())
                             onShowSnackbar(copiedMessage, null)
                         },
@@ -557,7 +568,12 @@ fun EditorScreen(
                     ) {
                         if (!folderName.isNullOrBlank()) {
                             AssistChip(
-                                onClick = { if (!uiState.isReadOnly) onOpenFolderPicker() },
+                                onClick = {
+                                    if (!uiState.isReadOnly) {
+                                        haptics.perform(AppHaptic.Tap)
+                                        onOpenFolderPicker()
+                                    }
+                                },
                                 label = { Text(folderName) },
                                 leadingIcon = {
                                     Icon(
@@ -647,15 +663,15 @@ fun EditorScreen(
             icon = AppIcons.Warning,
             text = { Text(stringResource(R.string.editor_discard_dialog_message)) },
             confirmButton = {
-                TextButton(onClick = { dismiss { viewModel.retrySave() } }) {
+                TextButton(onClick = { dismiss(AppHaptic.Tap) { viewModel.retrySave() } }) {
                     Text(stringResource(R.string.editor_discard_dialog_retry))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { dismiss() }) {
+                TextButton(onClick = { dismiss(AppHaptic.Tap) }) {
                     Text(stringResource(R.string.editor_discard_dialog_stay))
                 }
-                TextButton(onClick = { dismiss { viewModel.confirmDiscardAndExit(onComplete = onNavigateBack) } }) {
+                TextButton(onClick = { dismiss(AppHaptic.Confirm) { viewModel.confirmDiscardAndExit(onComplete = onNavigateBack) } }) {
                     Text(text = stringResource(R.string.editor_discard_dialog_discard), color = colorScheme.error)
                 }
             },
@@ -671,8 +687,7 @@ fun EditorScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        dismiss {
-                            haptics.perform(AppHaptic.Confirm)
+                        dismiss(AppHaptic.Confirm) {
                             viewModel.deletePermanently(onComplete = onNavigateBack)
                         }
                     },
@@ -681,7 +696,7 @@ fun EditorScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { dismiss() }) {
+                TextButton(onClick = { dismiss(AppHaptic.Tap) }) {
                     Text(stringResource(R.string.editor_delete_forever_cancel))
                 }
             },

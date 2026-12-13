@@ -7,7 +7,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -202,6 +201,7 @@ fun ColorScheme.toAmoled(): ColorScheme = copy(
 @Composable
 fun FolioTheme(
     settings: AppearanceSettings = AppearanceSettings(),
+    hapticTrace: HapticTraceSink? = null,
     content: @Composable () -> Unit,
 ) {
     val systemDark = isSystemInDarkTheme()
@@ -212,7 +212,7 @@ fun FolioTheme(
         userReduceMotion = settings.reduceMotion,
         animatorDurationScale = if (rememberReducedMotion()) 0f else 1f,
     )
-    val (haptics, hapticsEnabled) = rememberFolioHaptics(settings.hapticsEnabled)
+    val (haptics, hapticsEnabled) = rememberFolioHaptics(settings.hapticsEnabled, hapticTrace)
     val platformHaptics = LocalHapticFeedback.current
     val gatedHaptics = remember(platformHaptics) { GatedHapticFeedback(platformHaptics, hapticsEnabled) }
 
@@ -225,8 +225,9 @@ fun FolioTheme(
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
-            // Reduced motion keeps Material components responsive but removes spring overshoot.
-            motionScheme = if (motionMode == MotionMode.Expressive) MotionScheme.expressive() else MotionScheme.standard(),
+            // Reduced and Disabled modes make Material's own movement land at once (sheets, drawer,
+            // menus, switches, selection controls); see ReducedMotionScheme.
+            motionScheme = materialMotionScheme(motionMode),
             shapes = FolioShapes,
             typography = if (settings.font == AppFont.SYSTEM) systemTypography else FolioTypography,
             content = content,

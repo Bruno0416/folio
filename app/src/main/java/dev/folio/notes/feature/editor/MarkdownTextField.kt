@@ -10,7 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import io.github.bruno0416.motion.MotionPreset
-import io.github.bruno0416.motion.rememberMotionSpec
+import dev.folio.notes.design.rememberFolioMotion
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.ripple
 import androidx.compose.foundation.background
@@ -610,7 +610,8 @@ private fun InteractiveMarkdownCheckbox(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(6.dp)
-    val motion = rememberMotionSpec(MotionPreset.Snappy)
+    // Reduced motion: fill, border and check mark land in their final state at once.
+    val motion = rememberFolioMotion(MotionPreset.Snappy)
     val boxBackground by animateColorAsState(
         if (checked) colorScheme.primary else colorScheme.primary.copy(alpha = 0f), motion.effects(), label = "Checkbox fill",
     )
@@ -662,8 +663,8 @@ private fun InteractiveMarkdownCheckbox(
                 ) {
                     AnimatedVisibility(
                         visible = checked,
-                        enter = fadeIn(motion.effects()) + scaleIn(motion.spatial(), initialScale = if (motion.reducedMotion) 1f else 0.6f),
-                        exit = fadeOut(motion.effects()),
+                        enter = motion.enter { fadeIn(motion.effects()) + scaleIn(motion.spatial(), initialScale = 0.6f) },
+                        exit = motion.exit { fadeOut(motion.effects()) },
                     ) {
                         Icon(
                             imageVector = AppIcons.Check,

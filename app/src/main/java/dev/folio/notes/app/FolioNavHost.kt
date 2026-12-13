@@ -7,6 +7,11 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
 import androidx.compose.animation.EnterTransition
+import dev.folio.notes.design.LocalMotionMode
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.State
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -139,26 +144,18 @@ fun FolioNavHost(
         }
     }
 
-    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>()
-    val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    // The graph keeps the transition lambdas it was built with, so they read the motion policy
+    // through this state when a navigation starts. A preference change applies to the next
+    // navigation without restarting Folio.
+    val navMotion by rememberNavMotion()
 
     NavHost(
         navController = navController,
         startDestination = FolioRoutes.LIBRARY,
-        enterTransition = {
-            slideInHorizontally(animationSpec = spatialSpec) { it / 6 } +
-                fadeIn(animationSpec = effectsSpec)
-        },
-        exitTransition = {
-            fadeOut(animationSpec = effectsSpec)
-        },
-        popEnterTransition = {
-            fadeIn(animationSpec = effectsSpec)
-        },
-        popExitTransition = {
-            slideOutHorizontally(animationSpec = spatialSpec) { it / 6 } +
-                fadeOut(animationSpec = effectsSpec)
-        },
+        enterTransition = { navMotion.forwardEnter(divisor = 6) },
+        exitTransition = { navMotion.fadeExit() },
+        popEnterTransition = { navMotion.fadeEnter() },
+        popExitTransition = { navMotion.backExit() },
     ) {
         composable(
             route = FolioRoutes.LIBRARY,
@@ -347,7 +344,7 @@ fun FolioNavHost(
                 navArgument("open") { type = NavType.StringType; defaultValue = "" },
                 navArgument("security") { type = NavType.BoolType; defaultValue = false },
             ),
-            enterTransition = { fadeIn(animationSpec = effectsSpec) + slideInHorizontally(animationSpec = spatialSpec) { it / 12 } },
+            enterTransition = { navMotion.forwardEnter(divisor = 12) },
             exitTransition = { ExitTransition.None },
             popEnterTransition = { EnterTransition.None },
             popExitTransition = { ExitTransition.None },
@@ -378,3 +375,33 @@ fun FolioNavHost(
         }
     }
 }
+
+/** Navigation transitions under the current motion policy. Reduced modes switch screens at once. */
+internal class NavMotion(
+    val reduced: Boolean,
+    val spatial: FiniteAnimationSpec<IntOffset>,
+    val effects: FiniteAnimationSpec<Float>,
+) {
+    fun forwardEnter(divisor: Int): EnterTransition =
+        if (reduced) EnterTransition.None else slideInHorizontally(spatial) { it / divisor } + fadeIn(effects)
+
+    fun fadeEnter(): EnterTransition = if (reduced) EnterTransition.None else fadeIn(effects)
+
+    fun fadeExit(): ExitTransition = if (reduced) ExitTransition.None else fadeOut(effects)
+
+    fun backExit(): ExitTransition =
+        if (reduced) ExitTransition.None else slideOutHorizontally(spatial) { it / 6 } + fadeOut(effects)
+}
+
+/**
+ * The current [NavMotion] as state. Read it inside transition lambdas so a graph built once follows
+ * the motion preference live.
+ */
+@Composable
+internal fun rememberNavMotion(): State<NavMotion> = rememberUpdatedState(
+    NavMotion(
+        reduced = LocalMotionMode.current.reduced,
+        spatial = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        effects = MaterialTheme.motionScheme.defaultEffectsSpec(),
+    ),
+)

@@ -64,6 +64,7 @@ import dev.folio.notes.design.SettingsSectionHeader
 import dev.folio.notes.app.AppLocales
 import androidx.activity.compose.LocalActivity
 import dev.folio.notes.design.supportsDynamicColor
+import dev.folio.notes.design.withFeedback
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.launch
@@ -83,13 +84,14 @@ fun SettingsScreen(
 
     val resetDoneMessage = stringResource(R.string.settings_reset_done)
     val dynamicSupported = supportsDynamicColor()
+    val haptics = LocalFolioHaptics.current
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(text = stringResource(R.string.settings_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(onClick = haptics.withFeedback(AppHaptic.Navigation, onNavigateBack)) {
                         Icon(
                             imageVector = AppIcons.ArrowBack,
                             contentDescription = stringResource(R.string.cd_back),
@@ -135,7 +137,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = { scope.launch { appearanceStore.retryLoad() } }) {
+                        TextButton(onClick = haptics.withFeedback(AppHaptic.Tap) { scope.launch { appearanceStore.retryLoad() } }) {
                             Text(text = stringResource(R.string.action_retry))
                         }
                     }
@@ -252,7 +254,6 @@ fun SettingsScreen(
                     checked = settings.reduceMotion,
                     onClick = { scope.launch { appearanceStore.setReduceMotion(!settings.reduceMotion) } },
                 )
-                val haptics = LocalFolioHaptics.current
                 SettingsListItem(
                     title = stringResource(R.string.settings_haptics_title),
                     supporting = stringResource(R.string.settings_haptics_description),
@@ -294,6 +295,7 @@ fun SettingsScreen(
                     supporting = stringResource(R.string.settings_security_summary),
                     icon = AppIcons.Lock,
                     position = GroupPosition.Single,
+                    clickHaptic = AppHaptic.Navigation,
                     onClick = onOpenSecurity,
                     trailing = { Icon(AppIcons.OpenChoice, null) },
                 )
@@ -305,7 +307,6 @@ fun SettingsScreen(
     }
 
     if (showResetConfirm) {
-        val haptics = LocalFolioHaptics.current
         FolioAlertDialog(
             onDismissRequest = { showResetConfirm = false },
             title = stringResource(R.string.settings_reset_dialog_title),
@@ -314,8 +315,7 @@ fun SettingsScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        dismiss {
-                            haptics.perform(AppHaptic.Confirm)
+                        dismiss(AppHaptic.Confirm) {
                             scope.launch {
                                 appearanceStore.resetAppearance()
                                 snackbarHostState.showSnackbar(resetDoneMessage)
@@ -327,7 +327,7 @@ fun SettingsScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { dismiss() }) {
+                TextButton(onClick = { dismiss(AppHaptic.Tap) }) {
                     Text(text = stringResource(R.string.action_cancel))
                 }
             },

@@ -45,9 +45,10 @@ import dev.folio.notes.design.LocalFolioHaptics
 import dev.folio.notes.design.LocalFolioSpacing
 import dev.folio.notes.design.NoteCard
 import dev.folio.notes.design.NoteCardContent
+import dev.folio.notes.design.rememberFolioMotion
+import dev.folio.notes.design.withFeedback
 import dev.folio.notes.feature.locked.data.VaultRepository
 import io.github.bruno0416.motion.MotionPreset
-import io.github.bruno0416.motion.rememberMotionSpec
 import kotlinx.coroutines.CancellationException
 
 private sealed interface PrivateContent {
@@ -97,14 +98,16 @@ internal fun PrivateLibrary(
         query.isNotBlank() -> PrivateContent.NoMatch
         else -> PrivateContent.Empty
     }
-    val motion = rememberMotionSpec(MotionPreset.Smooth)
+    val motion = rememberFolioMotion(MotionPreset.Smooth)
     val haptics = LocalFolioHaptics.current
     Box(Modifier.fillMaxSize()) {
         AnimatedContent(
             targetState = state,
             transitionSpec = {
-                (fadeIn(motion.effects()) + scaleIn(motion.spatial(), initialScale = if (motion.reducedMotion) 1f else 0.96f))
-                    .togetherWith(fadeOut(motion.effects()))
+                motion.content {
+                    (fadeIn(motion.effects()) + scaleIn(motion.spatial(), initialScale = 0.96f))
+                        .togetherWith(fadeOut(motion.effects()))
+                }
             },
             label = "Private library content",
         ) { content ->
@@ -149,7 +152,7 @@ internal fun PrivateLibrary(
         if (!trash) {
             val label = stringResource(R.string.private_new_note)
             ExtendedFloatingActionButton(
-                onClick = onNew,
+                onClick = haptics.withFeedback(AppHaptic.Tap, onNew),
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).semantics { contentDescription = label },
                 icon = { Icon(AppIcons.Edit, null) },
                 text = { Text(label) },
@@ -168,6 +171,8 @@ private fun PrivateNoteGrid(
     onRestore: (String) -> Unit,
 ) {
     val spacing = LocalFolioSpacing.current
+    // Expressive keeps the default item animation; reduced modes place, add and remove items at once.
+    val reduced = rememberFolioMotion().reduced
     val list = appearance.layoutMode == LibraryLayoutMode.LIST
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Same column rule as the public library.
@@ -195,7 +200,7 @@ private fun PrivateNoteGrid(
                     list = list,
                     enabled = !trash,
                     onClick = { onOpen(note.id) },
-                    modifier = Modifier.animateItem(),
+                    modifier = if (reduced) Modifier.animateItem(null, null, null) else Modifier.animateItem(),
                     footer = if (trash) {
                         { TextButton(onClick = { onRestore(note.id) }) { Text(stringResource(R.string.private_trash_restore)) } }
                     } else null,

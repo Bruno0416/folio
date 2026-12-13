@@ -91,12 +91,16 @@ fun SettingsListItem(
     checked: Boolean? = null,
     destructive: Boolean = false,
     toggleHaptics: Boolean = true,
+    clickHaptic: AppHaptic? = AppHaptic.Tap,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val shape = SettingsGeometry.shape(position)
     val haptics = LocalFolioHaptics.current
     val action = if (checked == null) {
-        Modifier.shapedClickable(shape, enabled = enabled, onClick = onClick)
+        Modifier.shapedClickable(shape, enabled = enabled) {
+            clickHaptic?.let(haptics::perform)
+            onClick()
+        }
     } else {
         Modifier.clip(shape).toggleable(checked, enabled = enabled, role = Role.Switch) {
             if (toggleHaptics) haptics.toggle(!checked)

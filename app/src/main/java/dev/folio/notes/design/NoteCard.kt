@@ -55,6 +55,7 @@ internal fun NoteCard(
     val colors = MaterialTheme.colorScheme
     val hasStatus = content.pinned || content.favorite
     val actionsLabel = stringResource(R.string.cd_note_actions)
+    val haptics = LocalFolioHaptics.current
     Surface(
         color = if (emphasized) colors.surfaceContainerHigh else colors.surfaceContainer,
         shape = shape,
@@ -64,8 +65,9 @@ internal fun NoteCard(
                 shape = shape,
                 enabled = enabled,
                 onLongClickLabel = if (onOpenActions != null) actionsLabel else null,
+                // Long press keeps Compose's own long-press haptic, gated by Folio's preference.
                 onLongClick = onOpenActions,
-                onClick = onClick,
+                onClick = haptics.withFeedback(AppHaptic.Tap, onClick),
             ),
     ) {
         // The overflow button brings its own 48 dp target; the end padding keeps its icon optically
@@ -129,7 +131,9 @@ private fun NoteTitle(title: String?, list: Boolean, modifier: Modifier) {
 
 @Composable
 private fun NoteOverflowButton(onClick: () -> Unit, label: String) {
-    IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
+    val haptics = LocalFolioHaptics.current
+    // The button consumes the press, so the card's own Tap never plays as well.
+    IconButton(onClick = haptics.withFeedback(AppHaptic.Tap, onClick), modifier = Modifier.size(40.dp)) {
         Icon(
             imageVector = AppIcons.MoreVert,
             contentDescription = label,

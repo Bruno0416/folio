@@ -28,9 +28,7 @@ import dev.folio.notes.core.contracts.MarkdownEngine
 import dev.folio.notes.core.model.AppearanceSettings
 import dev.folio.notes.design.*
 import dev.folio.notes.feature.locked.data.*
-import io.github.bruno0416.motion.MotionNavigation
 import io.github.bruno0416.motion.MotionPreset
-import io.github.bruno0416.motion.rememberMotionSpec
 import kotlinx.coroutines.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,7 +69,7 @@ fun LockedScreen(
     var query by remember { mutableStateOf("") }
     val editorActions = remember { PrivateEditorActions() }
     var refresh by remember { mutableIntStateOf(0) }
-    val motion = rememberMotionSpec(MotionPreset.Snappy)
+    val motion = rememberFolioMotion(MotionPreset.Snappy)
     val saveFailed by writes.saveFailed.collectAsStateWithLifecycle()
     PrivateSurface(activity, onLeave = { model.clear(); vault.lock(); writes.flushForStop() }) {
         key(generation) {
@@ -158,10 +156,14 @@ fun LockedScreen(
                             vault.moveIn(checkNotNull(model.ticket))
                             pendingMove = null
                             vault.finishSetupEnrollment()
+                            // The move is the confirmed outcome, whichever credential authorized it.
+                            haptics.perform(AppHaptic.Confirm)
                             onMoved()
                             return
                         }
-                        if (newSetup) haptics.perform(AppHaptic.Confirm)
+                        // One confirmation for a typed credential or a new PIN. BiometricPrompt gives its
+                        // own success feedback, so a biometric unlock (no typed value) adds none.
+                        if (newSetup || value != null) haptics.perform(AppHaptic.Confirm)
                         when {
                             newSetup && available -> {
                                 model.ticket = vault.beginEnrollmentAfterSetup()
@@ -254,7 +256,7 @@ fun LockedScreen(
             Scaffold(topBar = {
                 AnimatedContent(
                     targetState = searching && showPrivate,
-                    transitionSpec = { MotionNavigation.fadeThrough(motion.reducedMotion) },
+                    transitionSpec = { motion.fadeThrough() },
                     label = "Private search toolbar",
                 ) { searchBar ->
                     if (searchBar) {
@@ -269,21 +271,21 @@ fun LockedScreen(
                         )
                     } else TopAppBar(
                         title = { Text(stringResource(if (security && showPrivate) R.string.private_security else if (showTrash && showPrivate) R.string.private_trash else R.string.private_section)) },
-                        navigationIcon = { IconButton(onClick = { back() }) { Icon(AppIcons.ArrowBack, stringResource(R.string.private_back)) } },
+                        navigationIcon = { IconButton(onClick = haptics.withFeedback(AppHaptic.Navigation, ::back)) { Icon(AppIcons.ArrowBack, stringResource(R.string.private_back)) } },
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                         actions = {
                             if (showPrivate) {
                                 val library = editorId == null && !security
                                 if (library) {
-                                    IconButton(onClick = { searching = true }) { Icon(AppIcons.Search, stringResource(R.string.private_search)) }
+                                    IconButton(onClick = haptics.withFeedback(AppHaptic.Tap) { searching = true }) { Icon(AppIcons.Search, stringResource(R.string.private_search)) }
                                 }
-                                IconButton(onClick = { model.suppressAutomaticPrompt(); lockNow() }) {
+                                IconButton(onClick = haptics.withFeedback(AppHaptic.Confirm) { model.suppressAutomaticPrompt(); lockNow() }) {
                                     Icon(AppIcons.Lock, stringResource(R.string.private_lock_now))
                                 }
                                 if (library || editorId != null) {
                                     var menu by remember { mutableStateOf(false) }
                                     Box {
-                                        IconButton(onClick = { menu = true }) {
+                                        IconButton(onClick = haptics.withFeedback(AppHaptic.Tap) { menu = true }) {
                                             Icon(AppIcons.MoreVert, stringResource(if (editorId != null) R.string.private_actions else R.string.private_more_options))
                                         }
                                         FolioMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -296,17 +298,21 @@ fun LockedScreen(
                                                 FolioMenuItem(
                                                     text = { Text(stringResource(R.string.private_trash_action)) }, last = true, destructive = true,
                                                     leadingIcon = { Icon(AppIcons.Delete, null) },
+                                                    // The editor plays Confirm once the vault has trashed the note.
+                                                    haptic = AppHaptic.Tap,
                                                     onClick = { menu = false; editorActions.trash?.invoke() },
                                                 )
                                             } else {
                                                 FolioMenuItem(
                                                     text = { Text(stringResource(if (showTrash) R.string.private_section else R.string.private_trash)) }, first = true,
                                                     leadingIcon = { Icon(if (showTrash) AppIcons.Description else AppIcons.Delete, null) },
+                                                    haptic = AppHaptic.Navigation,
                                                     onClick = { menu = false; showTrash = !showTrash },
                                                 )
                                                 FolioMenuItem(
                                                     text = { Text(stringResource(R.string.private_security)) }, last = true,
                                                     leadingIcon = { Icon(AppIcons.Settings, null) },
+                                                    haptic = AppHaptic.Navigation,
                                                     onClick = { menu = false; security = true },
                                                 )
                                             }
@@ -323,16 +329,18 @@ fun LockedScreen(
                     if (feedback != 0 && !pinPanel) Text(stringResource(feedback), Modifier.padding(horizontal = 20.dp).semantics { liveRegion = LiveRegionMode.Polite })
                     if (saveFailed) {
                         Text(stringResource(R.string.private_save_issue), Modifier.padding(horizontal = 16.dp))
-                        TextButton(onClick = { writes.retry() }) { Text(stringResource(R.string.private_retry)) }
+                        TextButton(onClick = haptics.withFeedback(AppHaptic.Tap) { writes.retry() }) { Text(stringResource(R.string.private_retry)) }
                     }
                     if (!showPrivate) {
                         if (credential == null || credential == VaultCredential.Unsupported || !model.initialized) {
                             if (credential == VaultCredential.Unsupported) Text(stringResource(R.string.pin_corrupt))
                         } else {
                             AnimatedContent(targetState = presented.step, transitionSpec = {
-                                val sign = if (targetState.ordinal >= initialState.ordinal) 1 else -1
-                                (slideInHorizontally(motion.spatial()) { if (motion.reducedMotion) 0 else sign * it / 12 } + fadeIn(motion.effects()))
-                                    .togetherWith(fadeOut(motion.effects()))
+                                motion.content {
+                                    val sign = if (targetState.ordinal >= initialState.ordinal) 1 else -1
+                                    (slideInHorizontally(motion.spatial()) { sign * it / 12 } + fadeIn(motion.effects()))
+                                        .togetherWith(fadeOut(motion.effects()))
+                                }
                             }, label = "Private authentication") { page ->
                                 when (page) {
                                     PinStep.Welcome -> GateIntro() { model.step(PinStep.Create) }
@@ -345,7 +353,7 @@ fun LockedScreen(
                                         GateHeading(stringResource(R.string.private_locked))
                                         LegacyPasswordForm(busy || wait > 0, ::submit)
                                         if (wait > 0) Text(stringResource(R.string.pin_wait, wait))
-                                        if (model.task == CredentialTask.Enter && bio && available) TextButton(onClick = ::bioUnlock) { Text(stringResource(R.string.private_biometric)) }
+                                        if (model.task == CredentialTask.Enter && bio && available) TextButton(onClick = haptics.withFeedback(AppHaptic.Tap, ::bioUnlock)) { Text(stringResource(R.string.private_biometric)) }
                                     }
                                     PinStep.Migration, PinStep.Biometrics -> GateChoice(
                                         if (page == PinStep.Migration) R.string.pin_switch else R.string.pin_quick,
@@ -367,7 +375,7 @@ fun LockedScreen(
                         // Outgoing decrypted composables are removed immediately when authorization is revoked.
                         key(editorId, security, showTrash) {
                             AnimatedVisibility(visibleState = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } },
-                                enter = fadeIn(motion.effects()) + slideInHorizontally(motion.spatial()) { if (motion.reducedMotion) 0 else it / 16 }) {
+                                enter = motion.enter { fadeIn(motion.effects()) + slideInHorizontally(motion.spatial()) { it / 16 } }) {
                                 when {
                                     security -> PrivateSecurity(credential == VaultCredential.LegacyPassword, bio, availability) { task ->
                                         primary(task)

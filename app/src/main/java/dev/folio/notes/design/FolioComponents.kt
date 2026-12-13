@@ -185,8 +185,9 @@ fun FolioEmptyState(
             }
             if (actionLabel != null && onAction != null) {
                 Spacer(modifier = Modifier.height(20.dp))
+                val haptics = LocalFolioHaptics.current
                 Button(
-                    onClick = onAction,
+                    onClick = haptics.withFeedback(AppHaptic.Tap, onAction),
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Text(text = actionLabel)

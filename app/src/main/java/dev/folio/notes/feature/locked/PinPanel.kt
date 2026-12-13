@@ -17,9 +17,12 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.folio.notes.R
+import dev.folio.notes.design.AppHaptic
+import dev.folio.notes.design.LocalFolioHaptics
 import dev.folio.notes.design.PinKeypad
+import dev.folio.notes.design.rememberFolioMotion
+import dev.folio.notes.design.withFeedback
 import io.github.bruno0416.motion.MotionPreset
-import io.github.bruno0416.motion.rememberMotionSpec
 
 @Composable
 internal fun PinPanel(
@@ -33,7 +36,8 @@ internal fun PinPanel(
     onBiometric: (() -> Unit)?,
 ) {
     val colors = MaterialTheme.colorScheme
-    val motion = rememberMotionSpec(MotionPreset.Snappy)
+    val motion = rememberFolioMotion(MotionPreset.Snappy)
+    val haptics = LocalFolioHaptics.current
     val countLabel = stringResource(R.string.pin_count, state.digits, state.length)
     val error = when {
         waitSeconds > 0 -> stringResource(R.string.pin_wait, waitSeconds)
@@ -90,7 +94,7 @@ internal fun PinPanel(
         }
         val next: @Composable () -> Unit = {
             if (state.step == PinStep.Create) {
-                Button(onClick = onContinue, enabled = enabled && state.digits >= 4) { Text(stringResource(R.string.pin_continue)) }
+                Button(onClick = haptics.withFeedback(AppHaptic.Tap, onContinue), enabled = enabled && state.digits >= 4) { Text(stringResource(R.string.pin_continue)) }
             }
         }
         if (sideBySide) {

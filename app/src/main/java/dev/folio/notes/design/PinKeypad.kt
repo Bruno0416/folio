@@ -74,7 +74,7 @@ internal fun PinKeypad(
                         number == -2 -> IconButton(onClick = ::delete, enabled = enabled, modifier = Modifier.size(cell)) {
                             Icon(AppIcons.ArrowBack, stringResource(R.string.pin_delete_digit))
                         }
-                        onBiometric != null -> FilledTonalIconButton(onClick = onBiometric, enabled = enabled, modifier = Modifier.size(cell)) {
+                        onBiometric != null -> FilledTonalIconButton(onClick = haptics.withFeedback(AppHaptic.Tap, onBiometric), enabled = enabled, modifier = Modifier.size(cell)) {
                             Icon(AppIcons.Lock, stringResource(R.string.private_biometric))
                         }
                         else -> Spacer(Modifier.size(cell))

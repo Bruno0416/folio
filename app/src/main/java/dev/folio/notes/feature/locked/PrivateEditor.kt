@@ -15,7 +15,9 @@ import androidx.compose.ui.unit.dp
 import dev.folio.notes.R
 import dev.folio.notes.core.contracts.MarkdownEngine
 import dev.folio.notes.core.model.*
+import dev.folio.notes.design.AppHaptic
 import dev.folio.notes.design.AppIcons
+import dev.folio.notes.design.LocalFolioHaptics
 import dev.folio.notes.design.FolioAlertDialog
 import dev.folio.notes.feature.editor.EditorFormattingToolbar
 import dev.folio.notes.feature.editor.MarkdownTextField
@@ -61,6 +63,7 @@ internal fun PrivateEditor(
     var publish by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val haptics = LocalFolioHaptics.current
     fun update(next: TextFieldValue, discrete: Boolean, record: Boolean = true) {
         if (leaving || !vault.unlocked.value) return
         if (next.text != body.text) {
@@ -92,6 +95,8 @@ internal fun PrivateEditor(
             try {
                 writes.flush()
                 if (public) vault.moveOut(id) else vault.setTrashed(id, true)
+                // Confirm only once the vault reports success; the press itself played a Tap.
+                haptics.perform(AppHaptic.Confirm)
                 onClose()
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -136,8 +141,8 @@ internal fun PrivateEditor(
         title = stringResource(R.string.private_to_public),
         icon = AppIcons.LockRegular,
         text = { Text(stringResource(R.string.private_publish_explain)) },
-        confirmButton = { Button(onClick = { dismiss { organize(true) } }) { Text(stringResource(R.string.private_to_public)) } },
-        dismissButton = { TextButton(onClick = { dismiss() }) { Text(stringResource(R.string.private_cancel)) } },
+        confirmButton = { Button(onClick = { dismiss(AppHaptic.Tap) { organize(true) } }) { Text(stringResource(R.string.private_to_public)) } },
+        dismissButton = { TextButton(onClick = { dismiss(AppHaptic.Tap) }) { Text(stringResource(R.string.private_cancel)) } },
     )
 }
 

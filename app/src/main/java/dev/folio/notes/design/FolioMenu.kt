@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.bruno0416.motion.MotionPreset
-import io.github.bruno0416.motion.rememberMotionSpec
 
 private val menuRadius = 24.dp
 private val menuInset = 4.dp
@@ -39,24 +38,27 @@ internal fun FolioMenu(
     onDismissRequest: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val motion = rememberMotionSpec(MotionPreset.Snappy)
-    DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismissRequest) {
-        val corner by animateDpAsState(
-            targetValue = if (expanded || motion.reducedMotion) menuRadius else innerRadius,
-            animationSpec = motion.spatial(),
-            label = "Menu corner",
-        )
-        Surface(
-            shape = RoundedCornerShape(corner),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = 3.dp,
-        ) {
-            Column(
-                modifier = Modifier.widthIn(min = 164.dp, max = 320.dp)
-                    .verticalScroll(rememberScrollState()).padding(menuInset),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-                content = content,
+    val motion = rememberFolioMotion(MotionPreset.Snappy)
+    // Reduced motion: the menu appears and disappears at once, without Material's alpha fade.
+    InstantMaterialMotionWhenReduced {
+        DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismissRequest) {
+            val corner by animateDpAsState(
+                targetValue = if (expanded || motion.reduced) menuRadius else innerRadius,
+                animationSpec = motion.spatial(),
+                label = "Menu corner",
             )
+            Surface(
+                shape = RoundedCornerShape(corner),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shadowElevation = 3.dp,
+            ) {
+                Column(
+                    modifier = Modifier.widthIn(min = 164.dp, max = 320.dp)
+                        .verticalScroll(rememberScrollState()).padding(menuInset),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    content = content,
+                )
+            }
         }
     }
 }
@@ -65,6 +67,7 @@ internal fun FolioMenu(
 internal fun FolioMenuItem(
     text: @Composable () -> Unit,
     onClick: () -> Unit,
+    haptic: AppHaptic? = AppHaptic.Tap,
     first: Boolean = false,
     last: Boolean = false,
     leadingIcon: (@Composable () -> Unit)? = null,
@@ -80,9 +83,10 @@ internal fun FolioMenuItem(
         selected == true -> colors.onSecondaryContainer
         else -> colors.onSurface
     }
+    val haptics = LocalFolioHaptics.current
     DropdownMenuItem(
         text = text,
-        onClick = onClick,
+        onClick = { haptic?.let(haptics::perform); onClick() },
         enabled = enabled,
         leadingIcon = leadingIcon,
         trailingIcon = if (selected == true) {

@@ -6,7 +6,6 @@ import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -17,6 +16,12 @@ import androidx.compose.ui.platform.LocalView
 
 /** Semantic haptic events. Features describe intent; the platform controller chooses the effect. */
 enum class AppHaptic {
+    /** An explicit press that opens, creates or reveals something: a card, the FAB, a menu, a sheet. */
+    Tap,
+
+    /** An explicit press that moves to another screen or back: Settings, Locked, the drawer, close. */
+    Navigation,
+
     /** A different value was chosen in a single-choice control. */
     Selection,
     ToggleOn,
@@ -46,6 +51,38 @@ fun interface HapticFeedbackController {
     fun performBypassingPreference(event: AppHaptic) = perform(event)
 }
 
+/** Why a haptic request did or did not reach Android. It never describes user content. */
+enum class HapticOutcome {
+    /** Sent to `View.performHapticFeedback`, which accepted it. */
+    Dispatched,
+
+    /** Sent to Android, which refused it: the system setting is off, the view disables haptics or there is no vibrator. */
+    RefusedByPlatform,
+
+    /** Folio's Haptic feedback setting is off. Nothing was sent. */
+    DisabledInFolio,
+
+    /** An identical event arrived within the deduplication window. Nothing was sent. */
+    Deduplicated,
+
+    /** The window's view is not attached. Nothing was sent. */
+    ViewDetached,
+}
+
+/**
+ * Development-only observer of haptic requests: the semantic event, the platform constant chosen
+ * for it and the outcome. Release builds install none. Implementations must not log user content.
+ */
+fun interface HapticTraceSink {
+    fun record(event: AppHaptic, constant: Int?, outcome: HapticOutcome)
+}
+
+/** Wraps [action] so that [event] plays first and the action runs immediately after. */
+fun HapticFeedbackController.withFeedback(event: AppHaptic, action: () -> Unit): () -> Unit = {
+    perform(event)
+    action()
+}
+
 /** Controller for tests, previews and devices without haptic support. */
 object NoOpHaptics : HapticFeedbackController {
     override fun perform(event: AppHaptic) = Unit
@@ -64,13 +101,17 @@ class DedupingHaptics(
     private val delegate: HapticFeedbackController,
     private val windowMillis: Long = 60L,
     private val clock: () -> Long = SystemClock::uptimeMillis,
+    private val trace: HapticTraceSink? = null,
 ) : HapticFeedbackController {
     private var lastEvent: AppHaptic? = null
     private var lastTime = Long.MIN_VALUE / 2
 
     override fun perform(event: AppHaptic) {
         val now = clock()
-        if (event == lastEvent && now - lastTime < windowMillis) return
+        if (event == lastEvent && now - lastTime < windowMillis) {
+            trace?.record(event, null, HapticOutcome.Deduplicated)
+            return
+        }
         lastEvent = event
         lastTime = now
         delegate.perform(event)
@@ -87,32 +128,47 @@ class DedupingHaptics(
 internal class ViewHapticController(
     private val view: View,
     private val enabled: State<Boolean>,
+    private val trace: HapticTraceSink? = null,
 ) : HapticFeedbackController {
     override fun perform(event: AppHaptic) {
-        if (!enabled.value) return
+        if (!enabled.value) {
+            trace?.record(event, null, HapticOutcome.DisabledInFolio)
+            return
+        }
         performBypassingPreference(event)
     }
 
     override fun performBypassingPreference(event: AppHaptic) {
-        view.performHapticFeedback(constantFor(event, Build.VERSION.SDK_INT))
+        val constant = constantFor(event, Build.VERSION.SDK_INT)
+        if (!view.isAttachedToWindow) {
+            trace?.record(event, constant, HapticOutcome.ViewDetached)
+            return
+        }
+        // Without FLAG_IGNORE_GLOBAL_SETTING, Android drops the request when touch feedback is off.
+        val accepted = view.performHapticFeedback(constant)
+        trace?.record(event, constant, if (accepted) HapticOutcome.Dispatched else HapticOutcome.RefusedByPlatform)
     }
 
     companion object {
         /**
-         * Maps an event to the closest platform constant available on [sdk]. Every newer constant
-         * is selected only behind its own [sdk] check, which Lint cannot follow through the parameter.
+         * Maps an event to a platform constant that is perceptible on [sdk].
+         *
+         * Measured on API 37: `CLOCK_TICK` plays TEXTURE_TICK, `TOGGLE_ON` a TICK primitive at 0.5 and
+         * `TOGGLE_OFF` a LOW_TICK at 0.2, which many motors cannot render. They are not used. Presses
+         * and toggles on use `VIRTUAL_KEY` (CLICK), toggles off and selections a TICK, and outcomes
+         * `CONFIRM` (CLICK) or `REJECT` (DOUBLE_CLICK). Newer constants sit behind their own [sdk]
+         * check, which Lint cannot follow through the parameter.
          */
         @SuppressLint("InlinedApi")
         fun constantFor(event: AppHaptic, sdk: Int): Int = when (event) {
-            AppHaptic.Selection -> if (sdk >= 34) HapticFeedbackConstants.SEGMENT_TICK else HapticFeedbackConstants.CLOCK_TICK
-            AppHaptic.ToggleOn -> if (sdk >= 34) HapticFeedbackConstants.TOGGLE_ON else HapticFeedbackConstants.CLOCK_TICK
-            AppHaptic.ToggleOff -> if (sdk >= 34) HapticFeedbackConstants.TOGGLE_OFF else HapticFeedbackConstants.CLOCK_TICK
-            AppHaptic.Confirm -> if (sdk >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CONTEXT_CLICK
+            AppHaptic.Tap, AppHaptic.Navigation, AppHaptic.ToggleOn -> HapticFeedbackConstants.VIRTUAL_KEY
+            AppHaptic.ToggleOff -> HapticFeedbackConstants.CONTEXT_CLICK
+            AppHaptic.Selection -> if (sdk >= 34) HapticFeedbackConstants.SEGMENT_TICK else HapticFeedbackConstants.CONTEXT_CLICK
+            AppHaptic.Confirm -> if (sdk >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY
             AppHaptic.Reject -> if (sdk >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS
             AppHaptic.LongPress -> HapticFeedbackConstants.LONG_PRESS
-            AppHaptic.Threshold -> if (sdk >= 34) HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE else HapticFeedbackConstants.CLOCK_TICK
-            AppHaptic.PinInput -> HapticFeedbackConstants.KEYBOARD_TAP
-            AppHaptic.PinDelete -> HapticFeedbackConstants.KEYBOARD_TAP
+            AppHaptic.Threshold -> if (sdk >= 34) HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE else HapticFeedbackConstants.CONTEXT_CLICK
+            AppHaptic.PinInput, AppHaptic.PinDelete -> HapticFeedbackConstants.KEYBOARD_TAP
         }
     }
 }
@@ -131,10 +187,15 @@ val LocalFolioHaptics = staticCompositionLocalOf<HapticFeedbackController> { NoO
 
 /** Remembers one controller per window. Preference changes update it without recreating it. */
 @Composable
-internal fun rememberFolioHaptics(enabled: Boolean): Pair<HapticFeedbackController, State<Boolean>> {
+internal fun rememberFolioHaptics(
+    enabled: Boolean,
+    trace: HapticTraceSink? = null,
+): Pair<HapticFeedbackController, State<Boolean>> {
     val view = LocalView.current
     val enabledState = rememberUpdatedState(enabled)
-    val controller = remember(view) { DedupingHaptics(ViewHapticController(view, enabledState)) }
+    val controller = remember(view, trace) {
+        DedupingHaptics(ViewHapticController(view, enabledState, trace), trace = trace)
+    }
     return controller to enabledState
 }
 
@@ -147,24 +208,3 @@ fun <T> HapticFeedbackController.selection(previous: T, next: T) {
 fun HapticFeedbackController.toggle(nowOn: Boolean) {
     perform(if (nowOn) AppHaptic.ToggleOn else AppHaptic.ToggleOff)
 }
-
-/** Motion policy resolved from Folio's preference and Android's animator scale. */
-@Immutable
-enum class MotionMode {
-    Expressive,
-    Reduced,
-    Disabled,
-    ;
-
-    val reduced: Boolean get() = this != Expressive
-
-    companion object {
-        fun resolve(userReduceMotion: Boolean, animatorDurationScale: Float): MotionMode = when {
-            animatorDurationScale == 0f -> Disabled
-            userReduceMotion -> Reduced
-            else -> Expressive
-        }
-    }
-}
-
-val LocalMotionMode = staticCompositionLocalOf { MotionMode.Expressive }

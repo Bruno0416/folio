@@ -1,5 +1,7 @@
 package dev.folio.notes.feature.library
 
+import dev.folio.notes.design.ReducedMaterialMotionInside
+import dev.folio.notes.design.InstantMaterialMotionWhenReduced
 import dev.folio.notes.core.model.LibraryCounts
 import dev.folio.notes.feature.reminders.ui.earlyIntervalLabel
 import dev.folio.notes.feature.reminders.ui.ReminderPickerSheet
@@ -21,9 +23,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import io.github.bruno0416.motion.MotionNavigation
 import io.github.bruno0416.motion.MotionPreset
-import io.github.bruno0416.motion.rememberMotionSpec
 import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -122,7 +122,10 @@ import dev.folio.notes.design.FolioLoadingState
 import dev.folio.notes.design.LocalFolioSpacing
 import dev.folio.notes.design.SegmentedOption
 import dev.folio.notes.design.NoteCard
+import dev.folio.notes.design.AppHaptic
 import dev.folio.notes.design.LocalFolioHaptics
+import dev.folio.notes.design.rememberFolioMotion
+import dev.folio.notes.design.withFeedback
 import dev.folio.notes.design.selection
 import dev.folio.notes.design.FolioSearchTopBar
 import dev.folio.notes.design.NoteCardContent
@@ -176,7 +179,7 @@ fun LibraryScreen(
     val libraryList = rememberLazyListState()
     val searchGrid = rememberLazyGridState()
     val searchList = rememberLazyListState()
-    val motion = rememberMotionSpec(MotionPreset.Snappy)
+    val motion = rememberFolioMotion(MotionPreset.Snappy)
     val searchBackProgress = remember { Animatable(0f) }
     val keyboard = LocalSoftwareKeyboardController.current
     val imeVisible = WindowInsets.isImeVisible
@@ -240,7 +243,11 @@ fun LibraryScreen(
             closeSearch()
             searchBackProgress.snapTo(0f)
         } catch (cancelled: CancellationException) {
-            scope.launch { searchBackProgress.animateTo(0f, motion.spatial()) }
+            // The gesture follows the finger in every mode; only the settle-back is skipped when reduced.
+            scope.launch {
+                if (motion.reduced) searchBackProgress.snapTo(0f)
+                else searchBackProgress.animateTo(0f, motion.spatial())
+            }
             throw cancelled
         }
     }
@@ -261,6 +268,7 @@ fun LibraryScreen(
     fun executeTrash(note: NoteSummary) {
         viewModel.moveToTrash(note.id) { res ->
             if (res.trashed) {
+                haptics.perform(AppHaptic.Confirm)
                 val msg = if (res.hadReminder) {
                     resources.getString(R.string.msg_note_trashed_with_reminder)
                 } else {
@@ -273,246 +281,279 @@ fun LibraryScreen(
         }
     }
 
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        drawerContent = {
-            FolioNavigationDrawerContent(
-                currentScope = currentScope.takeUnless { openingLocked },
-                lockedSelected = openingLocked,
-                counts = viewModel.counts.collectAsStateWithLifecycle().value,
-                folders = folders,
-                onSelectScope = { selected ->
-                    haptics.selection(currentScope, selected)
-                    viewModel.selectScope(selected)
-                    scope.launch { drawerState.close() }
-                },
-                onCreateFolderClick = { showCreateFolderDialog = true },
-                onRenameFolderClick = { folder -> renameFolderTarget = folder },
-                onDeleteFolderClick = { folder -> deleteFolderTarget = folder },
-                onOpenSettings = { openSecondaryDestination(onOpenSettings) },
-                onOpenLocked = {
-                    if (!destinationPending) {
-                        openingLocked = true
-                        openSecondaryDestination(onOpenLocked)
-                    }
-                },
-            )
-        },
-    ) {
-        Scaffold(
-            topBar = {
-                AnimatedContent(
-                    targetState = isSearchActive,
-                    transitionSpec = { MotionNavigation.fadeThrough(motion.reducedMotion) },
-                    label = "Library search toolbar",
-                    modifier = Modifier.graphicsLayer {
-                        if (!motion.reducedMotion) translationX = 16.dp.toPx() * searchBackProgress.value
-                    },
-                ) { searching ->
-                    if (searching) {
-                        LibrarySearchTopBar(
-                            scopeTitle = scopeTitle,
-                            query = searchQuery,
-                            onQueryChange = viewModel::updateSearchQuery,
-                            onClear = viewModel::clearSearchQuery,
-                            onClose = ::closeSearch,
-                        )
-                    } else {
-                        val stackTitle = LocalDensity.current.fontScale >= 1.5f
-                        Column {
-                            TopAppBar(
-                                title = {
-                                    if (!stackTitle) Text(
-                                        text = scopeTitle,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                },
-                                navigationIcon = {
-                                    IconButton(
-                                        onClick = { scope.launch { drawerState.open() } },
-                                    ) {
-                                        Icon(
-                                            imageVector = AppIcons.Menu,
-                                            contentDescription = stringResource(R.string.cd_open_menu),
-                                        )
-                                    }
-                                },
-                                actions = {
-                                    IconButton(onClick = viewModel::openSearch) {
-                                        Icon(
-                                            imageVector = AppIcons.Search,
-                                            contentDescription = stringResource(R.string.cd_search_notes),
-                                        )
-                                    }
-                                    ExpressiveSegmentedGroup(
-                                        options = listOf(
-                                            SegmentedOption(
-                                                value = LibraryLayoutMode.GRID,
-                                                label = stringResource(R.string.view_grid),
-                                                icon = AppIcons.GridView,
-                                                contentDescription = stringResource(R.string.cd_view_grid),
-                                            ),
-                                            SegmentedOption(
-                                                value = LibraryLayoutMode.LIST,
-                                                label = stringResource(R.string.view_list),
-                                                icon = AppIcons.ViewList,
-                                                contentDescription = stringResource(R.string.cd_view_list),
-                                            ),
-                                        ),
-                                        selected = appearanceSettings.layoutMode,
-                                        onSelect = viewModel::setLayoutMode,
-                                        iconOnly = true,
-                                        modifier = Modifier.padding(end = 8.dp),
-                                    )
-                                },
-                                colors = TopAppBarDefaults.topAppBarColors(
-                                    containerColor = MaterialTheme.colorScheme.surface,
-                                ),
-                            )
-                            if (stackTitle) {
-                                Text(
-                                    text = scopeTitle,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
-                                        .semantics { heading() },
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+    // Reduced motion: the drawer opens and closes at once, including scrim taps; the library and
+    // the drawer rows keep the reduced press feedback.
+    InstantMaterialMotionWhenReduced {
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            drawerContent = {
+            ReducedMaterialMotionInside {
+                    FolioNavigationDrawerContent(
+                        currentScope = currentScope.takeUnless { openingLocked },
+                        lockedSelected = openingLocked,
+                        counts = viewModel.counts.collectAsStateWithLifecycle().value,
+                        folders = folders,
+                        onSelectScope = { selected ->
+                            haptics.selection(currentScope, selected)
+                            viewModel.selectScope(selected)
+                            scope.launch { drawerState.close() }
+                        },
+                        onCreateFolderClick = haptics.withFeedback(AppHaptic.Tap) { showCreateFolderDialog = true },
+                        onRenameFolderClick = { folder -> renameFolderTarget = folder },
+                        onDeleteFolderClick = { folder -> deleteFolderTarget = folder },
+                        onOpenSettings = {
+                            if (!destinationPending) {
+                                haptics.perform(AppHaptic.Navigation)
+                                openSecondaryDestination(onOpenSettings)
                             }
-                        }
-                    }
-                }
-            },
-            floatingActionButton = {
-                if (viewModel.canCreateNoteInCurrentView()) {
-                    val fabLabel = stringResource(R.string.fab_new_note)
-                    ExtendedFloatingActionButton(
-                        onClick = {
-                            val targetFolderId = (currentScope as? NoteScope.Folder)?.folderId
-                            val initialFav = currentScope is NoteScope.Favorites
-                            onCreateNewNote(targetFolderId, initialFav)
                         },
-                        icon = {
-                            Icon(
-                                imageVector = AppIcons.Edit,
-                                contentDescription = null,
-                            )
+                        onOpenLocked = {
+                            if (!destinationPending) {
+                                haptics.perform(AppHaptic.Navigation)
+                                openingLocked = true
+                                openSecondaryDestination(onOpenLocked)
+                            }
                         },
-                        text = {
-                            Text(text = fabLabel)
-                        },
-                        modifier = Modifier
-                            .testTag("library_fab_new_note")
-                            .semantics { contentDescription = fabLabel },
                     )
-                }
+            }
             },
-            snackbarHost = { FolioSnackbarHost(hostState = snackbarHostState) },
-        ) { innerPadding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .consumeWindowInsets(innerPadding)
-                    .then(if (isSearchActive) Modifier.imePadding() else Modifier),
-            ) {
-                AnimatedVisibility(
-                    visible = isSearchActive,
-                    enter = fadeIn(motion.effects()), exit = fadeOut(motion.effects()),
-                ) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .padding(horizontal = 16.dp, vertical = 6.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.search_scope_label, scopeTitle),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        )
-                    }
-                }
-
-                // Fade through when the scope, layout or kind of content changes. Item changes within the
-                // same content keep their per-item placement animation instead of a full transition.
-                // The scope and layout travel with each state, so the outgoing and incoming keys differ.
-                AnimatedContent(
-                    targetState = LibraryContentFrame(currentScope, appearanceSettings.layoutMode, contentState),
-                    contentKey = { Triple(it.scope, it.layout, it.state::class) },
-                    transitionSpec = { MotionNavigation.fadeThrough(motion.reducedMotion) },
-                    label = "Library content",
-                    modifier = Modifier.weight(1f),
-                ) { frame ->
-                when (val state = frame.state) {
-                    LibraryContentState.InitialLoading -> {
-                        FolioLoadingState(modifier = Modifier.fillMaxSize())
-                    }
-
-                    LibraryContentState.Empty -> {
-                        ScopeEmptyState(
-                            scope = currentScope,
-                            onCreateNote = {
-                                val targetFolderId = (currentScope as? NoteScope.Folder)?.folderId
-                                val initialFav = currentScope is NoteScope.Favorites
-                                onCreateNewNote(targetFolderId, initialFav)
+        ) {
+            ReducedMaterialMotionInside {
+                Scaffold(
+                    topBar = {
+                        AnimatedContent(
+                            targetState = isSearchActive,
+                            transitionSpec = { motion.fadeThrough() },
+                            label = "Library search toolbar",
+                            modifier = Modifier.graphicsLayer {
+                                translationX = 16.dp.toPx() * searchBackProgress.value
                             },
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-
-                    is LibraryContentState.EmptySearch -> {
-                        AnimatedVisibility(
-                            visibleState = remember { MutableTransitionState(false).apply { targetState = true } },
-                            enter = fadeIn(motion.effects()),
-                        ) {
-                            FolioEmptyState(
-                                icon = AppIcons.Search,
-                                title = stringResource(R.string.empty_search_title),
-                                subtitle = stringResource(R.string.empty_search_subtitle, state.query, scopeTitle),
-                                actionLabel = stringResource(R.string.action_clear_search),
-                                onAction = viewModel::clearSearchQuery,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        }
-                    }
-
-                    is LibraryContentState.Error -> {
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.errorContainer,
-                                shape = RoundedCornerShape(16.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(14.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    Icon(
-                                        imageVector = AppIcons.Warning,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                        ) { searching ->
+                            if (searching) {
+                                LibrarySearchTopBar(
+                                    scopeTitle = scopeTitle,
+                                    query = searchQuery,
+                                    onQueryChange = viewModel::updateSearchQuery,
+                                    onClear = viewModel::clearSearchQuery,
+                                    onClose = ::closeSearch,
+                                )
+                            } else {
+                                val stackTitle = LocalDensity.current.fontScale >= 1.5f
+                                Column {
+                                    TopAppBar(
+                                        title = {
+                                            if (!stackTitle) Text(
+                                                text = scopeTitle,
+                                                style = MaterialTheme.typography.titleMedium,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        },
+                                        navigationIcon = {
+                                            IconButton(
+                                                onClick = haptics.withFeedback(AppHaptic.Tap) {
+                                                    scope.launch { drawerState.open() }
+                                                },
+                                            ) {
+                                                Icon(
+                                                    imageVector = AppIcons.Menu,
+                                                    contentDescription = stringResource(R.string.cd_open_menu),
+                                                )
+                                            }
+                                        },
+                                        actions = {
+                                            IconButton(onClick = haptics.withFeedback(AppHaptic.Tap, viewModel::openSearch)) {
+                                                Icon(
+                                                    imageVector = AppIcons.Search,
+                                                    contentDescription = stringResource(R.string.cd_search_notes),
+                                                )
+                                            }
+                                            ExpressiveSegmentedGroup(
+                                                options = listOf(
+                                                    SegmentedOption(
+                                                        value = LibraryLayoutMode.GRID,
+                                                        label = stringResource(R.string.view_grid),
+                                                        icon = AppIcons.GridView,
+                                                        contentDescription = stringResource(R.string.cd_view_grid),
+                                                    ),
+                                                    SegmentedOption(
+                                                        value = LibraryLayoutMode.LIST,
+                                                        label = stringResource(R.string.view_list),
+                                                        icon = AppIcons.ViewList,
+                                                        contentDescription = stringResource(R.string.cd_view_list),
+                                                    ),
+                                                ),
+                                                selected = appearanceSettings.layoutMode,
+                                                onSelect = viewModel::setLayoutMode,
+                                                iconOnly = true,
+                                                modifier = Modifier.padding(end = 8.dp),
+                                            )
+                                        },
+                                        colors = TopAppBarDefaults.topAppBarColors(
+                                            containerColor = MaterialTheme.colorScheme.surface,
+                                        ),
                                     )
-                                    Text(
-                                        text = stringResource(R.string.error_load_notes),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onErrorContainer,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    TextButton(onClick = viewModel::retryLoad) {
-                                        Text(text = stringResource(R.string.action_retry))
+                                    if (stackTitle) {
+                                        Text(
+                                            text = scopeTitle,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                                                .semantics { heading() },
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
                                     }
                                 }
                             }
-                            if (state.previousContent != null) {
+                        }
+                    },
+                    floatingActionButton = {
+                        if (viewModel.canCreateNoteInCurrentView()) {
+                            val fabLabel = stringResource(R.string.fab_new_note)
+                            ExtendedFloatingActionButton(
+                                onClick = haptics.withFeedback(AppHaptic.Tap) {
+                                    val targetFolderId = (currentScope as? NoteScope.Folder)?.folderId
+                                    val initialFav = currentScope is NoteScope.Favorites
+                                    onCreateNewNote(targetFolderId, initialFav)
+                                },
+                                icon = {
+                                    Icon(
+                                        imageVector = AppIcons.Edit,
+                                        contentDescription = null,
+                                    )
+                                },
+                                text = {
+                                    Text(text = fabLabel)
+                                },
+                                modifier = Modifier
+                                    .testTag("library_fab_new_note")
+                                    .semantics { contentDescription = fabLabel },
+                            )
+                        }
+                    },
+                    snackbarHost = { FolioSnackbarHost(hostState = snackbarHostState) },
+                ) { innerPadding ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                            .consumeWindowInsets(innerPadding)
+                            .then(if (isSearchActive) Modifier.imePadding() else Modifier),
+                    ) {
+                        AnimatedVisibility(
+                            visible = isSearchActive,
+                            enter = motion.enter { fadeIn(motion.effects()) },
+                            exit = motion.exit { fadeOut(motion.effects()) },
+                        ) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.search_scope_label, scopeTitle),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                )
+                            }
+                        }
+
+                        // Fade through when the scope, layout or kind of content changes. Item changes within the
+                        // same content keep their per-item placement animation instead of a full transition.
+                        // The scope and layout travel with each state, so the outgoing and incoming keys differ.
+                        AnimatedContent(
+                            targetState = LibraryContentFrame(currentScope, appearanceSettings.layoutMode, contentState),
+                            contentKey = { Triple(it.scope, it.layout, it.state::class) },
+                            transitionSpec = { motion.fadeThrough() },
+                            label = "Library content",
+                            modifier = Modifier.weight(1f),
+                        ) { frame ->
+                        when (val state = frame.state) {
+                            LibraryContentState.InitialLoading -> {
+                                FolioLoadingState(modifier = Modifier.fillMaxSize())
+                            }
+
+                            LibraryContentState.Empty -> {
+                                ScopeEmptyState(
+                                    scope = currentScope,
+                                    onCreateNote = {
+                                        val targetFolderId = (currentScope as? NoteScope.Folder)?.folderId
+                                        val initialFav = currentScope is NoteScope.Favorites
+                                        onCreateNewNote(targetFolderId, initialFav)
+                                    },
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+
+                            is LibraryContentState.EmptySearch -> {
+                                AnimatedVisibility(
+                                    visibleState = remember { MutableTransitionState(false).apply { targetState = true } },
+                                    enter = motion.enter { fadeIn(motion.effects()) },
+                                ) {
+                                    FolioEmptyState(
+                                        icon = AppIcons.Search,
+                                        title = stringResource(R.string.empty_search_title),
+                                        subtitle = stringResource(R.string.empty_search_subtitle, state.query, scopeTitle),
+                                        actionLabel = stringResource(R.string.action_clear_search),
+                                        onAction = viewModel::clearSearchQuery,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                }
+                            }
+
+                            is LibraryContentState.Error -> {
+                                Column(modifier = Modifier.fillMaxSize()) {
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.errorContainer,
+                                        shape = RoundedCornerShape(16.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(14.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        ) {
+                                            Icon(
+                                                imageVector = AppIcons.Warning,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                                            )
+                                            Text(
+                                                text = stringResource(R.string.error_load_notes),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                            TextButton(onClick = viewModel::retryLoad) {
+                                                Text(text = stringResource(R.string.action_retry))
+                                            }
+                                        }
+                                    }
+                                    if (state.previousContent != null) {
+                                        LibraryNotesCollection(
+                                            content = state.previousContent,
+                                            currentScope = frame.scope,
+                                            layoutMode = frame.layout,
+                                            anchorNoteId = if (filtered) null else anchorNoteId,
+                                            gridState = if (filtered) searchGrid else libraryGrid,
+                                            listState = if (filtered) searchList else libraryList,
+                                            clock = clock,
+                                            onAnchorChanged = viewModel::updateAnchorNoteId,
+                                            onOpenNote = openNote,
+                                            onOpenActions = { actionSheetNote = it },
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+                                }
+                            }
+
+                            is LibraryContentState.Content -> {
                                 LibraryNotesCollection(
-                                    content = state.previousContent,
+                                    content = state,
                                     currentScope = frame.scope,
                                     layoutMode = frame.layout,
                                     anchorNoteId = if (filtered) null else anchorNoteId,
@@ -522,28 +563,12 @@ fun LibraryScreen(
                                     onAnchorChanged = viewModel::updateAnchorNoteId,
                                     onOpenNote = openNote,
                                     onOpenActions = { actionSheetNote = it },
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.fillMaxSize(),
                                 )
                             }
                         }
+                        }
                     }
-
-                    is LibraryContentState.Content -> {
-                        LibraryNotesCollection(
-                            content = state,
-                            currentScope = frame.scope,
-                            layoutMode = frame.layout,
-                            anchorNoteId = if (filtered) null else anchorNoteId,
-                            gridState = if (filtered) searchGrid else libraryGrid,
-                            listState = if (filtered) searchList else libraryList,
-                            clock = clock,
-                            onAnchorChanged = viewModel::updateAnchorNoteId,
-                            onOpenNote = openNote,
-                            onOpenActions = { actionSheetNote = it },
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-                }
                 }
             }
         }
@@ -701,6 +726,8 @@ private fun LibraryNotesCollection(
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalFolioSpacing.current
+    // Reduced motion places, inserts and removes items in one frame; Expressive keeps the default springs.
+    val reducedMotion = rememberFolioMotion().reduced
     val pinnedHeader = stringResource(R.string.section_pinned)
     val otherHeader = stringResource(R.string.section_other)
     val overdueHeader = stringResource(R.string.section_overdue)
@@ -817,7 +844,9 @@ private fun LibraryNotesCollection(
                                 clock = clock,
                                 onClick = { onOpenNote(item.note.id) },
                                 onOpenActions = { onOpenActions(item.note) },
-                                modifier = Modifier.animateItem(),
+                                modifier = if (reducedMotion) {
+                                    Modifier.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = null)
+                                } else Modifier.animateItem(),
                             )
                         }
                     }
@@ -855,7 +884,9 @@ private fun LibraryNotesCollection(
                                 clock = clock,
                                 onClick = { onOpenNote(item.note.id) },
                                 onOpenActions = { onOpenActions(item.note) },
-                                modifier = Modifier.animateItem(),
+                                modifier = if (reducedMotion) {
+                                    Modifier.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = null)
+                                } else Modifier.animateItem(),
                             )
                         }
                     }
@@ -1070,6 +1101,7 @@ private fun FolioNavigationDrawerContent(
     onOpenSettings: () -> Unit,
     onOpenLocked: () -> Unit,
 ) {
+    val haptics = LocalFolioHaptics.current
     ModalDrawerSheet(
         modifier = Modifier.width(308.dp),
         drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -1111,12 +1143,6 @@ private fun FolioNavigationDrawerContent(
                 onClick = { onSelectScope(NoteScope.Reminders) },
             )
             DrawerScopeItem(
-                label = stringResource(R.string.drawer_locked),
-                icon = if (lockedSelected) AppIcons.Lock else AppIcons.LockRegular,
-                selected = lockedSelected,
-                onClick = onOpenLocked,
-            )
-            DrawerScopeItem(
                 count = counts?.archived,
                 label = stringResource(R.string.scope_archive),
                 icon = if (currentScope is NoteScope.Archive) AppIcons.Archive else AppIcons.ArchiveRegular,
@@ -1124,14 +1150,19 @@ private fun FolioNavigationDrawerContent(
                 onClick = { onSelectScope(NoteScope.Archive) },
             )
             DrawerScopeItem(
-                last = true,
                 count = counts?.trashed,
                 label = stringResource(R.string.scope_trash),
                 icon = if (currentScope is NoteScope.Trash) AppIcons.Delete else AppIcons.TrashRegular,
                 selected = currentScope is NoteScope.Trash,
                 onClick = { onSelectScope(NoteScope.Trash) },
             )
-
+            DrawerScopeItem(
+                last = true,
+                label = stringResource(R.string.drawer_locked),
+                icon = if (lockedSelected) AppIcons.Lock else AppIcons.LockRegular,
+                selected = lockedSelected,
+                onClick = onOpenLocked,
+            )
 
             Spacer(Modifier.height(LocalFolioSpacing.current.sectionToNextHeader))
 
@@ -1204,7 +1235,7 @@ private fun FolioNavigationDrawerContent(
                             )
                             Box {
                                 IconButton(
-                                    onClick = { menuExpanded = true },
+                                    onClick = haptics.withFeedback(AppHaptic.Tap) { menuExpanded = true },
                                     modifier = Modifier.size(48.dp),
                                 ) {
                                     Icon(

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.3 — Local review
+
+- **Reduce motion** now makes a clear difference, and it applies at once without restarting Folio:
+  - screen changes, dialogs, sheets, the drawer, menus, view and search changes, text fields, checklist boxes, item placement and PIN steps land in their final state immediately;
+  - gestures, scrolling, predictive back and haptics keep working.
+- Android's **Remove animations** setting is respected the same way.
+- Haptic feedback now covers creating and opening notes, card actions, the drawer, search, view and folder choices, editor formatting and undo, reminders, Settings choices and Locked controls. Each action plays one pulse.
+- The pulses are stronger. Folio no longer uses the platform's faintest effects (`TOGGLE_OFF`, `CLOCK_TICK`).
+- Locked moved to the end of the Library group in the drawer, below Trash, with the same look as the other destinations.
+
 ## 0.3.2 — Local review
 
 - Pressed cards, rows and checklist boxes now show feedback inside their rounded shapes instead of a rectangle. Adjacent checklist targets no longer overlap.

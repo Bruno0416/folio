@@ -33,10 +33,16 @@ internal fun ExpressiveRadioListItem(
     icon: ImageVector? = null,
     supporting: String? = null,
     enabled: Boolean = true,
+    haptic: AppHaptic = AppHaptic.Selection,
 ) {
+    val haptics = LocalFolioHaptics.current
     SegmentedListItem(
         selected = selected,
-        onClick = onSelect,
+        // Choosing the value that is already selected stays silent.
+        onClick = {
+            if (!selected) haptics.perform(haptic)
+            onSelect()
+        },
         shapes = ListItemDefaults.segmentedShapes(index, count),
         modifier = Modifier.heightIn(min = 56.dp),
         contentPadding = SheetRowPadding,
@@ -55,9 +61,14 @@ internal fun ExpressiveSheetAction(
     count: Int,
     onClick: () -> Unit,
     destructive: Boolean = false,
+    haptic: AppHaptic? = AppHaptic.Tap,
 ) {
+    val haptics = LocalFolioHaptics.current
     SegmentedListItem(
-        onClick = onClick,
+        onClick = {
+            haptic?.let(haptics::perform)
+            onClick()
+        },
         shapes = ListItemDefaults.segmentedShapes(index, count),
         modifier = Modifier.heightIn(min = 56.dp),
         contentPadding = SheetRowPadding,

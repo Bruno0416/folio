@@ -1,5 +1,7 @@
 package dev.folio.notes.feature.library
 
+import dev.folio.notes.design.ReducedMaterialMotionInside
+import dev.folio.notes.design.InstantMaterialMotionWhenReduced
 import dev.folio.notes.design.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,8 +48,6 @@ import dev.folio.notes.design.FolioDialogScope
 import dev.folio.notes.design.FolioTextField
 import dev.folio.notes.design.FolioTextFieldVariant
 import dev.folio.notes.design.LocalFolioHaptics
-import dev.folio.notes.design.selection
-import dev.folio.notes.design.toggle
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.LaunchedEffect
@@ -67,17 +67,22 @@ private fun LibraryActionSheet(onDismiss: () -> Unit, content: @Composable (fini
     val state = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val scope = rememberCoroutineScope()
     var closing by remember { mutableStateOf(false) }
-    ModalBottomSheet(sheetState = state, onDismissRequest = onDismiss) {
-        content { action ->
-            if (!closing) {
-                closing = true
-                scope.launch {
-                    try {
-                        state.hide()
-                        onDismiss()
-                        action()
-                    } finally {
-                        closing = false
+    // Reduced motion: the sheet opens and closes at once; its rows keep the reduced press feedback.
+    InstantMaterialMotionWhenReduced {
+        ModalBottomSheet(sheetState = state, onDismissRequest = onDismiss) {
+            ReducedMaterialMotionInside {
+                content { action ->
+                    if (!closing) {
+                        closing = true
+                        scope.launch {
+                            try {
+                                state.hide()
+                                onDismiss()
+                                action()
+                            } finally {
+                                closing = false
+                            }
+                        }
                     }
                 }
             }
@@ -100,7 +105,6 @@ fun NoteActionsBottomSheet(
     onDeletePermanently: () -> Unit,
     onLockNote: () -> Unit,
 ) {
-    val haptics = LocalFolioHaptics.current
     LibraryActionSheet(onDismiss) { finish ->
         Column(
             modifier = Modifier
@@ -117,23 +121,30 @@ fun NoteActionsBottomSheet(
             )
 
             if (note.isTrashed) {
-                ExpressiveSheetAction(stringResource(R.string.action_restore), AppIcons.RestoreFromTrash, 0, 2, { haptics.perform(AppHaptic.Confirm); finish(onRestore) })
+                ExpressiveSheetAction(stringResource(R.string.action_restore), AppIcons.RestoreFromTrash, 0, 2, { finish(onRestore) },
+                    haptic = AppHaptic.Confirm)
                 ExpressiveSheetAction(stringResource(R.string.action_delete_permanently), AppIcons.DeleteForever, 1, 2, { finish(onDeletePermanently) }, destructive = true)
             } else {
                 if (!note.isArchived) {
-                    ExpressiveSheetAction(stringResource(if (note.isPinned) R.string.action_unpin else R.string.action_pin), AppIcons.PushPin, 0, 4, { haptics.toggle(!note.isPinned); finish(onTogglePin) })
+                    ExpressiveSheetAction(stringResource(if (note.isPinned) R.string.action_unpin else R.string.action_pin), AppIcons.PushPin, 0, 4, { finish(onTogglePin) },
+                        haptic = if (note.isPinned) AppHaptic.ToggleOff else AppHaptic.ToggleOn)
                     ExpressiveSheetAction(stringResource(if (note.isFavorite) R.string.action_unfavorite else R.string.action_favorite),
-                        if (note.isFavorite) AppIcons.Star else AppIcons.StarOutline, 1, 4, { haptics.toggle(!note.isFavorite); finish(onToggleFavorite) })
+                        if (note.isFavorite) AppIcons.Star else AppIcons.StarOutline, 1, 4, { finish(onToggleFavorite) },
+                        haptic = if (note.isFavorite) AppHaptic.ToggleOff else AppHaptic.ToggleOn)
                     ExpressiveSheetAction(stringResource(R.string.action_move_folder), AppIcons.DriveFileMove, 2, 4, { finish(onMoveFolder) })
                 }
                 ExpressiveSheetAction(stringResource(R.string.action_reminder), AppIcons.NotificationsActive,
                     if (note.isArchived) 0 else 3, if (note.isArchived) 1 else 4, { finish(onReminder) })
                 Spacer(Modifier.height(6.dp))
-                ExpressiveSheetAction(stringResource(R.string.action_lock_note), AppIcons.Lock, 0, 1, { finish(onLockNote) })
+                ExpressiveSheetAction(stringResource(R.string.action_lock_note), AppIcons.Lock, 0, 1, { finish(onLockNote) },
+                    haptic = AppHaptic.Navigation)
                 Spacer(Modifier.height(6.dp))
                 ExpressiveSheetAction(stringResource(if (note.isArchived) R.string.action_unarchive else R.string.action_archive),
-                    if (note.isArchived) AppIcons.Unarchive else AppIcons.Archive, 0, 2, { finish(onToggleArchive) })
-                ExpressiveSheetAction(stringResource(R.string.action_move_to_trash), AppIcons.Delete, 1, 2, { finish(onMoveToTrash) }, destructive = true)
+                    if (note.isArchived) AppIcons.Unarchive else AppIcons.Archive, 0, 2, { finish(onToggleArchive) },
+                    haptic = AppHaptic.Confirm)
+                ExpressiveSheetAction(stringResource(R.string.action_move_to_trash), AppIcons.Delete, 1, 2, { finish(onMoveToTrash) }, destructive = true,
+                    // With a reminder this opens a warning (Tap); otherwise Confirm follows the trash result.
+                    haptic = if (note.reminder != null) AppHaptic.Tap else null)
             }
         }
     }
@@ -148,7 +159,6 @@ fun MoveToFolderSheet(
     onDismiss: () -> Unit,
 ) {
     val unfiledName = stringResource(R.string.scope_unfiled)
-    val haptics = LocalFolioHaptics.current
     LibraryActionSheet(onDismiss) { finish ->
         Column(
             modifier = Modifier
@@ -167,7 +177,8 @@ fun MoveToFolderSheet(
                         index = 0, count = folders.size + 1, icon = AppIcons.FolderOff,
                         label = unfiledName,
                         selected = currentFolderId == null,
-                        onSelect = { haptics.selection(currentFolderId, null); finish { onSelectFolder(null, unfiledName) } },
+                        haptic = AppHaptic.Confirm,
+                        onSelect = { finish { onSelectFolder(null, unfiledName) } },
                     )
                 }
                 itemsIndexed(folders, key = { _, item -> item.folder.id }) { index, item ->
@@ -175,7 +186,8 @@ fun MoveToFolderSheet(
                         index = index + 1, count = folders.size + 1, icon = AppIcons.Folder,
                         label = item.folder.name,
                         selected = currentFolderId == item.folder.id,
-                        onSelect = { haptics.selection(currentFolderId, item.folder.id); finish { onSelectFolder(item.folder.id, item.folder.name) } },
+                        haptic = AppHaptic.Confirm,
+                        onSelect = { finish { onSelectFolder(item.folder.id, item.folder.name) } },
                     )
                 }
             }
@@ -205,7 +217,7 @@ fun FolderNameDialog(
         scope.launch {
             try {
                 when (onSubmit(name)) {
-                    is FolderActionResult.Success -> dismiss { haptics.perform(AppHaptic.Confirm) }
+                    is FolderActionResult.Success -> dismiss(AppHaptic.Confirm)
                     FolderActionResult.EmptyName -> { errorRes = R.string.folder_error_empty; haptics.perform(AppHaptic.Reject) }
                     FolderActionResult.DuplicateName -> { errorRes = R.string.folder_error_duplicate; haptics.perform(AppHaptic.Reject) }
                     FolderActionResult.NotFound -> dismiss()
@@ -246,7 +258,7 @@ fun FolderNameDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = { dismiss() }) {
+            TextButton(onClick = { dismiss(AppHaptic.Tap) }) {
                 Text(text = stringResource(R.string.action_cancel))
             }
         },
@@ -260,19 +272,19 @@ private fun DestructiveConfirmDialog(
     confirmLabel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    confirmHaptic: AppHaptic? = AppHaptic.Confirm,
 ) {
-    val haptics = LocalFolioHaptics.current
     FolioAlertDialog(
         onDismissRequest = onDismiss,
         title = title,
         text = { Text(body) },
         confirmButton = {
-            TextButton(onClick = { dismiss { haptics.perform(AppHaptic.Confirm); onConfirm() } }) {
+            TextButton(onClick = { dismiss(confirmHaptic, onConfirm) }) {
                 Text(text = confirmLabel, color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = { dismiss() }) { Text(text = stringResource(R.string.action_cancel)) }
+            TextButton(onClick = { dismiss(AppHaptic.Tap) }) { Text(text = stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -300,6 +312,8 @@ fun TrashReminderWarningDialog(
     confirmLabel = stringResource(R.string.action_move_to_trash),
     onConfirm = onConfirm,
     onDismiss = onDismiss,
+    // The caller confirms once the note is actually in the trash.
+    confirmHaptic = null,
 )
 
 @Composable

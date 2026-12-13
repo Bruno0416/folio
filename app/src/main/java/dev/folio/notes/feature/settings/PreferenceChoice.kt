@@ -1,5 +1,7 @@
 package dev.folio.notes.feature.settings
 
+import dev.folio.notes.design.ReducedMaterialMotionInside
+import dev.folio.notes.design.InstantMaterialMotionWhenReduced
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,9 +36,7 @@ import androidx.compose.ui.unit.dp
 import dev.folio.notes.design.AppIcons
 import dev.folio.notes.design.ExpressiveRadioListItem
 import dev.folio.notes.design.GroupPosition
-import dev.folio.notes.design.LocalFolioHaptics
 import dev.folio.notes.design.SettingsListItem
-import dev.folio.notes.design.selection
 import kotlinx.coroutines.launch
 
 /** Settings row with a chevron that opens a bottom sheet of single choices. */
@@ -72,7 +72,6 @@ internal fun <T> PreferenceChoice(
     onSelect: (T) -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
-    val haptics = LocalFolioHaptics.current
     SettingsListItem(
         title = title,
         supporting = description,
@@ -96,39 +95,44 @@ internal fun <T> PreferenceChoice(
         val scope = rememberCoroutineScope()
         // The options stay tappable while the sheet hides; only the first choice applies.
         var chosen by remember { mutableStateOf(false) }
-        ModalBottomSheet(sheetState = sheet, onDismissRequest = { open = false }) {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).selectableGroup(),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(
-                    title,
-                    Modifier.padding(start = 4.dp, bottom = 8.dp).semantics { heading() },
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                options.forEachIndexed { index, option ->
-                    ExpressiveRadioListItem(
-                        label = label(option),
-                        selected = selected == option,
-                        index = index,
-                        count = options.size,
-                        supporting = supportingFor(option),
-                        onSelect = select@{
-                            if (chosen) return@select
-                            chosen = true
-                            haptics.selection(selected, option)
-                            val changed = option != selected
-                            if (changed && !applyAfterClose) onSelect(option)
-                            // Close with the sheet's own exit motion before removing it. Choices that
-                            // recreate the activity apply afterwards, so the sheet is not restored open.
-                            scope.launch { sheet.hide() }.invokeOnCompletion {
-                                open = false
-                                if (changed && applyAfterClose) onSelect(option)
-                            }
-                        },
-                    )
+        // Reduced motion: the sheet opens and closes at once; its rows keep the reduced press feedback.
+        InstantMaterialMotionWhenReduced {
+            ModalBottomSheet(sheetState = sheet, onDismissRequest = { open = false }) {
+                ReducedMaterialMotionInside {
+                    Column(
+                        Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).selectableGroup(),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            title,
+                            Modifier.padding(start = 4.dp, bottom = 8.dp).semantics { heading() },
+                            style = MaterialTheme.typography.titleLarge,
+                        )
+                        options.forEachIndexed { index, option ->
+                            ExpressiveRadioListItem(
+                                label = label(option),
+                                selected = selected == option,
+                                index = index,
+                                count = options.size,
+                                supporting = supportingFor(option),
+                                onSelect = select@{
+                                    if (chosen) return@select
+                                    chosen = true
+                                    // ExpressiveRadioListItem plays Selection only when the value changes.
+                                    val changed = option != selected
+                                    if (changed && !applyAfterClose) onSelect(option)
+                                    // Close with the sheet's own exit motion before removing it. Choices that
+                                    // recreate the activity apply afterwards, so the sheet is not restored open.
+                                    scope.launch { sheet.hide() }.invokeOnCompletion {
+                                        open = false
+                                        if (changed && applyAfterClose) onSelect(option)
+                                    }
+                                },
+                            )
+                        }
+                        Spacer(Modifier.height(16.dp))
+                    }
                 }
-                Spacer(Modifier.height(16.dp))
             }
         }
     }

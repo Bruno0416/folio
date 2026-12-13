@@ -79,8 +79,6 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import io.github.bruno0416.motion.MotionPreset
-import io.github.bruno0416.motion.isReducedMotion
-import io.github.bruno0416.motion.rememberMotionSpec
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -136,8 +134,7 @@ private typealias FieldFactory = @Composable (
  * The container corners morph from 18 dp at rest to 24 dp while focused with the Folio
  * [MotionPreset.Smooth] spatial spring (1400 / 0.9, the closest preset to Morph's `spatialFast` and
  * Prism's 1400 / 0.86). Colours use the same preset's effects tween. Under reduced motion every
- * geometry change (corners, label position, notch, clear button scale) snaps and colours keep only
- * the short reduced fade.
+ * geometry and colour change (corners, label position, notch, clear button) lands at once.
  *
  * [FolioTextFieldVariant.Outlined] draws a full rounded 2 dp outline whose colour moves from
  * `outline` to `primary` on focus (Morph and Prism keep the width at 2 dp in both states, so the
@@ -320,8 +317,8 @@ private fun FolioTextFieldScaffold(
     val outlined = variant == FolioTextFieldVariant.Outlined
     val colors = rememberFieldColors(outlined, focused, keyboardFocus, isError, enabled)
 
-    val reduced = isReducedMotion()
-    val motion = rememberMotionSpec(MotionPreset.Smooth)
+    val reduced = LocalMotionMode.current.reduced
+    val motion = rememberFolioMotion(MotionPreset.Smooth)
     val geometrySpec: FiniteAnimationSpec<Float> = if (reduced) snap() else motion.spatial()
     val focusProgress = animateFloatAsState(
         targetValue = if (focused && enabled) 1f else 0f,
@@ -409,7 +406,7 @@ private fun rememberFieldColors(
     enabled: Boolean,
 ): FieldColors {
     val scheme = MaterialTheme.colorScheme
-    val effects = rememberMotionSpec(MotionPreset.Smooth)
+    val effects = rememberFolioMotion(MotionPreset.Smooth)
     val disabled = scheme.onSurface.copy(alpha = DisabledContentAlpha)
     val containerTarget = when {
         outlined -> Color.Transparent
@@ -569,7 +566,6 @@ private fun FieldDecoration(
                 singleLine = singleLine,
                 textStyle = textStyle,
                 colors = colors,
-                reduced = reduced,
                 innerTextField = innerTextField,
             )
             if (label != null) {
@@ -658,7 +654,6 @@ private fun FieldContent(
     singleLine: Boolean,
     textStyle: TextStyle,
     colors: FieldColors,
-    reduced: Boolean,
     innerTextField: @Composable () -> Unit,
 ) {
     Row(
@@ -697,7 +692,7 @@ private fun FieldContent(
         }
         if (reserveClear) {
             Box(Modifier.size(IconSlot), contentAlignment = Alignment.Center) {
-                ClearButton(showClear, onClear, clearContentDescription, colors.trailing, reduced)
+                ClearButton(showClear, onClear, clearContentDescription, colors.trailing)
             }
         }
         if (trailingContent != null) {
@@ -712,22 +707,14 @@ private fun ClearButton(
     onClear: () -> Unit,
     contentDescription: String?,
     tint: Color,
-    reduced: Boolean,
 ) {
-    val motion = rememberMotionSpec(MotionPreset.Smooth)
-    val enter = if (reduced) {
-        fadeIn(motion.effects())
-    } else {
-        fadeIn(motion.effects()) + scaleIn(motion.spatial(), initialScale = 0.6f)
-    }
-    val exit = if (reduced) {
-        fadeOut(motion.effects())
-    } else {
-        fadeOut(motion.effects()) + scaleOut(motion.spatial(), targetScale = 0.6f)
-    }
+    val motion = rememberFolioMotion(MotionPreset.Smooth)
+    val haptics = LocalFolioHaptics.current
+    val enter = motion.enter { fadeIn(motion.effects()) + scaleIn(motion.spatial(), initialScale = 0.6f) }
+    val exit = motion.exit { fadeOut(motion.effects()) + scaleOut(motion.spatial(), targetScale = 0.6f) }
     AnimatedVisibility(visible = visible, enter = enter, exit = exit) {
         // IconButton clips its ripple to the circle and keeps a 48 dp touch target.
-        IconButton(onClick = onClear, shape = CircleShape) {
+        IconButton(onClick = haptics.withFeedback(AppHaptic.Tap, onClear), shape = CircleShape) {
             Icon(AppIcons.Close, contentDescription = contentDescription, tint = tint)
         }
     }

@@ -24,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.folio.notes.design.FolioTheme
@@ -104,7 +105,8 @@ class MainActivity : FragmentActivity() {
                 onDispose { }
             }
 
-            FolioTheme(settings = appearanceSettings) {
+            val hapticTrace = remember { hapticTraceFor(this@MainActivity) }
+            FolioTheme(settings = appearanceSettings, hapticTrace = hapticTrace) {
                 val background = MaterialTheme.colorScheme.background.toArgb()
                 DisposableEffect(background) {
                     WindowBackgroundHint.write(this@MainActivity, background)

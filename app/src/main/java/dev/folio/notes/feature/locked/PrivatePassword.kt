@@ -18,7 +18,10 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.folio.notes.R
+import dev.folio.notes.design.AppHaptic
 import dev.folio.notes.design.AppIcons
+import dev.folio.notes.design.LocalFolioHaptics
+import dev.folio.notes.design.withFeedback
 import androidx.biometric.BiometricManager
 import dev.folio.notes.design.GroupPosition
 import dev.folio.notes.design.FolioTextField
@@ -49,6 +52,7 @@ internal fun GateIntro(onAction: () -> Unit) {
 
 @Composable
 internal fun GateChoice(title: Int, detail: Int, action: Int, enabled: Boolean, accept: () -> Unit, skip: (() -> Unit)?) {
+    val haptics = LocalFolioHaptics.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val height = maxHeight
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = height).padding(24.dp),
@@ -56,8 +60,8 @@ internal fun GateChoice(title: Int, detail: Int, action: Int, enabled: Boolean, 
             GateHeading(stringResource(title), compact = height < 360.dp || (height < 620.dp && LocalDensity.current.fontScale >= 1.5f))
             Text(stringResource(detail), Modifier.widthIn(max = 340.dp).padding(vertical = 12.dp),
                 textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Button(onClick = accept, enabled = enabled) { Text(stringResource(action)) }
-            if (skip != null) TextButton(onClick = skip, enabled = enabled) { Text(stringResource(R.string.pin_not_now)) }
+            Button(onClick = haptics.withFeedback(AppHaptic.Tap, accept), enabled = enabled) { Text(stringResource(action)) }
+            if (skip != null) TextButton(onClick = haptics.withFeedback(AppHaptic.Tap, skip), enabled = enabled) { Text(stringResource(R.string.pin_not_now)) }
         }
     }
 }
@@ -66,6 +70,7 @@ internal fun GateChoice(title: Int, detail: Int, action: Int, enabled: Boolean, 
 internal fun LegacyPasswordForm(busy: Boolean, submit: (CharArray) -> Unit) {
     var value by remember { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
+    val haptics = LocalFolioHaptics.current
     Column(Modifier.fillMaxWidth().imePadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FolioTextField(value, { value = it }, Modifier.fillMaxWidth(),
             variant = FolioTextFieldVariant.Outlined,
@@ -73,7 +78,7 @@ internal fun LegacyPasswordForm(busy: Boolean, submit: (CharArray) -> Unit) {
             leadingIcon = AppIcons.Key,
             visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false))
-        TextButton(onClick = { visible = !visible }) { Text(stringResource(if (visible) R.string.private_hide else R.string.private_reveal)) }
+        TextButton(onClick = haptics.withFeedback(AppHaptic.Tap) { visible = !visible }) { Text(stringResource(if (visible) R.string.private_hide else R.string.private_reveal)) }
         Button(enabled = !busy && value.isNotEmpty(), onClick = {
             val password = value.toCharArray()
             value = ""

@@ -11,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Records events the way the Android controller would perform them, including the preference gate. */
-private class RecordingHaptics(var folioEnabled: Boolean = true, var systemEnabled: Boolean = true) : HapticFeedbackController {
+internal class RecordingHaptics(var folioEnabled: Boolean = true, var systemEnabled: Boolean = true) : HapticFeedbackController {
     val events = mutableListOf<AppHaptic>()
     override fun perform(event: AppHaptic) {
         if (HapticPolicy.allows(folioEnabled, systemEnabled)) events += event
@@ -90,13 +90,33 @@ class FolioFeedbackTest {
     }
 
     @Test
-    fun platformMappingUsesSemanticConstantsWhenAvailable() {
-        assertEquals(HapticFeedbackConstants.TOGGLE_ON, ViewHapticController.constantFor(AppHaptic.ToggleOn, 34))
-        assertEquals(HapticFeedbackConstants.TOGGLE_OFF, ViewHapticController.constantFor(AppHaptic.ToggleOff, 36))
+    fun platformMappingUsesPerceptibleConstants() {
+        // Measured on API 37: TOGGLE_ON plays TICK at 0.5, TOGGLE_OFF LOW_TICK at 0.2 and CLOCK_TICK
+        // TEXTURE_TICK, which many motors cannot render. None of them may be selected.
+        val weak = setOf(
+            HapticFeedbackConstants.TOGGLE_ON,
+            HapticFeedbackConstants.TOGGLE_OFF,
+            HapticFeedbackConstants.CLOCK_TICK,
+            HapticFeedbackConstants.SEGMENT_FREQUENT_TICK,
+        )
+        for (sdk in 26..37) {
+            AppHaptic.entries.forEach { event ->
+                assertFalse("$event on $sdk", ViewHapticController.constantFor(event, sdk) in weak)
+            }
+        }
+        assertEquals(HapticFeedbackConstants.VIRTUAL_KEY, ViewHapticController.constantFor(AppHaptic.Tap, 37))
+        assertEquals(HapticFeedbackConstants.VIRTUAL_KEY, ViewHapticController.constantFor(AppHaptic.Navigation, 37))
+        assertEquals(HapticFeedbackConstants.VIRTUAL_KEY, ViewHapticController.constantFor(AppHaptic.ToggleOn, 34))
+        assertEquals(HapticFeedbackConstants.CONTEXT_CLICK, ViewHapticController.constantFor(AppHaptic.ToggleOff, 36))
         assertEquals(HapticFeedbackConstants.SEGMENT_TICK, ViewHapticController.constantFor(AppHaptic.Selection, 34))
+        assertEquals(HapticFeedbackConstants.CONTEXT_CLICK, ViewHapticController.constantFor(AppHaptic.Selection, 33))
         assertEquals(HapticFeedbackConstants.CONFIRM, ViewHapticController.constantFor(AppHaptic.Confirm, 30))
         assertEquals(HapticFeedbackConstants.REJECT, ViewHapticController.constantFor(AppHaptic.Reject, 30))
         assertEquals(HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE, ViewHapticController.constantFor(AppHaptic.Threshold, 34))
+        assertEquals(
+            ViewHapticController.constantFor(AppHaptic.PinInput, 37),
+            ViewHapticController.constantFor(AppHaptic.PinDelete, 37),
+        )
     }
 
     @Test
@@ -106,13 +126,61 @@ class FolioFeedbackTest {
             assertTrue(
                 "$event uses an API 26 constant",
                 constant in setOf(
-                    HapticFeedbackConstants.CLOCK_TICK,
+                    HapticFeedbackConstants.VIRTUAL_KEY,
                     HapticFeedbackConstants.CONTEXT_CLICK,
                     HapticFeedbackConstants.LONG_PRESS,
                     HapticFeedbackConstants.KEYBOARD_TAP,
                 ),
             )
         }
+    }
+
+    @Test
+    fun withFeedbackPlaysOnceBeforeTheAction() {
+        val recorder = RecordingHaptics()
+        val order = mutableListOf<String>()
+        val click = recorder.withFeedback(AppHaptic.Tap) { order += "action:${recorder.events.size}" }
+        click()
+        assertEquals(listOf(AppHaptic.Tap), recorder.events)
+        assertEquals(listOf("action:1"), order)
+    }
+
+    @Test
+    fun withFeedbackIsSilentWhenFolioHapticsAreOff() {
+        val recorder = RecordingHaptics(folioEnabled = false)
+        var ran = false
+        recorder.withFeedback(AppHaptic.Tap) { ran = true }()
+        assertTrue(ran)
+        assertEquals(emptyList<AppHaptic>(), recorder.events)
+    }
+
+    @Test
+    fun dedupingTraceReportsDroppedEvents() {
+        var now = 0L
+        val outcomes = mutableListOf<HapticOutcome>()
+        val haptics = DedupingHaptics(
+            delegate = NoOpHaptics,
+            clock = { now },
+            trace = { _, _, outcome -> outcomes += outcome },
+        )
+        haptics.perform(AppHaptic.Tap)
+        now += 10
+        haptics.perform(AppHaptic.Tap)
+        assertEquals(listOf(HapticOutcome.Deduplicated), outcomes)
+    }
+
+    @Test
+    fun reducedMotionSchemeSnapsMovementAndKeepsOnlyTheFeedbackFade() {
+        assertTrue(ReducedMotionScheme.defaultSpatialSpec<Float>() is androidx.compose.animation.core.SnapSpec)
+        assertTrue(ReducedMotionScheme.fastSpatialSpec<Float>() is androidx.compose.animation.core.SnapSpec)
+        assertTrue(ReducedMotionScheme.slowSpatialSpec<Float>() is androidx.compose.animation.core.SnapSpec)
+        assertTrue(ReducedMotionScheme.defaultEffectsSpec<Float>() is androidx.compose.animation.core.SnapSpec)
+        assertTrue(ReducedMotionScheme.slowEffectsSpec<Float>() is androidx.compose.animation.core.SnapSpec)
+        val fade = ReducedMotionScheme.fastEffectsSpec<Float>() as androidx.compose.animation.core.TweenSpec
+        assertEquals(ReducedFeedbackFadeMillis, fade.durationMillis)
+        assertTrue(materialMotionScheme(MotionMode.Reduced) === ReducedMotionScheme)
+        assertTrue(materialMotionScheme(MotionMode.Disabled) === ReducedMotionScheme)
+        assertFalse(materialMotionScheme(MotionMode.Expressive) === ReducedMotionScheme)
     }
 
     @Test

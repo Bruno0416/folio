@@ -40,7 +40,6 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import io.github.bruno0416.motion.MotionPreset
-import io.github.bruno0416.motion.rememberMotionSpec
 import kotlin.math.abs
 
 @Composable
@@ -56,7 +55,7 @@ internal fun FolioSnackbarHost(hostState: SnackbarHostState, modifier: Modifier 
                 .drop(1)
                 .collect { past -> if (past) haptics.perform(AppHaptic.Threshold) }
         }
-        val motion = rememberMotionSpec(MotionPreset.Snappy)
+        val motion = rememberFolioMotion(MotionPreset.Snappy)
         val entered = remember { MutableTransitionState(false).apply { targetState = true } }
         val accessibility = LocalAccessibilityManager.current
         LaunchedEffect(touched, data, accessibility) {
@@ -67,7 +66,7 @@ internal fun FolioSnackbarHost(hostState: SnackbarHostState, modifier: Modifier 
         }
         AnimatedVisibility(
             visibleState = entered,
-            enter = fadeIn(motion.effects()) + slideInVertically(motion.spatial()) { if (motion.reducedMotion) 0 else it / 2 },
+            enter = motion.enter { fadeIn(motion.effects()) + slideInVertically(motion.spatial()) { it / 2 } },
         ) {
         SwipeToDismissBox(
             modifier = modifier.pointerInput(data) {
@@ -93,10 +92,10 @@ internal fun FolioSnackbarHost(hostState: SnackbarHostState, modifier: Modifier 
                 containerColor = colors.surfaceContainerHighest,
                 contentColor = colors.onSurface,
                 action = data.visuals.actionLabel?.let { label ->
-                    { TextButton(onClick = data::performAction) { Text(label, color = colors.primary) } }
+                    { TextButton(onClick = haptics.withFeedback(AppHaptic.Confirm, data::performAction)) { Text(label, color = colors.primary) } }
                 },
                 dismissAction = {
-                    IconButton(onClick = data::dismiss) {
+                    IconButton(onClick = haptics.withFeedback(AppHaptic.Tap, data::dismiss)) {
                         Icon(AppIcons.Close, stringResource(R.string.dismiss_message), tint = colors.onSurfaceVariant)
                     }
                 },

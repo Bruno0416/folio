@@ -42,6 +42,7 @@ internal fun FolioSearchTopBar(
     modifier: Modifier = Modifier,
 ) {
     val focusRequester = remember { FocusRequester() }
+    val haptics = LocalFolioHaptics.current
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
     Row(
@@ -53,7 +54,7 @@ internal fun FolioSearchTopBar(
             .padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onClose) {
+        IconButton(onClick = haptics.withFeedback(AppHaptic.Navigation, onClose)) {
             Icon(AppIcons.ArrowBack, contentDescription = closeDescription)
         }
         FolioTextField(
