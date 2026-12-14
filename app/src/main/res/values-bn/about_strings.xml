@@ -25,6 +25,8 @@
     <string name="about_credits">কৃতজ্ঞতা</string>
     <string name="about_credits_summary">Folio-র পেছনের মানুষ ও প্রকল্প</string>
     <string name="about_license">লাইসেন্স</string>
+    <string name="about_project_license_identifier">শনাক্তকারী: %1$s</string>
+    <string name="about_project_license_online">GNU ওয়েবসাইটে অফিসিয়াল পাঠ্য</string>
     <string name="about_section_project">প্রকল্প</string>
     <string name="about_source_code">সোর্স কোড</string>
     <string name="about_report_issue">সমস্যা জানান</string>
@@ -54,7 +56,7 @@
     <string name="about_credit_developer_role">ডিজাইন ও ডেভেলপমেন্ট</string>
     <string name="about_credit_fluent_role">আইকন · Microsoft · MIT লাইসেন্স</string>
     <string name="about_credit_material_role">ইন্টারফেস টুলকিট · Google · Apache লাইসেন্স 2.0</string>
-    <string name="about_credit_libraries_role">Folio-র নিজস্ব লাইব্রেরি · Bruno0416</string>
+    <string name="about_credit_libraries_role">Folio-র নিজস্ব লাইব্রেরি · Bruno0416 · Apache লাইসেন্স 2.0</string>
     <string name="about_credit_fonts">Folio আপনার ডিভাইসের সিস্টেম ফন্ট ব্যবহার করে এবং কোনো ফন্ট অন্তর্ভুক্ত করে না।</string>
     <string name="about_document_english_only">এই নথিটি ইংরেজিতে উপলভ্য।</string>
     <string name="about_licenses_empty">লাইসেন্সের তথ্য উপলভ্য নেই</string>

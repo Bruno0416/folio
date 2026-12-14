@@ -25,6 +25,8 @@
     <string name="about_credits">크레딧</string>
     <string name="about_credits_summary">Folio를 만든 사람과 프로젝트</string>
     <string name="about_license">라이선스</string>
+    <string name="about_project_license_identifier">식별자: %1$s</string>
+    <string name="about_project_license_online">GNU 웹사이트의 공식 원문</string>
     <string name="about_section_project">프로젝트</string>
     <string name="about_source_code">소스 코드</string>
     <string name="about_report_issue">문제 신고</string>
@@ -54,7 +56,7 @@
     <string name="about_credit_developer_role">디자인 및 개발</string>
     <string name="about_credit_fluent_role">아이콘 · Microsoft · MIT 라이선스</string>
     <string name="about_credit_material_role">인터페이스 툴킷 · Google · Apache 라이선스 2.0</string>
-    <string name="about_credit_libraries_role">Folio 자체 라이브러리 · Bruno0416</string>
+    <string name="about_credit_libraries_role">Folio 자체 라이브러리 · Bruno0416 · Apache 라이선스 2.0</string>
     <string name="about_credit_fonts">Folio는 기기의 시스템 글꼴을 사용하며 글꼴을 포함하지 않습니다.</string>
     <string name="about_document_english_only">이 문서는 영어로 제공됩니다.</string>
     <string name="about_licenses_empty">라이선스 정보가 없습니다</string>

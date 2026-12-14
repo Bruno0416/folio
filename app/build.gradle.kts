@@ -115,11 +115,16 @@ dependencies {
     androidTestImplementation(libs.kotlinx.coroutines.test)
 }
 
-// PRIVACY.md is the single source of truth for the in-app privacy policy (res/raw/privacy_policy).
-abstract class CopyPrivacyPolicy : DefaultTask() {
+// Root documents are the single source of truth for their in-app copies: PRIVACY.md becomes
+// res/raw/privacy_policy and LICENSE (the GPLv3 text) becomes res/raw/project_license, byte for byte.
+abstract class CopyBundledDocuments : DefaultTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
-    abstract val source: RegularFileProperty
+    abstract val privacyPolicy: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val projectLicense: RegularFileProperty
 
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
@@ -127,18 +132,27 @@ abstract class CopyPrivacyPolicy : DefaultTask() {
     @TaskAction
     fun copy() {
         val raw = outputDir.get().asFile.resolve("raw").apply { mkdirs() }
-        source.get().asFile.copyTo(raw.resolve("privacy_policy.md"), overwrite = true)
+        privacyPolicy.get().asFile.copyTo(raw.resolve("privacy_policy.md"), overwrite = true)
+        projectLicense.get().asFile.copyTo(raw.resolve("project_license.txt"), overwrite = true)
     }
 }
 
-val copyPrivacyPolicy = tasks.register<CopyPrivacyPolicy>("copyPrivacyPolicy") {
-    source.set(rootProject.layout.projectDirectory.file("PRIVACY.md"))
+val copyBundledDocuments = tasks.register<CopyBundledDocuments>("copyBundledDocuments") {
+    privacyPolicy.set(rootProject.layout.projectDirectory.file("PRIVACY.md"))
+    projectLicense.set(rootProject.layout.projectDirectory.file("LICENSE"))
 }
 
 androidComponents {
     onVariants { variant ->
-        variant.sources.res?.addGeneratedSourceDirectory(copyPrivacyPolicy, CopyPrivacyPolicy::outputDir)
+        variant.sources.res?.addGeneratedSourceDirectory(copyBundledDocuments, CopyBundledDocuments::outputDir)
     }
+}
+
+// JVM tests compare the bundled copies with their root sources.
+tasks.withType<Test>().configureEach {
+    val bundled = copyBundledDocuments.flatMap { it.outputDir }
+    inputs.dir(bundled).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("bundledDocuments")
+    doFirst { systemProperty("folio.bundledDocuments", bundled.get().asFile.absolutePath) }
 }
 
 apply(from = rootProject.file("gradle/dependency-policy.gradle"))

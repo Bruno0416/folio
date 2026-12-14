@@ -64,7 +64,7 @@ class AboutEvidenceTest {
                         LocalLayoutDirection provides s.direction,
                     ) {
                         Box(Modifier.testTag("evidence").width(411.dp).height(1400.dp).background(MaterialTheme.colorScheme.surface)) {
-                            key(s) { AboutScreen(onNavigateBack = {}, onOpenPrivacyPolicy = {}, onOpenLicenses = {}) }
+                            key(s) { AboutScreen(onNavigateBack = {}, onOpenPrivacyPolicy = {}, onOpenLicenses = {}, onOpenProjectLicense = {}) }
                         }
                     }
                 }

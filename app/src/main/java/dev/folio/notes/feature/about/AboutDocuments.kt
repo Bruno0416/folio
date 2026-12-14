@@ -24,6 +24,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -41,7 +43,9 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.folio.notes.R
 import dev.folio.notes.design.AppIcons
@@ -128,6 +132,114 @@ private fun DocumentBlockText(block: DocumentBlock) {
 private fun inlineText(text: String) = buildAnnotatedString {
     DocumentMarkdown.inline(text).forEach { span ->
         if (span.bold) withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(span.text) } else append(span.text)
+    }
+}
+
+/**
+ * Folio's own licence, read offline from the bundled copy of the root LICENSE file. The GPL is
+ * plain text, so it is shown verbatim in a monospace face, one paragraph per block, always left to
+ * right because the official text is English. Titles and numbered sections are marked as headings
+ * so screen readers can move between them.
+ */
+@Composable
+fun ProjectLicenseScreen(onNavigateBack: () -> Unit) {
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var paragraphs by remember { mutableStateOf<List<PlainParagraph>?>(null) }
+    LaunchedEffect(resources) {
+        val text = resources.readRaw(R.raw.project_license).orEmpty()
+        paragraphs = withContext(Dispatchers.Default) { PlainTextDocument.paragraphs(text) }
+    }
+    val english = LocalConfiguration.current.locales[0].language == "en"
+    AboutScaffold(stringResource(R.string.about_license), onNavigateBack, snackbarHostState) { padding ->
+        val loaded = paragraphs
+        if (loaded == null) {
+            FolioLoadingState(Modifier.fillMaxSize().padding(padding))
+            return@AboutScaffold
+        }
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = LocalFolioSpacing.current.screenMargin),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SelectionContainer {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        stringResource(R.string.about_project_license_name),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        stringResource(R.string.about_project_license_identifier, ProjectLicense.SPDX),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        stringResource(R.string.about_project_license_copyright),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (!english) {
+                        Text(
+                            stringResource(R.string.about_document_english_only),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                }
+            }
+            SettingsListItem(
+                title = stringResource(R.string.about_project_license_online),
+                supporting = ProjectLicense.OFFICIAL_URL.removePrefix("https://"),
+                icon = AppIcons.Language,
+                position = dev.folio.notes.design.GroupPosition.Single,
+                onClick = {
+                    if (!openExternalLink(context, ProjectLicense.OFFICIAL_URL)) {
+                        scope.launch {
+                            snackbarHostState.showSnackbar(resources.getString(R.string.about_link_failed), duration = SnackbarDuration.Short)
+                        }
+                    }
+                },
+                trailing = {
+                    Icon(
+                        AppIcons.OpenExternal,
+                        contentDescription = stringResource(R.string.about_opens_browser),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                },
+            )
+            // The official text is English: keep it left to right even in Arabic.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                SelectionContainer {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        val style = MaterialTheme.typography.bodySmall.copy(
+                            fontFamily = FontFamily.Monospace,
+                            textDirection = TextDirection.Ltr,
+                        )
+                        loaded.forEach { paragraph ->
+                            Text(
+                                paragraph.text,
+                                style = if (paragraph.heading) style.copy(fontWeight = FontWeight.SemiBold) else style,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = if (paragraph.heading) Modifier.semantics { heading() } else Modifier,
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+        }
     }
 }
 

@@ -25,6 +25,8 @@
     <string name="about_credits">Katkıda bulunanlar</string>
     <string name="about_credits_summary">Folio\'nun arkasındaki kişiler ve projeler</string>
     <string name="about_license">Lisans</string>
+    <string name="about_project_license_identifier">Tanımlayıcı: %1$s</string>
+    <string name="about_project_license_online">GNU web sitesindeki resmî metin</string>
     <string name="about_section_project">Proje</string>
     <string name="about_source_code">Kaynak kodu</string>
     <string name="about_report_issue">Sorun bildir</string>
@@ -54,7 +56,7 @@
     <string name="about_credit_developer_role">Tasarım ve geliştirme</string>
     <string name="about_credit_fluent_role">Simgeler · Microsoft · MIT Lisansı</string>
     <string name="about_credit_material_role">Arayüz araç takımı · Google · Apache Lisansı 2.0</string>
-    <string name="about_credit_libraries_role">Folio\'nun kendi kitaplıkları · Bruno0416</string>
+    <string name="about_credit_libraries_role">Folio\'nun kendi kitaplıkları · Bruno0416 · Apache Lisansı 2.0</string>
     <string name="about_credit_fonts">Folio cihazınızın sistem yazı tipini kullanır ve yazı tipi içermez.</string>
     <string name="about_document_english_only">Bu belge İngilizce olarak sunulmaktadır.</string>
     <string name="about_licenses_empty">Lisans bilgisi yok</string>

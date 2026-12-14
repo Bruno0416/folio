@@ -25,6 +25,8 @@
     <string name="about_credits">Ghi công</string>
     <string name="about_credits_summary">Những người và dự án đứng sau Folio</string>
     <string name="about_license">Giấy phép</string>
+    <string name="about_project_license_identifier">Mã định danh: %1$s</string>
+    <string name="about_project_license_online">Văn bản chính thức trên trang web GNU</string>
     <string name="about_section_project">Dự án</string>
     <string name="about_source_code">Mã nguồn</string>
     <string name="about_report_issue">Báo cáo sự cố</string>
@@ -54,7 +56,7 @@
     <string name="about_credit_developer_role">Thiết kế và phát triển</string>
     <string name="about_credit_fluent_role">Biểu tượng · Microsoft · Giấy phép MIT</string>
     <string name="about_credit_material_role">Bộ công cụ giao diện · Google · Giấy phép Apache 2.0</string>
-    <string name="about_credit_libraries_role">Thư viện riêng của Folio · Bruno0416</string>
+    <string name="about_credit_libraries_role">Thư viện riêng của Folio · Bruno0416 · Giấy phép Apache 2.0</string>
     <string name="about_credit_fonts">Folio dùng phông chữ hệ thống của thiết bị và không kèm phông chữ nào.</string>
     <string name="about_document_english_only">Tài liệu này có bằng tiếng Anh.</string>
     <string name="about_licenses_empty">Không có thông tin giấy phép</string>

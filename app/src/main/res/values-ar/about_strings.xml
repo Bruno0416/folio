@@ -25,6 +25,8 @@
     <string name="about_credits">شكر وتقدير</string>
     <string name="about_credits_summary">الأشخاص والمشاريع وراء Folio</string>
     <string name="about_license">الترخيص</string>
+    <string name="about_project_license_identifier">المعرّف: %1$s</string>
+    <string name="about_project_license_online">النص الرسمي على موقع GNU</string>
     <string name="about_section_project">المشروع</string>
     <string name="about_source_code">الشيفرة المصدرية</string>
     <string name="about_report_issue">الإبلاغ عن مشكلة</string>
@@ -54,7 +56,7 @@
     <string name="about_credit_developer_role">التصميم والتطوير</string>
     <string name="about_credit_fluent_role">الرموز · Microsoft · ترخيص MIT</string>
     <string name="about_credit_material_role">أدوات الواجهة · Google · ترخيص Apache 2.0</string>
-    <string name="about_credit_libraries_role">مكتبات Folio الخاصة · Bruno0416</string>
+    <string name="about_credit_libraries_role">مكتبات Folio الخاصة · Bruno0416 · ترخيص Apache 2.0</string>
     <string name="about_credit_fonts">يستخدم Folio خط النظام في جهازك ولا يتضمن خطوطًا خاصة.</string>
     <string name="about_document_english_only">هذا المستند متاح باللغة الإنجليزية.</string>
     <string name="about_licenses_empty">لا تتوفر معلومات عن التراخيص</string>

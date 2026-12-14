@@ -25,6 +25,8 @@
     <string name="about_credits">Благодарности</string>
     <string name="about_credits_summary">Люди и проекты, стоящие за Folio</string>
     <string name="about_license">Лицензия</string>
+    <string name="about_project_license_identifier">Идентификатор: %1$s</string>
+    <string name="about_project_license_online">Официальный текст на сайте GNU</string>
     <string name="about_section_project">Проект</string>
     <string name="about_source_code">Исходный код</string>
     <string name="about_report_issue">Сообщить о проблеме</string>
@@ -54,7 +56,7 @@
     <string name="about_credit_developer_role">Дизайн и разработка</string>
     <string name="about_credit_fluent_role">Значки · Microsoft · Лицензия MIT</string>
     <string name="about_credit_material_role">Набор интерфейса · Google · Лицензия Apache 2.0</string>
-    <string name="about_credit_libraries_role">Собственные библиотеки Folio · Bruno0416</string>
+    <string name="about_credit_libraries_role">Собственные библиотеки Folio · Bruno0416 · Лицензия Apache 2.0</string>
     <string name="about_credit_fonts">Folio использует системный шрифт устройства и не содержит собственных шрифтов.</string>
     <string name="about_document_english_only">Этот документ доступен на английском языке.</string>
     <string name="about_licenses_empty">Нет сведений о лицензиях</string>

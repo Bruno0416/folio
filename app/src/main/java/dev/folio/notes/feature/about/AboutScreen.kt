@@ -79,6 +79,7 @@ fun AboutScreen(
     onNavigateBack: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
     onOpenLicenses: () -> Unit,
+    onOpenProjectLicense: () -> Unit,
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -107,11 +108,14 @@ fun AboutScreen(
             sheet = AboutSheet.Permissions.name
         },
     )
-    val legal = buildList {
-        add(AboutRow(R.string.about_licenses, R.string.about_licenses_summary, AppIcons.Licenses, false, onOpenLicenses))
-        add(AboutRow(R.string.about_credits, R.string.about_credits_summary, AppIcons.Credits, false) { sheet = AboutSheet.Credits.name })
-        if (AboutLinks.PROJECT_LICENSE_APPROVED) {
-            add(AboutRow(R.string.about_license, null, AppIcons.License, true) { openLink(AboutLinks.PROJECT_LICENSE) })
+    val legal = AboutLegalRow.entries.map { row ->
+        when (row) {
+            AboutLegalRow.OpenSourceLicenses ->
+                AboutRow(R.string.about_licenses, R.string.about_licenses_summary, AppIcons.Licenses, false, onOpenLicenses)
+            AboutLegalRow.Credits ->
+                AboutRow(R.string.about_credits, R.string.about_credits_summary, AppIcons.Credits, false) { sheet = AboutSheet.Credits.name }
+            AboutLegalRow.ProjectLicense ->
+                AboutRow(R.string.about_license, R.string.about_project_license_short, AppIcons.License, false, onOpenProjectLicense)
         }
     }
     val project = buildList {

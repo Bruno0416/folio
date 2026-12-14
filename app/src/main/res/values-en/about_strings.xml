@@ -25,6 +25,8 @@
     <string name="about_credits">Credits</string>
     <string name="about_credits_summary">People and projects behind Folio</string>
     <string name="about_license">License</string>
+    <string name="about_project_license_identifier">Identifier: %1$s</string>
+    <string name="about_project_license_online">Official text on the GNU website</string>
     <string name="about_section_project">Project</string>
     <string name="about_source_code">Source code</string>
     <string name="about_report_issue">Report an issue</string>
@@ -54,7 +56,7 @@
     <string name="about_credit_developer_role">Design and development</string>
     <string name="about_credit_fluent_role">Icons · Microsoft · MIT License</string>
     <string name="about_credit_material_role">Interface toolkit · Google · Apache License 2.0</string>
-    <string name="about_credit_libraries_role">Folio\'s own libraries · Bruno0416</string>
+    <string name="about_credit_libraries_role">Folio\'s own libraries · Bruno0416 · Apache License 2.0</string>
     <string name="about_credit_fonts">Folio uses your device\'s system font and bundles no fonts.</string>
     <string name="about_document_english_only">This document is available in English.</string>
     <string name="about_licenses_empty">No license information available</string>

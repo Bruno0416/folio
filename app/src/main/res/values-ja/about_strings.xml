@@ -25,6 +25,8 @@
     <string name="about_credits">クレジット</string>
     <string name="about_credits_summary">Folio を支える人とプロジェクト</string>
     <string name="about_license">ライセンス</string>
+    <string name="about_project_license_identifier">識別子: %1$s</string>
+    <string name="about_project_license_online">GNU のウェブサイトにある公式テキスト</string>
     <string name="about_section_project">プロジェクト</string>
     <string name="about_source_code">ソースコード</string>
     <string name="about_report_issue">問題を報告</string>
@@ -54,7 +56,7 @@
     <string name="about_credit_developer_role">デザインと開発</string>
     <string name="about_credit_fluent_role">アイコン · Microsoft · MIT ライセンス</string>
     <string name="about_credit_material_role">UI ツールキット · Google · Apache License 2.0</string>
-    <string name="about_credit_libraries_role">Folio 独自のライブラリ · Bruno0416</string>
+    <string name="about_credit_libraries_role">Folio 独自のライブラリ · Bruno0416 · Apache License 2.0</string>
     <string name="about_credit_fonts">Folio はデバイスのシステムフォントを使用し、フォントを同梱していません。</string>
     <string name="about_document_english_only">このドキュメントは英語で提供されています。</string>
     <string name="about_licenses_empty">ライセンス情報がありません</string>

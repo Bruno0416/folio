@@ -2,11 +2,24 @@ package dev.folio.notes.feature.about
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
+import java.security.MessageDigest
 
 class AboutContentTest {
+    private companion object {
+        /** SHA-256 of https://www.gnu.org/licenses/gpl-3.0.txt (35149 bytes). */
+        const val GPL_3_0_SHA256 = "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+
+        fun rootFile(name: String): File = File("..", name).takeIf { it.exists() } ?: File(name)
+
+        fun sha256(bytes: ByteArray): String =
+            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    }
+
     private val catalog = """
         {
           "components": [
@@ -54,12 +67,84 @@ class AboutContentTest {
         assertEquals("https://github.com/Bruno0416/folio", AboutLinks.REPOSITORY)
         assertEquals("https://github.com/Bruno0416", AboutLinks.DEVELOPER_PROFILE)
         assertFalse(AboutLinks.ISSUES_AND_RELEASES_PUBLISHED)
-        assertFalse(AboutLinks.PROJECT_LICENSE_APPROVED)
+    }
+
+    @Test fun projectLicenseRowIsShownAndIdentifiesGplV3Only() {
+        assertTrue(AboutLegalRow.ProjectLicense in AboutLegalRow.entries)
+        assertEquals(AboutLegalRow.entries.last(), AboutLegalRow.ProjectLicense)
+        assertEquals("GPL-3.0-only", ProjectLicense.SPDX)
+        assertEquals("https://www.gnu.org/licenses/gpl-3.0.html", ProjectLicense.OFFICIAL_URL)
+    }
+
+    @Test fun rootLicenseIsTheCanonicalGplV3Text() {
+        val license = rootFile("LICENSE").readBytes()
+        assertEquals(GPL_3_0_SHA256, sha256(license))
+        val text = String(license, Charsets.UTF_8)
+        assertTrue(text.startsWith("                    GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007"))
+    }
+
+    @Test fun bundledLicenseIsTheRootLicenseByteForByte() {
+        val dir = System.getProperty("folio.bundledDocuments")
+        assertNotNull("Gradle passes the generated document directory", dir)
+        val bundled = File(dir!!, "raw/project_license.txt")
+        assertTrue("missing ${bundled.path}", bundled.isFile)
+        assertEquals(sha256(rootFile("LICENSE").readBytes()), sha256(bundled.readBytes()))
+        assertEquals(GPL_3_0_SHA256, sha256(bundled.readBytes()))
+        assertEquals(rootFile("PRIVACY.md").readText(), File(dir, "raw/privacy_policy.md").readText())
+    }
+
+    @Test fun licenseDocumentsCarryNoPendingMarkers() {
+        val readme = rootFile("README.md").readText()
+        val license = readme.substringAfter("## License").substringBefore("\n## ")
+        assertTrue(license.contains("GPL-3.0-only"))
+        listOf("not been chosen", "no license is granted", "pending", "draft", "or later", "activate at publication").forEach { marker ->
+            assertFalse("README License section contains '$marker'", license.contains(marker, ignoreCase = true))
+        }
+        assertFalse(readme.contains("activate at publication"))
+        val contributing = rootFile("CONTRIBUTING.md").readText()
+        assertTrue(contributing.contains("GPL-3.0-only"))
+        assertFalse(contributing.contains("has not been chosen", ignoreCase = true))
+        assertTrue(rootFile("TRADEMARKS.md").readText().contains("section 7", ignoreCase = true))
+    }
+
+    @Test fun companionLibrariesAreApacheAndFluentGeometryStaysMit() {
+        val catalog = LicenseCatalog.parse(File("src/main/res/raw/third_party_licenses.json").readText())
+        val byId = catalog.associateBy { it.id }
+        listOf(
+            "fluent-icons-compose" to "https://github.com/Bruno0416/fluent-icons-compose",
+            "expressive-motion-compose" to "https://github.com/Bruno0416/expressive-motion-compose",
+        ).forEach { (id, url) ->
+            val component = byId.getValue(id)
+            assertEquals("Apache-2.0", component.spdx)
+            assertEquals("license_apache_2_0", component.licenseResource)
+            assertEquals(url, component.url)
+        }
+        assertTrue(byId.getValue("fluent-icons-compose").copyright.contains("Microsoft Corporation"))
+        val fluent = byId.getValue("fluent-ui-system-icons")
+        assertEquals("MIT", fluent.spdx)
+        assertTrue(fluent.copyright.contains("Microsoft Corporation"))
+        catalog.forEach { component ->
+            listOf("pending", "draft", "unlicensed", "private").forEach { marker ->
+                assertFalse("${component.id} mentions '$marker'", "${component.name} ${component.licenseName}".contains(marker, ignoreCase = true))
+            }
+        }
+    }
+
+    @Test fun plainTextLicenseKeepsEveryCharacterAndFindsSections() {
+        val text = rootFile("LICENSE").readText()
+        assertEquals(text.trimEnd('\n'), PlainTextDocument.split(text).joinToString("\n\n"))
+        val paragraphs = PlainTextDocument.paragraphs(text)
+        val headings = paragraphs.filter { it.heading }.map { it.text }
+        assertTrue("  0. Definitions." in headings)
+        assertTrue("  17. Interpretation of Sections 15 and 16." in headings)
+        assertTrue(headings.any { it.trim() == "TERMS AND CONDITIONS" })
+        assertEquals(18, headings.count { Regex("^  \\d+\\. ").containsMatchIn(it) })
+        assertFalse(PlainTextDocument.isHeading("  \"This License\" refers to version 3 of the GNU General Public License."))
+        assertFalse(PlainTextDocument.isHeading("  0. Definitions.\n  more"))
     }
 
     @Test fun bundledPrivacyPolicyCarriesNoDraftMarker() {
-        val policy = java.io.File("../PRIVACY.md").takeIf { it.exists() } ?: java.io.File("PRIVACY.md")
-        val text = policy.readText()
+        val text = rootFile("PRIVACY.md").readText()
         listOf("Draft —", "pending owner approval", "not yet an approved", "Pending review").forEach { marker ->
             assertFalse("PRIVACY.md still contains '$marker'", text.contains(marker, ignoreCase = true))
         }

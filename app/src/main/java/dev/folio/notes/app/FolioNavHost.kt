@@ -64,6 +64,7 @@ import dev.folio.notes.feature.about.AboutScreen
 import dev.folio.notes.feature.about.LicenseDetailScreen
 import dev.folio.notes.feature.about.LicensesScreen
 import dev.folio.notes.feature.about.PrivacyPolicyScreen
+import dev.folio.notes.feature.about.ProjectLicenseScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -74,6 +75,7 @@ private object FolioRoutes {
     const val ABOUT = "about"
     const val ABOUT_PRIVACY = "about/privacy"
     const val ABOUT_LICENSES = "about/licenses"
+    const val ABOUT_PROJECT_LICENSE = "about/project-license"
     const val ABOUT_LICENSE = "about/licenses/{componentId}"
     fun aboutLicense(componentId: String): String = "about/licenses/${Uri.encode(componentId)}"
     const val LOCKED = "locked?move={move}&open={open}&security={security}"
@@ -406,7 +408,12 @@ fun FolioNavHost(
                 onNavigateBack = { navController.popBackStack() },
                 onOpenPrivacyPolicy = { navController.navigate(FolioRoutes.ABOUT_PRIVACY) { launchSingleTop = true } },
                 onOpenLicenses = { navController.navigate(FolioRoutes.ABOUT_LICENSES) { launchSingleTop = true } },
+                onOpenProjectLicense = { navController.navigate(FolioRoutes.ABOUT_PROJECT_LICENSE) { launchSingleTop = true } },
             )
+        }
+
+        composable(route = FolioRoutes.ABOUT_PROJECT_LICENSE) {
+            ProjectLicenseScreen(onNavigateBack = { navController.popBackStack() })
         }
 
         composable(route = FolioRoutes.ABOUT_PRIVACY) {

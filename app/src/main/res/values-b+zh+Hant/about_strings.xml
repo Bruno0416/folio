@@ -25,6 +25,8 @@
     <string name="about_credits">致謝</string>
     <string name="about_credits_summary">Folio 背後的人與專案</string>
     <string name="about_license">授權</string>
+    <string name="about_project_license_identifier">識別碼：%1$s</string>
+    <string name="about_project_license_online">GNU 網站上的官方文本</string>
     <string name="about_section_project">專案</string>
     <string name="about_source_code">原始碼</string>
     <string name="about_report_issue">回報問題</string>
@@ -54,7 +56,7 @@
     <string name="about_credit_developer_role">設計與開發</string>
     <string name="about_credit_fluent_role">圖示 · Microsoft · MIT 授權</string>
     <string name="about_credit_material_role">介面工具包 · Google · Apache 2.0 授權</string>
-    <string name="about_credit_libraries_role">Folio 自有程式庫 · Bruno0416</string>
+    <string name="about_credit_libraries_role">Folio 自有程式庫 · Bruno0416 · Apache 2.0 授權</string>
     <string name="about_credit_fonts">Folio 使用裝置的系統字型，未內建任何字型。</string>
     <string name="about_document_english_only">本文件提供英文版本。</string>
     <string name="about_licenses_empty">沒有可用的授權資訊</string>

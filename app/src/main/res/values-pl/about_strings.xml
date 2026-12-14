@@ -25,6 +25,8 @@
     <string name="about_credits">Podziękowania</string>
     <string name="about_credits_summary">Ludzie i projekty stojące za Folio</string>
     <string name="about_license">Licencja</string>
+    <string name="about_project_license_identifier">Identyfikator: %1$s</string>
+    <string name="about_project_license_online">Oficjalny tekst na stronie GNU</string>
     <string name="about_section_project">Projekt</string>
     <string name="about_source_code">Kod źródłowy</string>
     <string name="about_report_issue">Zgłoś problem</string>
@@ -54,7 +56,7 @@
     <string name="about_credit_developer_role">Projekt i rozwój</string>
     <string name="about_credit_fluent_role">Ikony · Microsoft · Licencja MIT</string>
     <string name="about_credit_material_role">Zestaw interfejsu · Google · Licencja Apache 2.0</string>
-    <string name="about_credit_libraries_role">Własne biblioteki Folio · Bruno0416</string>
+    <string name="about_credit_libraries_role">Własne biblioteki Folio · Bruno0416 · Licencja Apache 2.0</string>
     <string name="about_credit_fonts">Folio używa czcionki systemowej urządzenia i nie zawiera własnych czcionek.</string>
     <string name="about_document_english_only">Ten dokument jest dostępny w języku angielskim.</string>
     <string name="about_licenses_empty">Brak informacji o licencjach</string>

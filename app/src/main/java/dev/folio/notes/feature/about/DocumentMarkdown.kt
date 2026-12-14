@@ -68,3 +68,29 @@ internal object DocumentMarkdown {
         return spans
     }
 }
+
+/** A paragraph of a plain-text document; [heading] marks titles and numbered section names. */
+internal data class PlainParagraph(val text: String, val heading: Boolean)
+
+/**
+ * Splits a plain-text document such as the GPL into paragraphs at blank lines without touching
+ * anything else: indentation, numbering and line breaks stay exactly as written, so joining the
+ * paragraphs with a blank line gives back the original text.
+ */
+internal object PlainTextDocument {
+    private val section = Regex("^\\d+\\. [A-Z][^\\n]{0,80}\\.$")
+
+    fun split(source: String): List<String> = source.replace("\r\n", "\n").trimEnd('\n').split("\n\n")
+
+    fun paragraphs(source: String): List<PlainParagraph> = split(source)
+        .filter { it.isNotBlank() }
+        .map { PlainParagraph(it, isHeading(it)) }
+
+    /** One-line centred titles ("TERMS AND CONDITIONS") and section names ("  0. Definitions."). */
+    fun isHeading(paragraph: String): Boolean {
+        if ('\n' in paragraph || paragraph.isBlank()) return false
+        return paragraph.startsWith(CENTRED_INDENT) || section.matches(paragraph.trim())
+    }
+
+    private const val CENTRED_INDENT = "        "
+}
