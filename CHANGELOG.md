@@ -4,7 +4,7 @@
 
 Folio 1.0.0 (version code 12) is the first public release. It brings together the work of the earlier review builds into one local-first Markdown notebook for Android 8.0 and later.
 
-- **Writing:** notes are plain Markdown, edited as one continuous text with the first line as the title, and saved as you type. The formatting bar covers headings, lists, checklists, quotes and inline styles, and undo treats each formatting command as one step. Lists, checklists and quotes continue when you press Enter.
+- **Writing:** notes are plain Markdown, edited as one continuous text with the first line as the title, and saved as you type. The formatting bar covers headings, lists, checklists, quotes and inline styles, and undo treats each formatting command as one step. Lists, checklists and quotes continue when you press Enter, and keys typed quickly right after Enter keep the new list marker.
 - **Organization:** folders, favorites, pinned notes, an archive and a trash with restore. Search matches partial words in titles, text and folder names, and ignores accents. The library shows notes in a grid or a list.
 - **Reminders:** a reminder on any note, with an optional early notification. Schedules stay on the device and are restored after a restart or time change.
 - **Security:** only Folio's own reminder notifications can open a specific note. Requests from other apps open the library at most, and private notes always ask for the PIN or biometrics first.
