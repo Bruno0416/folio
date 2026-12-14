@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">Czcionka, motyw, kolory dynamiczne, czerń AMOLED, układ, gęstość i rozmiar tekstu edytora wrócą do wartości domyślnych. Notatki i foldery oraz ustawienia ruchu i wibracji pozostaną bez zmian. Po potwierdzeniu nie można tego cofnąć.</string>
+    <string name="reset_appearance_action">Zresetuj</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">Yazı tipi, tema, dinamik renk, AMOLED siyahı, düzen, yoğunluk ve düzenleyici metin boyutu varsayılan değerlerine döner. Notlarınız, klasörleriniz ile hareket ve dokunsal geri bildirim ayarları değişmez. Onayladıktan sonra geri alınamaz.</string>
+    <string name="reset_appearance_action">Sıfırla</string>
+</resources>

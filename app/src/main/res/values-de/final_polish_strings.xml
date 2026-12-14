@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">Schriftart, Design, dynamische Farben, AMOLED-Schwarz, Layout, Dichte und Textgröße im Editor werden auf die Standardwerte zurückgesetzt. Notizen und Ordner bleiben unverändert, ebenso die Einstellungen für Bewegung und Haptik. Nach der Bestätigung lässt sich das nicht rückgängig machen.</string>
+    <string name="reset_appearance_action">Zurücksetzen</string>
+</resources>

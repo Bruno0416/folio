@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">Carattere, tema, colore dinamico, nero AMOLED, layout, densità e dimensione del testo dell\'editor tornano ai valori predefiniti. Note e cartelle non cambiano, come le impostazioni di movimento e vibrazione. Dopo la conferma non potrai annullare.</string>
+    <string name="reset_appearance_action">Ripristina</string>
+</resources>

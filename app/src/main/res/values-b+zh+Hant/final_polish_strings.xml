@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">字型、主題、動態色彩、AMOLED 純黑、版面配置、密度和編輯器文字大小將還原為預設值。筆記、資料夾以及動態效果和觸覺設定維持不變。確認後無法復原。</string>
+    <string name="reset_appearance_action">重設</string>
+</resources>

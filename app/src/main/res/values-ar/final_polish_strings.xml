@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">سيعود الخط والسمة واللون الديناميكي وأسود AMOLED والتخطيط والكثافة وحجم نص المحرر إلى القيم الافتراضية. لن تتغير ملاحظاتك ومجلداتك ولا إعدادات الحركة والاهتزاز. لا يمكن التراجع عن ذلك بعد التأكيد.</string>
+    <string name="reset_appearance_action">إعادة ضبط</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">Font, tema, warna dinamis, hitam AMOLED, tata letak, kepadatan, dan ukuran teks editor akan kembali ke bawaan. Catatan, folder, serta pengaturan gerakan dan haptik tidak berubah. Tindakan ini tidak dapat dibatalkan setelah dikonfirmasi.</string>
+    <string name="reset_appearance_action">Atur ulang</string>
+</resources>

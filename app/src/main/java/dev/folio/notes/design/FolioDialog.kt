@@ -7,19 +7,16 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -35,6 +32,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
@@ -78,6 +76,8 @@ internal fun FolioAlertDialog(
     confirmButton: @Composable FolioDialogScope.() -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    iconContainerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    iconContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     dismissButton: (@Composable FolioDialogScope.() -> Unit)? = null,
     text: (@Composable FolioDialogScope.() -> Unit)? = null,
 ) {
@@ -103,15 +103,15 @@ internal fun FolioAlertDialog(
             ) {
                 Column(Modifier.padding(24.dp)) {
                     if (icon != null) {
-                        // Tonal header: the glyph sits on a primary container disc.
-                        Surface(
-                            Modifier.size(48.dp).align(Alignment.CenterHorizontally),
-                            shape = androidx.compose.foundation.shape.CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        ) {
-                            Box(contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(24.dp)) }
-                        }
+                        // Expressive header: same cookie family as empty states, tonal roles per dialog.
+                        FolioStateIcon(
+                            icon,
+                            Modifier.align(Alignment.CenterHorizontally),
+                            containerColor = iconContainerColor,
+                            contentColor = iconContentColor,
+                            shapeSize = 60.dp,
+                            iconSize = 28.dp,
+                        )
                     }
                     androidx.compose.material3.Text(
                         text = title,
@@ -134,6 +134,7 @@ internal fun FolioAlertDialog(
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         dismissButton?.invoke(scope)
                         scope.confirmButton()

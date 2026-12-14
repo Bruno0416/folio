@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">Lettertype, thema, dynamische kleur, AMOLED-zwart, indeling, dichtheid en tekstgrootte van de editor keren terug naar de standaardwaarden. Je notities en mappen blijven ongewijzigd, net als de instellingen voor beweging en haptiek. Na bevestiging kun je dit niet ongedaan maken.</string>
+    <string name="reset_appearance_action">Resetten</string>
+</resources>

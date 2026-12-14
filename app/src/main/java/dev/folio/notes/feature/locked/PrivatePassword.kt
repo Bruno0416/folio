@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import dev.folio.notes.R
 import dev.folio.notes.design.AppHaptic
 import dev.folio.notes.design.AppIcons
+import dev.folio.notes.design.FolioStateIcon
 import dev.folio.notes.design.LocalFolioHaptics
 import dev.folio.notes.design.withFeedback
 import androidx.biometric.BiometricManager
@@ -33,31 +34,34 @@ import dev.folio.notes.design.SettingsSectionHeader
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun GateHeading(text: String, compact: Boolean = false) {
-    if (!compact) {
+internal fun GateHeading(text: String, compact: Boolean = false, stateIcon: Boolean = false) {
+    if (!compact && stateIcon) {
+        FolioStateIcon(AppIcons.Lock)
+        Spacer(Modifier.height(16.dp))
+    } else if (!compact) {
         Surface(shape = MaterialShapes.Cookie9Sided.toShape(), color = MaterialTheme.colorScheme.secondaryContainer) {
             Icon(AppIcons.Lock, null, Modifier.padding(16.dp).size(28.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
         }
         Spacer(Modifier.height(14.dp))
     }
-    Text(text, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface,
+    Text(text, style = if (stateIcon) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.semantics { heading() })
 }
 
 @Composable
 internal fun GateIntro(onAction: () -> Unit) {
     GateChoice(R.string.pin_intro_title, R.string.pin_intro_detail, R.string.pin_create,
-        enabled = true, accept = onAction, skip = null)
+        enabled = true, accept = onAction, skip = null, stateIcon = true)
 }
 
 @Composable
-internal fun GateChoice(title: Int, detail: Int, action: Int, enabled: Boolean, accept: () -> Unit, skip: (() -> Unit)?) {
+internal fun GateChoice(title: Int, detail: Int, action: Int, enabled: Boolean, accept: () -> Unit, skip: (() -> Unit)?, stateIcon: Boolean = false) {
     val haptics = LocalFolioHaptics.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val height = maxHeight
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = height).padding(24.dp),
             verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            GateHeading(stringResource(title), compact = height < 360.dp || (height < 620.dp && LocalDensity.current.fontScale >= 1.5f))
+            GateHeading(stringResource(title), compact = height < 360.dp || (height < 620.dp && LocalDensity.current.fontScale >= 1.5f), stateIcon = stateIcon)
             Text(stringResource(detail), Modifier.widthIn(max = 340.dp).padding(vertical = 12.dp),
                 textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onClick = haptics.withFeedback(AppHaptic.Tap, accept), enabled = enabled) { Text(stringResource(action)) }

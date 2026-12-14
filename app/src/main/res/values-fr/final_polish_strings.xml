@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">La police, le thème, la couleur dynamique, le noir AMOLED, la disposition, la densité et la taille du texte de l\'éditeur reviennent à leurs valeurs par défaut. Vos notes et dossiers ne changent pas, pas plus que les réglages de mouvement et de vibration. Vous ne pourrez pas annuler après confirmation.</string>
+    <string name="reset_appearance_action">Réinitialiser</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">Fonte, tema, cor dinâmica, preto AMOLED, layout, densidade e tamanho do texto do editor voltam aos valores padrão. Suas notas e pastas não mudam, nem os ajustes de movimento e vibração. Não é possível desfazer depois de confirmar.</string>
+    <string name="reset_appearance_action">Redefinir</string>
+</resources>

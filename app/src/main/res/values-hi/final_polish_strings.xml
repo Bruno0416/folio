@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">फ़ॉन्ट, थीम, डायनैमिक रंग, AMOLED काला, लेआउट, घनत्व और एडिटर टेक्स्ट का आकार डिफ़ॉल्ट पर लौट जाएंगे। आपके नोट और फ़ोल्डर, साथ ही गति और हैप्टिक सेटिंग नहीं बदलेंगी। पुष्टि के बाद इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="reset_appearance_action">रीसेट करें</string>
+</resources>

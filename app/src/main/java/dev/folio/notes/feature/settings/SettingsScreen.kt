@@ -21,6 +21,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import dev.folio.notes.design.FolioSnackbarHost
@@ -310,32 +313,50 @@ fun SettingsScreen(
     }
 
     if (showResetConfirm) {
-        FolioAlertDialog(
+        ResetAppearanceDialog(
             onDismissRequest = { showResetConfirm = false },
-            title = stringResource(R.string.settings_reset_dialog_title),
-            icon = AppIcons.RestartAlt,
-            text = { Text(text = stringResource(R.string.settings_reset_dialog_body)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        dismiss(AppHaptic.Confirm) {
-                            scope.launch {
-                                appearanceStore.resetAppearance()
-                                snackbarHostState.showSnackbar(resetDoneMessage)
-                            }
-                        }
-                    },
-                ) {
-                    Text(text = stringResource(R.string.action_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { dismiss(AppHaptic.Tap) }) {
-                    Text(text = stringResource(R.string.action_cancel))
+            onReset = {
+                scope.launch {
+                    appearanceStore.resetAppearance()
+                    snackbarHostState.showSnackbar(resetDoneMessage)
                 }
             },
         )
     }
+}
+
+/** Destructive confirmation. [onReset] runs once, before the exit animation (the dialog guards repeats). */
+@Composable
+internal fun ResetAppearanceDialog(onDismissRequest: () -> Unit, onReset: () -> Unit) {
+    FolioAlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = stringResource(R.string.settings_reset_dialog_title),
+        icon = AppIcons.RestartAlt,
+        iconContainerColor = MaterialTheme.colorScheme.errorContainer,
+        iconContentColor = MaterialTheme.colorScheme.onErrorContainer,
+        text = { Text(text = stringResource(R.string.reset_appearance_body)) },
+        confirmButton = {
+            Button(
+                onClick = { dismiss(AppHaptic.Confirm, onReset) },
+                modifier = Modifier.heightIn(min = 48.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
+                ),
+            ) {
+                Text(text = stringResource(R.string.reset_appearance_action))
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = { dismiss(AppHaptic.Tap) },
+                modifier = Modifier.heightIn(min = 48.dp),
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+            ) {
+                Text(text = stringResource(R.string.action_cancel))
+            }
+        },
+    )
 }
 
 @Composable

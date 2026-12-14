@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">Phông chữ, chủ đề, màu động, màu đen AMOLED, bố cục, mật độ và cỡ chữ trình soạn thảo sẽ về mặc định. Ghi chú, thư mục cùng cài đặt chuyển động và rung phản hồi không thay đổi. Bạn không thể hoàn tác sau khi xác nhận.</string>
+    <string name="reset_appearance_action">Đặt lại</string>
+</resources>

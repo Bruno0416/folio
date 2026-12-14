@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">La fuente, el tema, el color dinámico, el negro AMOLED, la vista, la densidad y el tamaño del texto del editor volverán a sus valores iniciales. Tus notas y carpetas no cambian, ni los ajustes de movimiento y vibración. No podrás deshacerlo después de confirmar.</string>
+    <string name="reset_appearance_action">Restablecer</string>
+</resources>

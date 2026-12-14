@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">글꼴, 테마, 동적 색상, AMOLED 블랙, 레이아웃, 밀도, 편집기 글자 크기가 기본값으로 돌아갑니다. 노트와 폴더, 모션 및 햅틱 설정은 바뀌지 않습니다. 확인한 후에는 되돌릴 수 없습니다.</string>
+    <string name="reset_appearance_action">초기화</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">字体、主题、动态颜色、AMOLED 纯黑、布局、密度和编辑器文字大小将恢复默认值。笔记、文件夹以及动效和触感设置保持不变。确认后无法撤销。</string>
+    <string name="reset_appearance_action">重置</string>
+</resources>

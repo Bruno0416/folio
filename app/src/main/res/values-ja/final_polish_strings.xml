@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">フォント、テーマ、ダイナミックカラー、AMOLED ブラック、レイアウト、密度、エディターの文字サイズが初期値に戻ります。ノートとフォルダー、モーションと触覚の設定は変わりません。確定後は元に戻せません。</string>
+    <string name="reset_appearance_action">リセット</string>
+</resources>

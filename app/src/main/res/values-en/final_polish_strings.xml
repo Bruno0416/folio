@@ -1,0 +1,4 @@
+<resources>
+    <string name="reset_appearance_body">Font, theme, dynamic color, AMOLED black, layout, density and editor text size return to their defaults. Your notes and folders stay as they are, and so do motion and haptic settings. You can\'t undo this after you confirm.</string>
+    <string name="reset_appearance_action">Reset</string>
+</resources>

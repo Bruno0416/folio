@@ -157,14 +157,7 @@ fun FolioEmptyState(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Surface(
-                shape = MaterialShapes.Cookie9Sided.toShape(),
-                color = MaterialTheme.colorScheme.secondaryContainer,
-            ) {
-                Box(Modifier.size(104.dp), contentAlignment = Alignment.Center) {
-                    Icon(icon, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
-                }
-            }
+            FolioStateIcon(icon)
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = title,
@@ -214,5 +207,26 @@ object FolioDateTimeFormatter {
         val zoned = Instant.ofEpochMilli(epochMillis).atZone(zoneId)
         val formatter = DateTimeFormatter.ofPattern("d MMM, HH:mm", Locale.getDefault(Locale.Category.FORMAT))
         return formatter.format(zoned)
+    }
+}
+
+/**
+ * Expressive cookie-shaped glyph used by empty and first-run states. Defaults to the 104dp shape
+ * with a 44dp icon; dialogs pass smaller sizes and their own tonal roles.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun FolioStateIcon(
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    containerColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.secondaryContainer,
+    contentColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    shapeSize: androidx.compose.ui.unit.Dp = 104.dp,
+    iconSize: androidx.compose.ui.unit.Dp = 44.dp,
+) {
+    Surface(modifier = modifier, shape = MaterialShapes.Cookie9Sided.toShape(), color = containerColor) {
+        Box(Modifier.size(shapeSize), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(iconSize), tint = contentColor)
+        }
     }
 }
