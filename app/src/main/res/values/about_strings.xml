@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_credit_developer_name" translatable="false">Bruno0416</string>
+    <string name="about_credit_fluent_name" translatable="false">Fluent UI System Icons</string>
+    <string name="about_credit_material_name" translatable="false">Material Design · Jetpack Compose</string>
+    <string name="about_credit_libraries_name" translatable="false">fluent-icons-compose · expressive-motion-compose</string>
+    <string name="drawer_about">Acerca de Folio</string>
+    <string name="about_title">Acerca de Folio</string>
+    <string name="about_version">Versión %1$s</string>
+    <string name="about_version_review">Versión %1$s · Revisión</string>
+    <string name="about_version_copied">Versión copiada</string>
+    <string name="about_copy_version">Copiar versión</string>
+    <string name="about_tagline">Un espacio sencillo y privado para tus notas.</string>
+    <string name="about_by">Por %1$s</string>
+    <string name="about_link_failed">Ninguna app de este dispositivo puede abrir este enlace</string>
+    <string name="about_opens_browser">Se abre en tu navegador</string>
+    <string name="about_section_privacy">Privacidad y seguridad</string>
+    <string name="about_privacy_policy">Política de privacidad</string>
+    <string name="about_privacy_policy_summary">Cómo trata Folio tu información</string>
+    <string name="about_storage">Cómo se guardan tus notas</string>
+    <string name="about_storage_summary">Solo en este dispositivo</string>
+    <string name="about_private_security">Seguridad de las notas privadas</string>
+    <string name="about_private_security_summary">Cifrado, PIN y recuperación</string>
+    <string name="about_permissions">Permisos de la app</string>
+    <string name="about_permissions_summary">Qué usa Folio y para qué</string>
+    <string name="about_section_legal">Legal y créditos</string>
+    <string name="about_licenses">Licencias de código abierto</string>
+    <string name="about_licenses_summary">Componentes de terceros en Folio</string>
+    <string name="about_credits">Créditos</string>
+    <string name="about_credits_summary">Personas y proyectos detrás de Folio</string>
+    <string name="about_license">Licencia</string>
+    <string name="about_section_project">Proyecto</string>
+    <string name="about_source_code">Código fuente</string>
+    <string name="about_report_issue">Informar de un problema</string>
+    <string name="about_release_notes">Notas de la versión</string>
+    <string name="about_developer_profile">Perfil del desarrollador</string>
+    <string name="about_storage_local">Tus notas se guardan solo en este dispositivo, en el almacenamiento privado de Folio. Folio no tiene cuenta, sincronización ni acceso a internet, y no usa analíticas ni informes de errores.</string>
+    <string name="about_storage_backup">Los datos de Folio se excluyen de las copias de seguridad de Android y de las transferencias entre dispositivos, así que tus notas no se copian a la nube ni a un teléfono nuevo.</string>
+    <string name="about_storage_deletion">Borrar el almacenamiento de Folio o desinstalar la app elimina tus notas de forma permanente.</string>
+    <string name="about_storage_export">Folio todavía no permite exportar. Para guardar una copia de una nota, copia su texto en otra app.</string>
+    <string name="about_private_encryption">Las notas privadas se cifran en este dispositivo con AES-256 antes de guardarse. La clave está protegida por tu PIN.</string>
+    <string name="about_private_biometrics">También puedes desbloquear con biometría. Si cambian las huellas o rostros registrados en el dispositivo, el desbloqueo biométrico se desactiva hasta que introduzcas tu PIN y lo vuelvas a activar.</string>
+    <string name="about_private_recovery">Si olvidas tu PIN y el desbloqueo biométrico no está disponible, ni tú ni nadie podrá recuperar las notas privadas.</string>
+    <string name="about_private_limits">El cifrado reduce el riesgo, pero ninguna protección es absoluta. Mantén tu dispositivo bloqueado y actualizado.</string>
+    <string name="about_permissions_intro">Folio solo pide lo que necesitan sus funciones.</string>
+    <string name="about_perm_notifications">Notificaciones</string>
+    <string name="about_perm_notifications_body">Muestran los recordatorios que configuras. Opcional: sin este permiso, los recordatorios no pueden avisarte.</string>
+    <string name="about_perm_allowed">Permitidas</string>
+    <string name="about_perm_not_allowed">No permitidas</string>
+    <string name="about_perm_open_settings">Abrir ajustes</string>
+    <string name="about_perm_alarms">Alarmas</string>
+    <string name="about_perm_alarms_body">Los recordatorios usan el servicio de alarmas de Android para avisarte a la hora que elijas.</string>
+    <string name="about_perm_boot">Ejecutar tras reiniciar</string>
+    <string name="about_perm_boot_body">Restaura tus recordatorios programados después de reiniciar el dispositivo.</string>
+    <string name="about_perm_biometrics">Biometría</string>
+    <string name="about_perm_biometrics_body">Opcional. Desbloquea las notas privadas con tu huella o tu rostro. Android la comprueba; Folio nunca recibe tus datos biométricos.</string>
+    <string name="about_perm_no_internet">Folio no solicita acceso a internet.</string>
+    <string name="about_credit_developer_role">Diseño y desarrollo</string>
+    <string name="about_credit_fluent_role">Iconos · Microsoft · Licencia MIT</string>
+    <string name="about_credit_material_role">Kit de interfaz · Google · Licencia Apache 2.0</string>
+    <string name="about_credit_libraries_role">Bibliotecas propias de Folio · Bruno0416</string>
+    <string name="about_credit_fonts">Folio usa la fuente del sistema de tu dispositivo y no incluye fuentes propias.</string>
+    <string name="about_document_english_only">Este documento está disponible en inglés.</string>
+    <string name="about_licenses_empty">No hay información de licencias disponible</string>
+    <string name="about_license_version">Versión: %1$s</string>
+    <string name="about_license_author">Autor: %1$s</string>
+    <string name="about_license_license">Licencia: %1$s</string>
+    <string name="about_license_website">Sitio web del proyecto</string>
+</resources>

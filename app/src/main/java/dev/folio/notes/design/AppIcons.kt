@@ -67,6 +67,20 @@ internal object AppIcons {
     val ReduceMotion get() = FluentIcons.Filled.Sparkle
     val Key get() = FluentIcons.Filled.Key
     val Biometrics get() = FluentIcons.Filled.ShieldKeyhole
+    val Info get() = FluentIcons.Filled.Info
+    val OpenExternal get() = FluentIcons.Filled.ArrowUpRight
+    val PrivacyPolicy get() = FluentIcons.Filled.ShieldCheckmark
+    val Storage get() = FluentIcons.Filled.Storage
+    val PrivateSecurity get() = FluentIcons.Filled.LockShield
+    val Permissions get() = FluentIcons.Filled.Apps
+    val Licenses get() = FluentIcons.Filled.Certificate
+    val Credits get() = FluentIcons.Filled.Heart
+    val License get() = FluentIcons.Filled.Document
+    val SourceCode get() = FluentIcons.Filled.Code
+    val ReportIssue get() = FluentIcons.Filled.Bug
+    val ReleaseNotes get() = FluentIcons.Filled.News
+    val Person get() = FluentIcons.Filled.Person
+    val Library get() = FluentIcons.Filled.Library
     val Backspace get() = FluentSupplementIcons.BackspaceFilled
     val Fingerprint get() = FluentSupplementIcons.FingerprintFilled
 

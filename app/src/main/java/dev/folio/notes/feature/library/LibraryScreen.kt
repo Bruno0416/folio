@@ -157,6 +157,7 @@ fun LibraryScreen(
     onCreateNewNote: (folderId: String?, isFavorite: Boolean) -> Unit,
     onOpenNote: (noteId: String) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenAbout: () -> Unit = {},
     onOpenLocked: () -> Unit = {},
     onLockNote: (String) -> Unit = {},
 ) {
@@ -305,6 +306,12 @@ fun LibraryScreen(
                             if (!destinationPending) {
                                 haptics.perform(AppHaptic.Navigation)
                                 openSecondaryDestination(onOpenSettings)
+                            }
+                        },
+                        onOpenAbout = {
+                            if (!destinationPending) {
+                                haptics.perform(AppHaptic.Navigation)
+                                openSecondaryDestination(onOpenAbout)
                             }
                         },
                         onOpenLocked = {
@@ -1099,6 +1106,7 @@ private fun FolioNavigationDrawerContent(
     onRenameFolderClick: (Folder) -> Unit,
     onDeleteFolderClick: (Folder) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenAbout: () -> Unit,
     onOpenLocked: () -> Unit,
 ) {
     val haptics = LocalFolioHaptics.current
@@ -1292,11 +1300,19 @@ private fun FolioNavigationDrawerContent(
             DrawerHeading(stringResource(R.string.drawer_application))
             DrawerScopeItem(
                 first = true,
-                last = true,
+                last = false,
                 label = stringResource(R.string.drawer_settings),
                 icon = AppIcons.Settings,
                 selected = false,
                 onClick = onOpenSettings,
+            )
+            DrawerScopeItem(
+                first = false,
+                last = true,
+                label = stringResource(R.string.drawer_about),
+                icon = AppIcons.Info,
+                selected = false,
+                onClick = onOpenAbout,
             )
 
             Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))

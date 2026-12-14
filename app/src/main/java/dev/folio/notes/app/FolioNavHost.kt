@@ -60,6 +60,10 @@ import dev.folio.notes.feature.library.LibraryViewModel
 import dev.folio.notes.feature.library.MoveToFolderSheet
 import dev.folio.notes.feature.reminders.ui.ReminderPickerSheet
 import dev.folio.notes.feature.settings.SettingsScreen
+import dev.folio.notes.feature.about.AboutScreen
+import dev.folio.notes.feature.about.LicenseDetailScreen
+import dev.folio.notes.feature.about.LicensesScreen
+import dev.folio.notes.feature.about.PrivacyPolicyScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -67,6 +71,11 @@ import java.util.UUID
 private object FolioRoutes {
     const val LIBRARY = "library"
     const val SETTINGS = "settings"
+    const val ABOUT = "about"
+    const val ABOUT_PRIVACY = "about/privacy"
+    const val ABOUT_LICENSES = "about/licenses"
+    const val ABOUT_LICENSE = "about/licenses/{componentId}"
+    fun aboutLicense(componentId: String): String = "about/licenses/${Uri.encode(componentId)}"
     const val LOCKED = "locked?move={move}&open={open}&security={security}"
     fun locked(move: String? = null, open: String? = null, security: Boolean = false): String =
         "locked?move=${Uri.encode(move.orEmpty())}&open=${Uri.encode(open.orEmpty())}&security=$security"
@@ -192,6 +201,9 @@ fun FolioNavHost(
                 onLockNote = { id -> navController.navigate(FolioRoutes.locked(move = id)) { launchSingleTop = true } },
                 onOpenSettings = {
                     navController.navigate(FolioRoutes.SETTINGS) { launchSingleTop = true }
+                },
+                onOpenAbout = {
+                    navController.navigate(FolioRoutes.ABOUT) { launchSingleTop = true }
                 },
             )
         }
@@ -375,6 +387,35 @@ fun FolioNavHost(
             SettingsScreen(
                 appearanceStore = container.appearanceStore,
                 onOpenSecurity = { navController.navigate(FolioRoutes.locked(security = true)) { launchSingleTop = true } },
+                onNavigateBack = { navController.popBackStack() },
+            )
+        }
+
+        composable(route = FolioRoutes.ABOUT) {
+            AboutScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onOpenPrivacyPolicy = { navController.navigate(FolioRoutes.ABOUT_PRIVACY) { launchSingleTop = true } },
+                onOpenLicenses = { navController.navigate(FolioRoutes.ABOUT_LICENSES) { launchSingleTop = true } },
+            )
+        }
+
+        composable(route = FolioRoutes.ABOUT_PRIVACY) {
+            PrivacyPolicyScreen(onNavigateBack = { navController.popBackStack() })
+        }
+
+        composable(route = FolioRoutes.ABOUT_LICENSES) {
+            LicensesScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onOpenComponent = { id -> navController.navigate(FolioRoutes.aboutLicense(id)) { launchSingleTop = true } },
+            )
+        }
+
+        composable(
+            route = FolioRoutes.ABOUT_LICENSE,
+            arguments = listOf(navArgument("componentId") { type = NavType.StringType }),
+        ) { entry ->
+            LicenseDetailScreen(
+                componentId = entry.arguments?.getString("componentId").orEmpty(),
                 onNavigateBack = { navController.popBackStack() },
             )
         }
