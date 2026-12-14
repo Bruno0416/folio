@@ -300,7 +300,7 @@ printf '# Folio 1.0.0\n\nSynthetic release notes.\n' > "$tmp/notes.md"
 assets() { ci release-assets --signed "$tmp/signed" --cert "$1" --tag "$2" --notes "$3" --image "$4" --out "$5" --label disposable-test; }
 check_assets() { ci verify-release-assets "$1" --cert "$cert" --tag v1.0.0; }
 accept "release assets for v1.0.0" assets "$cert" v1.0.0 "$tmp/notes.md" "$tmp/release.png" "$tmp/assets"
-accept "user-facing layout" bash -c "cd '$tmp/assets' && [[ \$(find dist play -type f | LC_ALL=C sort | tr '\n' ' ') == 'dist/RELEASE_NOTES.md dist/SHA256SUMS dist/folio-1.0.0.apk dist/manifest.json dist/release-v1.0.0.png play/SHA256SUMS play/folio-1.0.0.aab ' ]]"
+accept "user-facing layout" bash -c "cd '$tmp/assets' && [[ \$(find dist play -type f | LC_ALL=C sort | tr '\n' ' ') == 'dist/Folio.apk dist/RELEASE_NOTES.md dist/SHA256SUMS dist/manifest.json dist/release-v1.0.0.png play/SHA256SUMS play/folio-1.0.0.aab ' ]]"
 accept "SHA256SUMS verifies from a clean copy" bash -c "c=\$(mktemp -d '$tmp/clean.XXXXXX') && cp '$tmp/assets/dist/'* \"\$c\" && cd \"\$c\" && sha256sum --strict -c SHA256SUMS"
 accept "manifest.json does not reference itself or SHA256SUMS" bash -c "! grep -Eq '\"(manifest\\.json|SHA256SUMS)\": *\\{' '$tmp/assets/dist/manifest.json'"
 reject "tag v1.0.1 does not match versionName 1.0.0" assets "$cert" v1.0.1 "$tmp/notes.md" "$tmp/release.png" "$tmp/a1"
@@ -310,12 +310,12 @@ reject "release image that is not a PNG" assets "$cert" v1.0.0 "$tmp/notes.md" "
 reject "empty release notes" assets "$cert" v1.0.0 /dev/null "$tmp/release.png" "$tmp/a5"
 reject "existing output directory is never overwritten" assets "$cert" v1.0.0 "$tmp/notes.md" "$tmp/release.png" "$tmp/assets"
 copy_assets() { rm -rf "$tmp/assets-$1"; cp -a "$tmp/assets" "$tmp/assets-$1"; printf '%s\n' "$tmp/assets-$1"; }
-d=$(copy_assets apk); printf 'tampered' >> "$d/dist/folio-1.0.0.apk"
+d=$(copy_assets apk); printf 'tampered' >> "$d/dist/Folio.apk"
 reject "modified distributed APK" check_assets "$d"
 d=$(copy_assets manifest); jq '.versionCode = 13' "$d/dist/manifest.json" > "$d/m" && mv "$d/m" "$d/dist/manifest.json"
 reject "altered release manifest.json" check_assets "$d"
-d=$(copy_assets manifest-resummed); jq '.files["folio-1.0.0.apk"].sha256 = "00"' "$d/dist/manifest.json" > "$d/m" && mv "$d/m" "$d/dist/manifest.json"
-(cd "$d/dist" && sha256sum folio-1.0.0.apk RELEASE_NOTES.md release-v1.0.0.png manifest.json > SHA256SUMS)
+d=$(copy_assets manifest-resummed); jq '.files["Folio.apk"].sha256 = "00"' "$d/dist/manifest.json" > "$d/m" && mv "$d/m" "$d/dist/manifest.json"
+(cd "$d/dist" && sha256sum Folio.apk RELEASE_NOTES.md release-v1.0.0.png manifest.json > SHA256SUMS)
 reject "wrong APK hash in manifest.json with regenerated SHA256SUMS" check_assets "$d"
 d=$(copy_assets extra); printf 'x' > "$d/dist/extra.txt"
 reject "unlisted extra file in dist" check_assets "$d"
@@ -325,13 +325,30 @@ d=$(copy_assets missing-image); rm "$d/dist/release-v1.0.0.png"
 reject "missing release image" check_assets "$d"
 reject "verification against the wrong tag" ci verify-release-assets "$tmp/assets" --cert "$cert" --tag v1.0.1
 
+echo "== Public certificate and complete source archive"
+"$tools/apksigner" verify --print-certs-pem "$tmp/signed/Folio.apk" | sed -n '/BEGIN CERTIFICATE/,/END CERTIFICATE/p' > "$tmp/release.pem"
+keytool -exportcert -rfc -alias other -keystore "$other/key.p12" -storepass:file "$other/password" > "$tmp/other.pem" 2>/dev/null
+mkdir -p "$tmp/src/folio-1.0.0/app" && printf 'plugins {}\n' > "$tmp/src/folio-1.0.0/app/build.gradle.kts"
+tar -C "$tmp/src" -czf "$tmp/source.tar.gz" folio-1.0.0
+mkdir -p "$tmp/badsrc/other" && printf 'x' > "$tmp/badsrc/other/README" && tar -C "$tmp/badsrc" -czf "$tmp/bad-source.tar.gz" other
+full() { ci release-assets --signed "$tmp/signed" --cert "$cert" --tag v1.0.0 --notes "$tmp/notes.md" --image "$tmp/release.png" \
+    --out "$1" --label disposable-test --pem "$2" --source "$3"; }
+accept "release assets with certificate and source archive" full "$tmp/assets-full" "$tmp/release.pem" "$tmp/source.tar.gz"
+accept "full layout lists certificate and source" bash -c "cd '$tmp/assets-full/dist' && [[ \$(ls | LC_ALL=C sort | tr '\n' ' ') == 'Folio-1.0.0-source.tar.gz Folio.apk RELEASE_NOTES.md SHA256SUMS folio-release.pem manifest.json release-v1.0.0.png ' ]] && sha256sum --strict -c SHA256SUMS"
+accept "manifest records platform facts and pinned libraries" jq -e '.platform.minSdk == 26 and (.platform.libraries | type) == "array" and .files["folio-release.pem"].sha256 != null' "$tmp/assets-full/dist/manifest.json"
+reject "public certificate of another key" full "$tmp/af1" "$tmp/other.pem" "$tmp/source.tar.gz"
+reject "source archive without the Folio tree" full "$tmp/af2" "$tmp/release.pem" "$tmp/bad-source.tar.gz"
+d=$tmp/af3; cp -a "$tmp/assets-full" "$d"
+cp "$tmp/other.pem" "$d/dist/folio-release.pem"; (cd "$d/dist" && sha256sum $(ls | grep -v SHA256SUMS) > SHA256SUMS)
+reject "swapped certificate with regenerated SHA256SUMS" check_assets "$d"
+
 echo "== Phase dry runs (promotion.yml and release.yml executed by scripts/ci-local.sh)"
 run_record "$tmp/state-phases" 2000 candidate.yml candidate push "$candidate" success test/folio
 phase() { CI_LOCAL_STATE=$tmp/state-phases ci "$@"; }
 accept "promotion --dry-run" phase promotion --dry-run --candidate "$candidate"
 accept "release --dry-run with release assets" phase release --dry-run --candidate "$candidate" \
     --notes "$tmp/notes.md" --image "$tmp/release.png"
-accept "release run produced the distribution layout" bash -c "ls '$tmp/state-phases'/runs/*/release-assets/dist/folio-1.0.0.apk"
+accept "release run produced the distribution layout" bash -c "ls '$tmp/state-phases'/runs/*/release-assets/dist/Folio.apk"
 reject "promotion --dry-run without a successful candidate run" phase promotion --dry-run --candidate "$rogue"
 reject "release --dry-run with a tag that does not match versionName" phase release --dry-run --candidate "$candidate" --tag v1.0.1
 reject "release --dry-run when the tag commit is not on main" phase release --dry-run --candidate "$candidate" --tag-commit "$rogue"

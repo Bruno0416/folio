@@ -126,7 +126,7 @@ jq -se 'map(.steps[] | select(.status != "success" and .status != "skipped")) | 
 jq -se 'map(select(.workflow == "release.yml") | .steps[] | select(.job == "release-assets" and .status == "success")) | length == 1' \
     "$state"/runs/*/run.json >/dev/null || fail "release assets were not produced"
 assets=$(echo "$state"/runs/*/release-assets)
-[[ -f $assets/dist/folio-1.0.0.apk && -f $assets/play/folio-1.0.0.aab ]] || fail "distribution layout missing"
+[[ -f $assets/dist/Folio.apk && -f $assets/play/folio-1.0.0.aab ]] || fail "distribution layout missing"
 (cd "$assets/dist" && sha256sum --strict -c SHA256SUMS >/dev/null) || fail "dist/SHA256SUMS"
 echo "ok  release assets in dist/ and play/ verify"
 grep -q '^WOULD RUN: gh release create v1.0.0 ' "$tmp/all.log" || fail "publication commands were not printed"

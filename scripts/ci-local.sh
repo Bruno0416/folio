@@ -43,7 +43,10 @@ Utilities (used by the phases and by scripts/test-promotion-negatives.sh):
   sign --inputs DIR --out DIR [--cert-out FILE] [--commit REV]
                           release.yml/sign with a disposable key on a prepared release-inputs dir
   release-assets --signed DIR --cert SHA256 --tag vX.Y.Z --notes FILE --image FILE --out DIR
-                          build the user-facing layout and verify it from a clean directory
+                 [--pem FILE] [--source FILE]
+                          build the user-facing layout (Folio.apk, optional public certificate
+                          folio-release.pem and complete source archive) and verify it from a
+                          clean directory
   verify-release-assets DIR --cert SHA256 --tag vX.Y.Z
 
 Options:
@@ -95,6 +98,8 @@ while (($#)); do
         --signed) SIGNED=${2:?}; shift ;;
         --cert) CERT=${2:?}; shift ;;
         --label) LABEL=${2:?}; shift ;;
+        --pem) PEM=${2:?}; shift ;;
+        --source) SOURCE_ARCHIVE=${2:?}; shift ;;
         --keep-work) KEEP_WORK=true ;;
         --dry-run) DRY_RUN=true ;;
         -h|--help) usage; exit 0 ;;
@@ -680,7 +685,7 @@ checksums_cover_exactly() { # dir expected-file...
 }
 
 verify_release_assets() { # dir cert tag
-    local dir=$1 cert=$2 tag=$3 clean version code apk aab image name
+    local dir=$1 cert=$2 tag=$3 clean version code apk aab image name source extras=()
     [[ $cert =~ ^[0-9a-f]{64}$ ]] || die "certificate must be 64 lowercase hex characters"
     [[ -f $dir/dist/manifest.json ]] || die "$dir/dist/manifest.json is missing"
     version=$(jq -er .versionName "$dir/dist/manifest.json")
@@ -688,7 +693,7 @@ verify_release_assets() { # dir cert tag
     check_tag "$tag" "$version"
     [[ $(jq -er .tag "$dir/dist/manifest.json") == "$tag" ]] || die "manifest tag differs from $tag"
     [[ $(jq -er .certificateSha256 "$dir/dist/manifest.json") == "$cert" ]] || die "manifest certificate differs from the expected certificate"
-    apk=folio-$version.apk aab=folio-$version.aab image=release-$tag.png
+    apk=Folio.apk aab=folio-$version.aab image=release-$tag.png source=Folio-$version-source.tar.gz
     clean=$(mktemp -d "${TMPDIR:-/tmp}/folio-assets-check.XXXXXX")
     SECRET_PATHS+=("$clean")
     mkdir "$clean/dist" "$clean/play"
@@ -696,9 +701,19 @@ verify_release_assets() { # dir cert tag
     cp -a "$dir/play/." "$clean/play/"
     (cd "$clean/dist" && sha256sum --strict -c SHA256SUMS) || die "dist/SHA256SUMS does not verify from a clean directory"
     (cd "$clean/play" && sha256sum --strict -c SHA256SUMS) || die "play/SHA256SUMS does not verify from a clean directory"
-    checksums_cover_exactly "$clean/dist" "$apk" RELEASE_NOTES.md "$image" manifest.json
+    [[ ! -e $clean/dist/folio-release.pem ]] || extras+=(folio-release.pem)
+    [[ ! -e $clean/dist/$source ]] || extras+=("$source")
+    checksums_cover_exactly "$clean/dist" "$apk" RELEASE_NOTES.md "$image" manifest.json "${extras[@]}"
     checksums_cover_exactly "$clean/play" "$aab"
-    for name in "$apk" RELEASE_NOTES.md "$image"; do
+    if [[ -e $clean/dist/folio-release.pem ]]; then
+        [[ $(openssl x509 -in "$clean/dist/folio-release.pem" -outform DER | sha256sum | cut -d' ' -f1) == "$cert" ]] \
+            || die "folio-release.pem is not the certificate $cert"
+    fi
+    if [[ -e $clean/dist/$source ]]; then
+        tar -tzf "$clean/dist/$source" | grep -qx "folio-$version/app/build.gradle.kts" \
+            || die "$source is not a complete folio-$version source archive"
+    fi
+    for name in "$apk" RELEASE_NOTES.md "$image" "${extras[@]}"; do
         jq -e --arg name "$name" --arg sha "$(sha256sum "$clean/dist/$name" | cut -d' ' -f1)" \
             --argjson bytes "$(stat -c %s "$clean/dist/$name")" \
             '.files[$name] | .sha256 == $sha and .bytes == $bytes' "$clean/dist/manifest.json" >/dev/null \
@@ -719,8 +734,27 @@ verify_release_assets() { # dir cert tag
     log "release assets verified from a clean directory: $dir"
 }
 
-build_release_assets() { # signed cert tag notes image out label
-    local signed=$1 cert=$2 tag=$3 notes=$4 image=$5 out=$6 label=$7 version code apk_sha bundle_sha stage
+platform_facts() { # apk signed-manifest -> JSON facts read from the APK and the source commit
+    local apk=$1 manifest=$2 badging commit
+    badging=$("$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$apk")
+    commit=$(jq -er .commit "$manifest")
+    jq -n --arg min "$(sed -nE "s/^(min)?[sS]dkVersion:'([0-9]+)'.*/\\2/p" <<< "$badging" | head -1)" \
+        --arg target "$(sed -nE "s/^targetSdkVersion:'([0-9]+)'.*/\\1/p" <<< "$badging")" \
+        --arg time "$("$REAL_GIT" -C "$ROOT" show -s --format=%cI "$commit" 2>/dev/null || echo unknown)" \
+        --arg repo "https://github.com/$SLUG" --arg commit "$commit" \
+        --argjson abis "$(jq -c '.artifacts["Folio.apk"].abis // []' "$manifest")" \
+        --argjson libs "$({ "$REAL_GIT" -C "$ROOT" show "$commit:scripts/setup-libraries.sh" 2>/dev/null || true; } \
+            | sed -nE 's/^checkout ([a-z-]+) ([0-9a-f]{40})$/\1 \2/p' \
+            | jq -Rn --arg owner "${SLUG%%/*}" '[inputs | split(" ") | {name:.[0], revision:.[1],
+                url:("https://github.com/" + $owner + "/" + .[0])}]')" \
+        '{minSdk:($min | tonumber), targetSdk:($target | tonumber), abis:$abis, buildType:"release",
+          sourceCommitTime:$time, sourceUrl:($repo + "/tree/" + $commit), libraries:$libs,
+          verification:["scripts/verify-apk.sh", "scripts/verify-aab.sh", "SHA256SUMS from a clean directory"]}'
+}
+
+build_release_assets() { # signed cert tag notes image out label [pem] [source]
+    local signed=$1 cert=$2 tag=$3 notes=$4 image=$5 out=$6 label=$7 pem=${8:-} source=${9:-}
+    local version code apk_sha bundle_sha stage badging commit pins
     [[ $cert =~ ^[0-9a-f]{64}$ ]] || die "certificate must be 64 lowercase hex characters"
     local file
     for file in Folio.apk Folio.aab SHA256SUMS manifest.json; do
@@ -743,11 +777,13 @@ build_release_assets() { # signed cert tag notes image out label
     stage=$(mktemp -d "$(dirname "$out")/.assets.XXXXXX")
     SECRET_PATHS+=("$stage")
     mkdir "$stage/dist" "$stage/play"
-    local apk=folio-$version.apk aab=folio-$version.aab img=release-$tag.png
+    local apk=Folio.apk aab=folio-$version.aab img=release-$tag.png src=Folio-$version-source.tar.gz extra='{}'
     cp "$signed/Folio.apk" "$stage/dist/$apk"
     cp "$signed/Folio.aab" "$stage/play/$aab"
     cp "$notes" "$stage/dist/RELEASE_NOTES.md"
     cp "$image" "$stage/dist/$img"
+    [[ -z $pem ]] || cp "$pem" "$stage/dist/folio-release.pem"
+    [[ -z $source ]] || cp "$source" "$stage/dist/$src"
     describe() { jq -n --arg sha "$(sha256sum "$1" | cut -d' ' -f1)" --argjson bytes "$(stat -c %s "$1")" --arg role "$2" \
         '{sha256:$sha, bytes:$bytes, role:$role}'; }
     jq -n --arg tag "$tag" --arg label "${label:-$(jq -r .signing "$signed/manifest.json")}" --arg cert "$cert" \
@@ -756,17 +792,26 @@ build_release_assets() { # signed cert tag notes image out label
         --argjson notes "$(describe "$stage/dist/RELEASE_NOTES.md" "Release notes")" \
         --argjson image "$(describe "$stage/dist/$img" "Release image")" \
         --argjson aab "$(describe "$stage/play/$aab" "Play upload bundle, not user-facing")" \
+        --argjson extra "$({
+            [[ -z $pem ]] || describe "$stage/dist/folio-release.pem" "Public production signing certificate (PEM)" \
+                | jq '{"folio-release.pem": .}'
+            [[ -z $source ]] || describe "$stage/dist/$src" "Complete corresponding source, Folio and pinned libraries" \
+                | jq --arg n "$src" '{($n): .}'
+            echo '{}'; } | jq -cs add)" \
+        --argjson platform "$(platform_facts "$stage/dist/$apk" "$signed/manifest.json")" \
         --arg apkName "$apk" --arg imgName "$img" --arg aabName "play/$aab" '
         $signed[0] as $s | {
             name:"Folio", applicationId:$s.applicationId, tag:$tag, versionName:$s.versionName,
             versionCode:$s.versionCode, sourceCommit:$s.commit, sourceTree:$s.tree,
             signing:$label, certificateSha256:$cert,
             distributable:($label | test("disposable") | not),
-            files:{($apkName):$apk, "RELEASE_NOTES.md":$notes, ($imgName):$image},
+            platform:$platform,
+            files:({($apkName):$apk, "RELEASE_NOTES.md":$notes, ($imgName):$image} + $extra),
             separate:{($aabName):$aab},
             checksums:"SHA256SUMS lists every file in this directory, manifest.json included. manifest.json lists neither itself nor SHA256SUMS."
         }' > "$stage/dist/manifest.json"
-    (cd "$stage/dist" && sha256sum "$apk" RELEASE_NOTES.md "$img" manifest.json > SHA256SUMS)
+    (cd "$stage/dist" && sha256sum "$apk" RELEASE_NOTES.md "$img" manifest.json \
+        $([[ -z $pem ]] || echo folio-release.pem) $([[ -z $source ]] || echo "$src") > SHA256SUMS)
     (cd "$stage/play" && sha256sum "$aab" > SHA256SUMS)
     mv -T "$stage" "$out"
     verify_release_assets "$out" "$cert" "$tag"
@@ -998,7 +1043,7 @@ case $PHASE in
     release-assets)
         [[ -n $SIGNED && -n $CERT && -n $TAG && -n $NOTES && -n $IMAGE && -n $OUT ]] \
             || die "release-assets needs --signed --cert --tag --notes --image --out"
-        build_release_assets "$SIGNED" "$CERT" "$TAG" "$NOTES" "$IMAGE" "$OUT" "$LABEL" ;;
+        build_release_assets "$SIGNED" "$CERT" "$TAG" "$NOTES" "$IMAGE" "$OUT" "$LABEL" "${PEM:-}" "${SOURCE_ARCHIVE:-}" ;;
     verify-release-assets)
         [[ -n ${POSITIONAL[0]:-} && -n $CERT && -n $TAG ]] || die "verify-release-assets DIR --cert SHA256 --tag vX.Y.Z"
         verify_release_assets "${POSITIONAL[0]}" "$CERT" "$TAG" ;;
