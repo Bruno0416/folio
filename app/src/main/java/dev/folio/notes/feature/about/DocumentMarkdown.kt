@@ -26,7 +26,8 @@ internal object DocumentMarkdown {
             paragraph.clear()
         }
         for (raw in source.lineSequence()) {
-            val line = raw.trimEnd()
+            // Block quotes render as plain paragraphs; only the marker is dropped.
+            val line = raw.trimEnd().replaceFirst(Regex("^\\s*>\\s?"), "")
             val h = heading.matchEntire(line)
             val b = bullet.matchEntire(line)
             when {

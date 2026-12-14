@@ -55,6 +55,13 @@ class AboutContentTest {
         assertFalse(AboutLinks.PROJECT_LICENSE_APPROVED)
     }
 
+    @Test fun documentMarkdownDropsQuoteMarkers() {
+        assertEquals(
+            listOf(DocumentBlock.Paragraph("Draft notice")),
+            DocumentMarkdown.parse("> Draft notice\n"),
+        )
+    }
+
     @Test fun documentMarkdownParsesSubset() {
         val blocks = DocumentMarkdown.parse("# Title\n\nFirst line\nsecond line\n\n## Data\n- one **bold**\n* two\n")
         assertEquals(
