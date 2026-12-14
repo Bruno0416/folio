@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.0 — First public release
+
+Folio 1.0.0 (version code 12) is the first public release. It brings together the work of the earlier review builds into one local-first Markdown notebook for Android 8.0 and later.
+
+- **Writing:** notes are plain Markdown, edited as one continuous text with the first line as the title, and saved as you type. The formatting bar covers headings, lists, checklists, quotes and inline styles, and undo treats each formatting command as one step. Lists, checklists and quotes continue when you press Enter.
+- **Organization:** folders, favorites, pinned notes, an archive and a trash with restore. Search matches partial words in titles, text and folder names, and ignores accents. The library shows notes in a grid or a list.
+- **Reminders:** a reminder on any note, with an optional early notification. Schedules stay on the device and are restored after a restart or time change.
+- **Private notes:** the Locked notebook encrypts its notes with AES-256-GCM behind a PIN of four to six digits, with optional strong biometric unlock, its own search and trash, and protection from screenshots.
+- **Appearance and accessibility:** Folio Coral or Material You colors, light, dark and AMOLED black, layout, density, editor text size and font, Reduce motion and Haptic feedback settings.
+- **Languages:** 20 languages, selectable in the app.
+- **About Folio:** version, privacy and permission explanations, the privacy policy, open-source licenses, credits and a link to the project repository.
+- **Privacy:** no internet permission, no account, no analytics. Android backup and device transfer are excluded. The privacy policy (`PRIVACY.md`) and security policy (`SECURITY.md`) are final for this release.
+
+The public app uses the package name `dev.folio.notes`. Internal review builds (`dev.folio.notes.review`) are a separate app; their notes do not carry over to the public release.
+
 ## 0.4.2 — Final UX polish (review)
 
 - **Logo:** the colour mark no longer has a gap between the coral page and the pale fold. The fold sits directly on the page and the two read by tone alone. One-colour marks, including the themed launcher icon, keep the crease so they still read.

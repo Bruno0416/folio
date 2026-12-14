@@ -2,11 +2,11 @@
 
 ## Supported versions
 
-Only the most recent release candidate and the current development tree (branch candidate and main) receive security fixes. No long-term support window has been established, and no response or fix times are promised.
+Only the latest Folio release and the current development tree (branch main) receive security fixes. No long-term support window has been established, and no response or fix times are promised.
 
 ## Reporting a vulnerability
 
-Use GitHub private vulnerability reporting on the Folio repository (Security tab, "Report a vulnerability"). The maintainer must enable this feature before the repository is published; until then, contact the maintainer privately through the GitHub profile https://github.com/Bruno0416 and do not post details publicly. Include the affected version or revision, the Android version and a synthetic reproduction. Do not include real notes, notification content, credentials, PINs or signing material.
+Use GitHub private vulnerability reporting on the Folio repository (Security tab, "Report a vulnerability"). If the feature is not available, contact the maintainer privately through the GitHub profile https://github.com/Bruno0416 and do not post details publicly. Include the affected version or revision, the Android version and a synthetic reproduction. Do not include real notes, notification content, credentials, PINs or signing material.
 
 ## Responsible disclosure
 

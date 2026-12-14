@@ -69,6 +69,6 @@ AMOLED is the dark scheme with these changes:
 
 The window background is stored in a small preference (`WindowBackgroundHint`) so the next cold start draws the right colour before Compose runs, with no white or grey flash.
 
-## Official colour identity (0.4.0 proposal)
+## Official colour identity
 
 Folio has one official theme, derived from the brand seed Folio Coral `#FF817B` and defined only in `design/FolioColors.kt` (`FolioBrandColors`). Material You is the single alternative colour source. Manual palettes were removed. AMOLED applies `toAmoled()` to either source. The roles, the generator and the measured contrast are in `branding/colors`, and the rationale is in `docs/design/brand-guidelines.md`. Semantic colours (destructive, warning, success, information) live in `FolioSemanticColors` and are read through `LocalFolioSemanticColors`. Composables read `MaterialTheme.colorScheme` only.
