@@ -29,6 +29,94 @@ class MarkdownInputTest {
     }
 
     @Test
+    fun rapidSequentialPlainKeystrokesAreAppliedVerbatim() {
+        // Digits, letters and Markdown-looking characters that are not Enter or Backspace
+        // must never be rewritten, wherever the caret is.
+        val keys = "1234567890 1. 2) - [ ] # abc 0042 **x** _y_ `z` > q 9876543210"
+        var value = TextFieldValue("Inicio\n\nFin", TextRange(7))
+        var expected = value.text
+        var caret = 7
+        for (key in keys) {
+            val proposed = TextFieldValue(value.text.substring(0, caret) + key + value.text.substring(caret), TextRange(caret + 1))
+            value = applyMarkdownInput(value, proposed, engine) { error("Unexpected structural edit for '$key'") }
+            expected = expected.substring(0, caret) + key + expected.substring(caret)
+            caret++
+            assertEquals(expected, value.text)
+            assertEquals(TextRange(caret), value.selection)
+        }
+    }
+
+    /**
+     * Replays what the text field reports when keys arrive before the frame that delivers a
+     * rewritten value: every later proposal is built on the field's own unrewritten buffer.
+     */
+    private fun typeWithoutFrames(start: TextFieldValue, keys: String, session: MarkdownInputSession): TextFieldValue {
+        var editor = start
+        var field = start
+        for (key in keys) {
+            val caret = field.selection.min
+            field = TextFieldValue(field.text.substring(0, caret) + key + field.text.substring(field.selection.max), TextRange(caret + 1))
+            editor = session.apply(editor, field, engine) {}
+        }
+        return editor
+    }
+
+    @Test
+    fun keysTypedBeforeTheNextFrameAreRebasedOntoListContinuation() {
+        val start = TextFieldValue("- [ ] ", TextRange(6))
+        val result = typeWithoutFrames(start, "send door9\nbuy milk3\ncall bob7\n", MarkdownInputSession())
+        assertEquals("- [ ] send door9\n- [ ] buy milk3\n- [ ] call bob7\n- [ ] ", result.text)
+        assertEquals(TextRange(result.text.length), result.selection)
+    }
+
+    @Test
+    fun keysTypedBeforeTheNextFrameAfterLeavingAListLandAfterTheRemovedMarker() {
+        val start = TextFieldValue("1. uno\n2. ", TextRange(10))
+        val result = typeWithoutFrames(start, "\nfin 2026", MarkdownInputSession())
+        assertEquals("1. uno\nfin 2026", result.text)
+        assertEquals(TextRange(result.text.length), result.selection)
+    }
+
+    @Test
+    fun midDocumentEnterFollowedByKeysKeepsTheUnrelatedTail() {
+        val start = TextFieldValue("- uno\n- dos\n\nFin", TextRange(5))
+        val result = typeWithoutFrames(start, "\ntres4", MarkdownInputSession())
+        assertEquals("- uno\n- tres4\n- dos\n\nFin", result.text)
+        assertEquals(TextRange(13), result.selection)
+    }
+
+    @Test
+    fun afterTheFieldSyncsProposalsAreAppliedDirectly() {
+        val session = MarkdownInputSession()
+        val start = TextFieldValue("- a", TextRange(3))
+        val continued = session.apply(start, TextFieldValue("- a\n", TextRange(4)), engine) {}
+        assertEquals("- a\n- ", continued.text)
+        session.onFieldSynced()
+        val next = session.apply(continued, TextFieldValue("- a\n- b", TextRange(7)), engine) {}
+        assertEquals("- a\n- b", next.text)
+    }
+
+    @Test
+    fun rebaseKeepsAnActiveCompositionOnTheRewrittenText() {
+        val stale = TextFieldValue("- a\n", TextRange(4))
+        val current = TextFieldValue("- a\n- ", TextRange(6))
+        val proposed = TextFieldValue("- a\nca", TextRange(6), TextRange(4, 6))
+        val rebased = rebaseFieldEdit(stale, proposed, current)
+        assertEquals("- a\n- ca", rebased.text)
+        assertEquals(TextRange(8), rebased.selection)
+        assertEquals(TextRange(6, 8), rebased.composition)
+    }
+
+    @Test
+    fun batchedKeystrokesInOneUpdateAreKeptVerbatim() {
+        val before = TextFieldValue("Nota 1", TextRange(6))
+        val proposed = TextFieldValue("Nota 1234567890", TextRange(15))
+        var commands = 0
+        assertSame(proposed, applyMarkdownInput(before, proposed, engine) { commands++ })
+        assertEquals(1, commands)
+    }
+
+    @Test
     fun activeImeCompositionAndCommittedMultilinePasteKeepTheirExactContents() {
         val before = TextFieldValue("- [ ] ", TextRange(6))
         val composing = TextFieldValue("- [ ] é", TextRange(7), TextRange(6, 7))

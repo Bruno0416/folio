@@ -5,6 +5,72 @@ import androidx.compose.ui.text.input.TextFieldValue
 import dev.folio.notes.core.contracts.MarkdownEngine
 import dev.folio.notes.core.model.TextSelectionRange
 
+/**
+ * Applies text field input to the editor value across frames.
+ *
+ * When [applyMarkdownInput] rewrites a proposal, for example to continue a list after Enter, the
+ * text field keeps applying keys and IME commits to its own copy of the unrewritten proposal
+ * until the next composition hands it the rewritten value. Without rebasing, that composition
+ * would discard either the rewrite or the keys typed in between.
+ */
+internal class MarkdownInputSession {
+    private var fieldValue: TextFieldValue? = null
+
+    fun apply(
+        current: TextFieldValue,
+        proposed: TextFieldValue,
+        engine: MarkdownEngine,
+        markDiscrete: () -> Unit,
+    ): TextFieldValue {
+        val stale = fieldValue
+        val incoming = if (stale != null && stale != current) rebaseFieldEdit(stale, proposed, current) else proposed
+        val result = applyMarkdownInput(current, incoming, engine, markDiscrete)
+        fieldValue = if (result != proposed) proposed else null
+        return result
+    }
+
+    /** Call after each composition: the text field now holds the value it was given. */
+    fun onFieldSynced() {
+        fieldValue = null
+    }
+}
+
+/** Replays the edit that turned [stale] into [proposed] onto [current], which replaced [stale]. */
+internal fun rebaseFieldEdit(stale: TextFieldValue, proposed: TextFieldValue, current: TextFieldValue): TextFieldValue {
+    val edit = changedRange(stale.text, proposed.text)
+    val rewrite = changedRange(stale.text, current.text)
+    fun mapStale(offset: Int): Int = when {
+        offset < rewrite.start -> offset
+        offset >= rewrite.oldEnd -> offset + rewrite.newEnd - rewrite.oldEnd
+        else -> rewrite.newEnd
+    }
+    val start = mapStale(edit.start)
+    val end = maxOf(start, mapStale(edit.oldEnd))
+    val text = current.text.replaceRange(start, end, proposed.text.substring(edit.start, edit.newEnd))
+    fun mapProposed(offset: Int): Int = when {
+        offset <= edit.start -> mapStale(offset)
+        offset >= edit.newEnd -> text.length - (proposed.text.length - offset)
+        else -> start + offset - edit.start
+    }.coerceIn(0, text.length)
+    val composition = proposed.composition?.let { TextRange(mapProposed(it.start), mapProposed(it.end)) }
+    return TextFieldValue(
+        text = text,
+        selection = TextRange(mapProposed(proposed.selection.start), mapProposed(proposed.selection.end)),
+        composition = composition?.takeIf { !it.reversed && !it.collapsed },
+    )
+}
+
+private class ChangedRange(val start: Int, val oldEnd: Int, val newEnd: Int)
+
+private fun changedRange(old: String, new: String): ChangedRange {
+    val limit = minOf(old.length, new.length)
+    var prefix = 0
+    while (prefix < limit && old[prefix] == new[prefix]) prefix++
+    var suffix = 0
+    while (suffix < limit - prefix && old[old.length - 1 - suffix] == new[new.length - 1 - suffix]) suffix++
+    return ChangedRange(prefix, old.length - suffix, new.length - suffix)
+}
+
 /** Preserve an IME's candidate and directional selection unless a committed structural edit matches. */
 internal fun applyMarkdownInput(
     before: TextFieldValue,

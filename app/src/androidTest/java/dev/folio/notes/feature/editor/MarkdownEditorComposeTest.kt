@@ -1,6 +1,12 @@
 package dev.folio.notes.feature.editor
 
+import android.view.KeyEvent
 import android.view.View
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import kotlinx.coroutines.CompletableDeferred
+import org.junit.Assert.assertFalse
 import android.view.inputmethod.EditorInfo
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -330,6 +336,150 @@ class MarkdownEditorComposeTest {
         composeRule.onNodeWithTag(EDITOR_TRASH_BANNER_TAG).assertIsDisplayed()
         composeRule.onNodeWithText(InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.editor_trash_action_restore)).assertIsDisplayed()
         composeRule.onNodeWithTag(EDITOR_TOOLBAR_TAG).assertDoesNotExist()
+    }
+
+    private fun setEditor(viewModel: EditorViewModel, onNavigateBack: () -> Unit = {}) {
+        composeRule.setContent {
+            MaterialTheme {
+                EditorScreen(viewModel, EditorTextSize.NORMAL, null, onNavigateBack, {}, {}, { _, _ -> }, {}, markdownEngine = engine)
+            }
+        }
+    }
+
+    private fun clickBackAndAwaitExit(exited: () -> Boolean) {
+        val back = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.editor_nav_back)
+        composeRule.onNodeWithContentDescription(back).performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) { exited() }
+    }
+
+    /** Hardware-style key events delivered back to back, without a frame in between, as adb does. */
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun keyEventBurstWithoutFramesReachesStorageVerbatimOnImmediateExit() {
+        val repo = InMemoryEditorNotesRepository()
+        val viewModel = createViewModel("burst", isNewDraft = true, repo = repo)
+        var exited = false
+        setEditor(viewModel) { exited = true }
+        val field = composeRule.onNodeWithTag(EDITOR_BODY_FIELD_TAG)
+        field.performClick()
+        val typed = "1234567890abcdefghij0987654321klmnopqrst5555566666"
+        field.performKeyInput {
+            for (char in typed) {
+                val keyCode = if (char.isDigit()) {
+                    KeyEvent.KEYCODE_0 + (char - '0')
+                } else {
+                    KeyEvent.KEYCODE_A + (char - 'a')
+                }
+                pressKey(Key(keyCode))
+            }
+        }
+        clickBackAndAwaitExit { exited }
+        assertEquals(typed, runBlocking { repo.getNote("burst") }?.bodyMarkdown)
+    }
+
+    /**
+     * Enter in a list rewrites the proposed value (continuation marker). Keys that arrive before
+     * the next frame are applied by the text field to its pre-rewrite buffer; they must be
+     * rebased onto the rewritten text instead of discarding either the keys or the marker.
+     */
+    @Test
+    fun hardwareKeysArrivingBeforeTheFrameAfterListContinuationAreNotLost() {
+        assertListBurstSurvives("enter-keys") { host, item ->
+            for (char in "$item\n") {
+                val keyCode = when {
+                    char == '\n' -> KeyEvent.KEYCODE_ENTER
+                    char == ' ' -> KeyEvent.KEYCODE_SPACE
+                    char.isDigit() -> KeyEvent.KEYCODE_0 + (char - '0')
+                    else -> KeyEvent.KEYCODE_A + (char - 'a')
+                }
+                host.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+                host.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+            }
+        }
+    }
+
+    @Test
+    fun imeCommitsArrivingBeforeTheFrameAfterListContinuationAreNotLost() {
+        assertListBurstSurvives("enter-ime") { host, item ->
+            val connection = requireNotNull(host.onCreateInputConnection(EditorInfo()))
+            for (char in "$item\n") assertTrue(connection.commitText(char.toString(), 1))
+        }
+    }
+
+    /** Types every item and its Enter on the UI thread without letting a frame run in between. */
+    private fun assertListBurstSurvives(noteId: String, type: (View, String) -> Unit) {
+        val repo = InMemoryEditorNotesRepository()
+        val viewModel = createViewModel(noteId, isNewDraft = true, repo = repo)
+        lateinit var host: View
+        var exited = false
+        composeRule.setContent {
+            host = LocalView.current
+            MaterialTheme {
+                EditorScreen(viewModel, EditorTextSize.NORMAL, null, { exited = true }, {}, {}, { _, _ -> }, {}, markdownEngine = engine)
+            }
+        }
+        val field = composeRule.onNodeWithTag(EDITOR_BODY_FIELD_TAG)
+        field.performClick()
+        field.performTextInput("- [ ] ")
+        val items = listOf("send door9", "buy milk3", "call bob7")
+        composeRule.runOnUiThread { items.forEach { type(host, it) } }
+        val expected = "- [ ] send door9\n- [ ] buy milk3\n- [ ] call bob7\n- [ ] "
+        composeRule.runOnIdle { assertEquals(expected, viewModel.uiState.value.bodyMarkdown) }
+        clickBackAndAwaitExit { exited }
+        assertEquals(expected, runBlocking { repo.getNote(noteId) }?.bodyMarkdown)
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun chunkedInputThenImmediateBackPersistsEveryCharacter() {
+        val repo = InMemoryEditorNotesRepository()
+        val viewModel = createViewModel("chunks", isNewDraft = true, repo = repo)
+        var exited = false
+        setEditor(viewModel) { exited = true }
+        val field = composeRule.onNodeWithTag(EDITOR_BODY_FIELD_TAG)
+        var expected = ""
+        repeat(25) { index ->
+            val chunk = "${index}x${index * 37 % 101} "
+            field.performTextInput(chunk)
+            expected += chunk
+        }
+        clickBackAndAwaitExit { exited }
+        assertEquals(expected, runBlocking { repo.getNote("chunks") }?.bodyMarkdown)
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun typingWhileSaveIsInFlightIsPersistedOnExit() {
+        val gate = CompletableDeferred<Unit>()
+        val inner = InMemoryEditorNotesRepository()
+        val repo = object : NotesRepository by inner {
+            override suspend fun saveNoteContent(
+                noteId: String,
+                title: String,
+                bodyMarkdown: String,
+                allowCreate: Boolean,
+                initialFolderId: String?,
+                initialFavorite: Boolean,
+            ): SaveContentResult {
+                gate.await()
+                return inner.saveNoteContent(noteId, title, bodyMarkdown, allowCreate, initialFolderId, initialFavorite)
+            }
+        }
+        val viewModel = createViewModel("inflight", isNewDraft = true, repo = repo)
+        var exited = false
+        setEditor(viewModel) { exited = true }
+        val field = composeRule.onNodeWithTag(EDITOR_BODY_FIELD_TAG)
+        field.performTextInput("2026 ")
+        composeRule.waitUntil(timeoutMillis = 5_000L) { viewModel.uiState.value.saveStatus == SaveStatus.SAVING }
+        field.performTextInput("0123456789")
+        field.performTextInput(" fin")
+        val back = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.editor_nav_back)
+        composeRule.onNodeWithContentDescription(back).performClick()
+        composeRule.waitForIdle()
+        assertFalse(exited)
+        gate.complete(Unit)
+        composeRule.waitUntil(timeoutMillis = 5_000L) { exited }
+        assertEquals("2026 0123456789 fin", runBlocking { inner.getNote("inflight") }?.bodyMarkdown)
     }
 
     private fun createViewModel(

@@ -49,6 +49,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
@@ -126,6 +127,7 @@ fun EditorScreen(
     var measuredBody by remember { mutableStateOf<String?>(null) }
     var bodyTransformPlan by remember { mutableStateOf<MarkdownTransformPlan?>(null) }
     var pendingDiscreteEdit by remember { mutableStateOf(false) }
+    val inputSession = remember { MarkdownInputSession() }
     var isSyncingProgrammatically by remember { mutableStateOf(false) }
     var appliedTextSyncVersion by remember { mutableLongStateOf(uiState.textSyncVersion) }
 
@@ -604,10 +606,11 @@ fun EditorScreen(
                     }
                 }
 
+                SideEffect { inputSession.onFieldSynced() }
                 MarkdownTextField(
                     state = bodyState,
                     onValueChange = { proposed ->
-                        bodyState = applyMarkdownInput(bodyState, proposed, markdownEngine) { pendingDiscreteEdit = true }
+                        bodyState = inputSession.apply(bodyState, proposed, markdownEngine) { pendingDiscreteEdit = true }
                     },
                     managesCaretScroll = true,
                     documentSource = uiState.bodyMarkdown,

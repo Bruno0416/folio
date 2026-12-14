@@ -364,6 +364,83 @@ class EditorViewModelAutosaveTest {
         assertEquals(trashed.documentMarkdown, vm.uiState.value.bodyMarkdown)
     }
 
+    @Test
+    fun rapidSequentialKeystrokes_thenImmediateExit_persistEveryCharacter() = runTest(testDispatcher) {
+        val repo = FakeNotesRepository()
+        val vm = createViewModel(noteId = "rapid", isNewDraft = true, repo = repo)
+        // Gaps straddle the 300 ms debounce and the 2 s periodic flush so saves start mid-typing.
+        val gaps = longArrayOf(0L, 1L, 16L, 40L, 299L, 300L, 301L, 650L)
+        val alphabet = "0123456789abcdefghijklmnopqrstuvwxyz "
+        var text = ""
+        repeat(400) { index ->
+            text += alphabet[(index * 7 + index / 3) % alphabet.length]
+            vm.onBodyChanged(text, TextSelectionRange(text.length, text.length))
+            advanceTimeBy(gaps[index % gaps.size])
+        }
+
+        var exited = false
+        vm.flushAndExit { exited = true }
+        runCurrent()
+
+        assertTrue(exited)
+        assertEquals(text, repo.getNote("rapid")?.bodyMarkdown)
+        assertEquals(text, repo.saveCalls.last().bodyMarkdown)
+    }
+
+    @Test
+    fun keystrokesDuringInFlightSave_arePersistedWhenExitFollowsImmediately() = runTest(testDispatcher) {
+        val gateFirstSave = CompletableDeferred<Unit>()
+        val repo = FakeNotesRepository(saveGate = { callIndex -> if (callIndex == 1) gateFirstSave else null })
+        val vm = createViewModel(noteId = "inflight", isNewDraft = true, repo = repo)
+
+        var text = "123"
+        vm.onBodyChanged(text, TextSelectionRange(3, 3))
+        advanceTimeBy(301L)
+        runCurrent()
+        assertEquals(SaveStatus.SAVING, vm.uiState.value.saveStatus)
+
+        // The first write is suspended. Keep typing digits without any delay, then leave.
+        for (digit in "4567890123456789012345678901234567890") {
+            text += digit
+            vm.onBodyChanged(text, TextSelectionRange(text.length, text.length))
+        }
+        var exited = false
+        vm.flushAndExit { exited = true }
+        runCurrent()
+        assertFalse("Exit must wait for the in-flight write", exited)
+
+        gateFirstSave.complete(Unit)
+        runCurrent()
+
+        assertTrue(exited)
+        assertEquals(text, repo.getNote("inflight")?.bodyMarkdown)
+        assertEquals(SaveStatus.SAVED, vm.uiState.value.saveStatus)
+    }
+
+    @Test
+    fun existingNote_midDocumentEditsAndImmediateExit_keepUnrelatedText() = runTest(testDispatcher) {
+        val original = "Lista\n- uno\n- dos\n\nFin 2026"
+        val repo = FakeNotesRepository(initialNotes = listOf(Note("mid", "", original, null, 1L, 1L)))
+        val vm = createViewModel(noteId = "mid", isNewDraft = false, repo = repo)
+        runCurrent()
+        assertEquals(original, vm.uiState.value.bodyMarkdown)
+
+        var text = original
+        val insertAt = text.indexOf("dos") + 3
+        for ((offset, char) in "0918273645".withIndex()) {
+            val caret = insertAt + offset
+            text = text.substring(0, caret) + char + text.substring(caret)
+            vm.onBodyChanged(text, TextSelectionRange(caret + 1, caret + 1))
+            advanceTimeBy(if (offset % 3 == 0) 0L else 120L)
+        }
+        var exited = false
+        vm.flushAndExit { exited = true }
+        runCurrent()
+
+        assertTrue(exited)
+        assertEquals("Lista\n- uno\n- dos0918273645\n\nFin 2026", repo.getNote("mid")?.bodyMarkdown)
+    }
+
     private fun TestScope.createViewModel(
         noteId: String,
         isNewDraft: Boolean,

@@ -21,7 +21,7 @@ import dev.folio.notes.design.LocalFolioHaptics
 import dev.folio.notes.design.FolioAlertDialog
 import dev.folio.notes.feature.editor.EditorFormattingToolbar
 import dev.folio.notes.feature.editor.MarkdownTextField
-import dev.folio.notes.feature.editor.applyMarkdownInput
+import dev.folio.notes.feature.editor.MarkdownInputSession
 import dev.folio.notes.feature.editor.domain.EditorSnapshot
 import dev.folio.notes.feature.editor.domain.EditorUndoManager
 import dev.folio.notes.feature.locked.data.VaultRepository
@@ -60,6 +60,7 @@ internal fun PrivateEditor(
         if (document.isEmpty()) focus.requestFocus()
     }
     var focused by remember { mutableStateOf(false) }
+    val inputSession = remember { MarkdownInputSession() }
     var publish by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -114,10 +115,11 @@ internal fun PrivateEditor(
     val inline: (MarkdownInlineStyle) -> Unit = { format(engine.toggleInlineStyle(body.text, selection, it)) }
     Column(Modifier.fillMaxSize().imePadding()) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
+            SideEffect { inputSession.onFieldSynced() }
             MarkdownTextField(
                 state = body, onValueChange = { proposed ->
                     var discrete = false
-                    val next = applyMarkdownInput(body, proposed, engine) { discrete = true }
+                    val next = inputSession.apply(body, proposed, engine) { discrete = true }
                     update(next, discrete)
                 },
                 documentSource = body.text, documentLayout = layout, markdownEngine = engine,
