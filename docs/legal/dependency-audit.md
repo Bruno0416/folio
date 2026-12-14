@@ -2,6 +2,8 @@
 
 Date: 2026-12-13. Branch release/1.0.0 at 9cd9f66. Scope: releaseRuntimeClasspath, the two private composite builds, the in-app notices inventory, Material 3 version policy, known vulnerabilities and brand-asset provenance. This is an engineering audit, not legal advice.
 
+Update 2026-12-14 (licensing decision): Folio is GPL-3.0-only; fluent-icons-compose and expressive-motion-compose are Apache-2.0, with the Fluent icon path data still MIT (Copyright (c) Microsoft Corporation). Both libraries now answer anonymous HTTPS requests. The inventory gained an entry for each library (36 components), and F3 and the private-dependency verdict below are resolved. See [licensing.md](licensing.md).
+
 ## Evidence
 
 | Check | Command | Result |
@@ -59,7 +61,7 @@ F1 (no action). In-app inventory matches the resolved release classpath; checker
 
 F2 (owner decision). Material 3 resolves to 1.5.0-beta02. See the section below.
 
-F3 (owner decision, at licence time). The inventory has no entry for the owner's own libraries (fluent-icons and motion) because they are first-party and unlicensed. When the owner picks a licence, add an "expressive-motion-compose" and a "fluent-icons-compose" entry (or one "Folio libraries" entry) with the chosen SPDX id, so the notices screen is complete. scripts/check-licenses.py maps io.github.bruno0416 to the Fluent entry today.
+F3 (resolved 2026-12-14). Both libraries are now listed as Apache-2.0 entries "fluent-icons-compose" and "expressive-motion-compose", with https://github.com/Bruno0416 URLs; scripts/check-licenses.py maps their artifacts (io.github.bruno0416:fluent-icons, io.github.bruno0416:motion) to them, and the Fluent UI System Icons MIT entry stays. Original finding: the inventory had no entry for the owner's own libraries (fluent-icons and motion) because they are first-party and unlicensed. When the owner picks a licence, add an "expressive-motion-compose" and a "fluent-icons-compose" entry (or one "Folio libraries" entry) with the chosen SPDX id, so the notices screen is complete. scripts/check-licenses.py maps io.github.bruno0416 to the Fluent entry today.
 
 F4 (low). The inventory names Okio 3.4.0 and kotlinx.coroutines as separate components with "Copyright 2013 Square, Inc." and "Copyright 2000-2024 JetBrains" lines; these are descriptive, not legally required, because the upstream artifacts ship no NOTICE. They were not corrected. The release-readiness item "confirm copyright lines against upstream NOTICE files" can be closed: there are no upstream NOTICE files in the resolved artifacts.
 
@@ -77,7 +79,7 @@ Recommendation (not applied): change material3 to 1.5.0 as a deliberate, reviewe
 
 ## Private dependencies
 
-See docs/legal/license-recommendation.md, section "Private dependencies and building from source", for the recommendation and steps.
+Resolved 2026-12-14: an anonymous `git ls-remote` (global configuration and credential helpers disabled) of https://github.com/Bruno0416/fluent-icons-compose.git and https://github.com/Bruno0416/expressive-motion-compose.git succeeds, and both repository pages return HTTP 200. The record below is the state on 2026-12-13. The decision and its application are in [licensing.md](licensing.md).
 
 Test performed 2026-12-13 from a directory outside the repository with the global git configuration and credential helpers disabled (`GIT_CONFIG_GLOBAL=/dev/null git -c credential.helper= ls-remote ...`): "remote: Repository not found. fatal: Authentication failed" for both repositories; `curl` to https://github.com/Bruno0416/<name> and to raw.githubusercontent.com/.../main/README.md returned 404 for both. A first `ls-remote` run that kept the default git configuration succeeded only because this machine has the gh credential helper configured; that result is not evidence of public access and was discarded.
 

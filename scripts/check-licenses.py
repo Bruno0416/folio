@@ -62,14 +62,19 @@ GROUP_TO_COMPONENT = {
     "org.jetbrains.kotlin": "kotlin",
     "org.jetbrains.kotlinx": "kotlinx-coroutines",
     "org.jspecify": "jspecify",
-    # Private composite builds: the Fluent icon geometry they carry is MIT, see third_party_licenses.json.
-    "io.github.bruno0416": "fluent-ui-system-icons",
+    # Folio's companion composite builds (Apache-2.0). Each artifact is mapped below; the Fluent
+    # icon geometry carried by fluent-icons-compose keeps its MIT entry, fluent-ui-system-icons.
+    "io.github.bruno0416": "fluent-icons-compose",
 }
 # Artifacts inside an already mapped group that carry a different license.
 ARTIFACT_EXTRA = {
     ("androidx.datastore", "datastore-preferences-external-protobuf"): "protobuf-javalite",
     ("org.jetbrains.kotlinx", "kotlinx-serialization"): "kotlinx-serialization",
+    ("io.github.bruno0416", "fluent-icons"): "fluent-icons-compose",
+    ("io.github.bruno0416", "motion"): "expressive-motion-compose",
 }
+# Components listed for content embedded in another component rather than for a Maven group.
+EMBEDDED = {"fluent-ui-system-icons"}
 COORD = re.compile(r"([\w.\-]+):([\w.\-]+)(?::([\w.\-\[\]]+))?")
 
 
@@ -91,9 +96,12 @@ def main() -> int:
             errors.append(f"license text {key}: invalid raw resource name {name}")
         if not (RAW / f"{name}.txt").is_file():
             errors.append(f"license text {key}: missing res/raw/{name}.txt")
-    for target in set(GROUP_TO_COMPONENT.values()) | set(ARTIFACT_EXTRA.values()):
+    for target in set(GROUP_TO_COMPONENT.values()) | set(ARTIFACT_EXTRA.values()) | EMBEDDED:
         if target not in ids:
             errors.append(f"mapping targets component {target}, absent from JSON")
+    for component in data["components"]:
+        if component.get("id") in ("fluent-icons-compose", "expressive-motion-compose") and component.get("spdx") != "Apache-2.0":
+            errors.append(f"component {component.get('id')}: expected Apache-2.0")
 
     unknown = set()
     seen = set()
