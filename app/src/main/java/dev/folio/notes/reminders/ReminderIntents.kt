@@ -12,10 +12,10 @@ object ReminderIntents {
     const val MAIN_ACTIVITY_CLASS_NAME: String = "dev.folio.notes.app.MainActivity"
 
     /**
-     * Non-exported alias of MainActivity. Only Folio's own immutable notification PendingIntents
-     * can start it, so it is the only component whose open-note request MainActivity honours.
+     * Proof that an open-note request comes from Folio's own notification. The value is a random
+     * secret kept in Folio's private no-backup storage, so other apps cannot supply it.
      */
-    const val OPEN_NOTE_ALIAS_CLASS_NAME: String = "dev.folio.notes.app.ReminderOpenNote"
+    const val EXTRA_OPEN_NOTE_TOKEN: String = "dev.folio.notes.EXTRA_OPEN_NOTE_TOKEN"
     const val CHANNEL_ID: String = "folio_reminders"
 
     private const val NOTIFICATION_ID_OFFSET: Int = 1_000
@@ -28,13 +28,17 @@ object ReminderIntents {
         "folio://open_note/${encodePathSegment(noteId)}"
 
     /**
-     * Returns the note a launch may open, or null. The exported launcher entry point ignores the
-     * request; only the non-exported alias carries it, and a restored activity never reopens it.
+     * Returns the note a launch may open, or null. MainActivity is exported for the launcher, so a
+     * request counts only when it presents Folio's private token, and a restored activity never
+     * replays it. The comparison takes constant time.
      */
-    fun trustedOpenNoteId(launchedComponentClassName: String?, noteId: String?, restoring: Boolean): String? =
-        noteId?.takeIf {
-            !restoring && launchedComponentClassName == OPEN_NOTE_ALIAS_CLASS_NAME && it.isNotBlank()
+    fun trustedOpenNoteId(noteId: String?, presentedToken: String?, expectedToken: String?, restoring: Boolean): String? {
+        if (restoring || noteId.isNullOrBlank() || presentedToken.isNullOrEmpty() || expectedToken.isNullOrEmpty()) {
+            return null
         }
+        val matches = MessageDigest.isEqual(presentedToken.toByteArray(), expectedToken.toByteArray())
+        return noteId.takeIf { matches }
+    }
 
     fun alarmRequestCode(noteId: String, scheduleVersion: Long): Int {
         val raw = stablePositiveInt("alarm:$noteId#$scheduleVersion")

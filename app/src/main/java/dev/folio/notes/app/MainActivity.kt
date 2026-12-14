@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.folio.notes.design.FolioTheme
 import dev.folio.notes.design.isDarkThemeFor
+import dev.folio.notes.reminders.OpenNoteToken
 import dev.folio.notes.reminders.ReminderIntents
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -135,23 +136,25 @@ class MainActivity : FragmentActivity() {
     }
 
     /**
-     * MainActivity is exported for the launcher, so its extras come from any caller. Only the
-     * non-exported reminder alias may request a note. Every extra is then dropped before the
-     * navigation graph reads the intent, so Navigation's explicit deep-link extras
-     * (`android-support-nav:controller:deepLinkIds` and its arguments) cannot select a
-     * destination such as the editor or `locked?move=`, and a recreated activity cannot replay
-     * the request.
+     * MainActivity is exported for the launcher, so its extras come from any caller. A note opens
+     * only when the request carries Folio's private token, which only its own reminder
+     * notifications hold. Every extra is then dropped before the navigation graph reads the
+     * intent, so Navigation's explicit deep-link extras (`android-support-nav:controller:deepLinkIds`
+     * and its arguments) cannot select a destination such as the editor or `locked?move=`, and a
+     * recreated activity cannot replay the request.
      */
     private fun handleIntent(intent: Intent?, restoring: Boolean) {
         if (intent == null) return
-        val requested = try {
-            intent.getStringExtra(ReminderIntents.EXTRA_OPEN_NOTE_ID)
+        val (requested, token) = try {
+            intent.getStringExtra(ReminderIntents.EXTRA_OPEN_NOTE_ID) to
+                intent.getStringExtra(ReminderIntents.EXTRA_OPEN_NOTE_TOKEN)
         } catch (_: RuntimeException) {
             // A caller can send extras that fail to unparcel. They carry no request.
-            null
+            null to null
         }
         intent.replaceExtras(Bundle())
-        ReminderIntents.trustedOpenNoteId(intent.component?.className, requested, restoring)
+        if (requested.isNullOrBlank() || token.isNullOrEmpty()) return
+        ReminderIntents.trustedOpenNoteId(requested, token, OpenNoteToken.get(this), restoring)
             ?.let { pendingOpenNoteId.value = it }
     }
 }

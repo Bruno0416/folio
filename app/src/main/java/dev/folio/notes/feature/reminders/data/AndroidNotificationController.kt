@@ -1,5 +1,6 @@
 package dev.folio.notes.feature.reminders.data
 
+import dev.folio.notes.reminders.OpenNoteToken
 import dev.folio.notes.reminders.ReminderIntents
 import dev.folio.notes.feature.reminders.domain.NotificationController
 import android.Manifest
@@ -78,10 +79,11 @@ class AndroidNotificationController(
 
         val notificationId = ReminderIntents.notificationIdForNote(noteId)
         val openIntent = Intent().apply {
-            component = ComponentName(appContext, ReminderIntents.OPEN_NOTE_ALIAS_CLASS_NAME)
+            component = ComponentName(appContext, ReminderIntents.MAIN_ACTIVITY_CLASS_NAME)
             action = Intent.ACTION_VIEW
             data = ReminderIntents.openNoteDataUriString(noteId).toUri()
             putExtra(ReminderIntents.EXTRA_OPEN_NOTE_ID, noteId)
+            putExtra(ReminderIntents.EXTRA_OPEN_NOTE_TOKEN, OpenNoteToken.get(appContext))
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val contentPendingIntent = PendingIntent.getActivity(
