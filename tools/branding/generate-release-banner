@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+// Generates a Folio release banner (1920 x 640 PNG, plus a WebP sibling).
+//
+//   tools/branding/generate-release-banner --version 1.0.1 [--subtitle "Bug fixes"] \
+//       [--variant light|dark] [--out path/release-v1.0.1.png] [--scale 2] [--no-webp]
+//
+// Reuses the frozen lockup from branding/wordmark, the palette in branding/colors and
+// the Inter variable font (set FOLIO_INTER_FONT if it is not installed system-wide).
+import { resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import { releaseHtml, normalizeVersion, RELEASE_SIZE } from './templates/release.mjs';
+import { renderHtml, toWebp, describe } from './lib/render.mjs';
+
+const usage = 'Usage: generate-release-banner --version <x.y.z[-pre]> [--subtitle <text>] [--variant light|dark] [--out <file.png>] [--scale <n>] [--no-webp]';
+let args;
+try {
+    ({ values: args } = parseArgs({
+        options: {
+            version: { type: 'string' },
+            subtitle: { type: 'string' },
+            variant: { type: 'string', default: 'light' },
+            out: { type: 'string' },
+            scale: { type: 'string', default: '1' },
+            'no-webp': { type: 'boolean', default: false },
+            help: { type: 'boolean', short: 'h' },
+        },
+    }));
+} catch (e) {
+    console.error(`${e.message}\n${usage}`);
+    process.exit(2);
+}
+if (args.help) { console.log(usage); process.exit(0); }
+if (!args.version) { console.error(usage); process.exit(2); }
+if (!['light', 'dark'].includes(args.variant)) { console.error(`--variant must be light or dark\n${usage}`); process.exit(2); }
+const scale = Number(args.scale);
+if (!(scale >= 1 && scale <= 4)) { console.error('--scale must be between 1 and 4'); process.exit(2); }
+
+let version;
+try { version = normalizeVersion(args.version); } catch (e) { console.error(e.message); process.exit(2); }
+
+const out = resolve(args.out ?? `release-v${version}.png`);
+renderHtml(releaseHtml({ version, subtitle: args.subtitle, variant: args.variant }), out, { ...RELEASE_SIZE, scale });
+const files = [out];
+if (!args['no-webp']) files.push(toWebp(out, { lossless: true }));
+for (const f of files) {
+    const d = describe(f);
+    console.log(`${d.dims}  ${d.bytes} B  ${f}`);
+}
