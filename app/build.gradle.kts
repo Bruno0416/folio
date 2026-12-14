@@ -115,4 +115,30 @@ dependencies {
     androidTestImplementation(libs.kotlinx.coroutines.test)
 }
 
+// PRIVACY.md is the single source of truth for the in-app privacy policy (res/raw/privacy_policy).
+abstract class CopyPrivacyPolicy : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val source: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val raw = outputDir.get().asFile.resolve("raw").apply { mkdirs() }
+        source.get().asFile.copyTo(raw.resolve("privacy_policy.md"), overwrite = true)
+    }
+}
+
+val copyPrivacyPolicy = tasks.register<CopyPrivacyPolicy>("copyPrivacyPolicy") {
+    source.set(rootProject.layout.projectDirectory.file("PRIVACY.md"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.res?.addGeneratedSourceDirectory(copyPrivacyPolicy, CopyPrivacyPolicy::outputDir)
+    }
+}
+
 apply(from = rootProject.file("gradle/dependency-policy.gradle"))
