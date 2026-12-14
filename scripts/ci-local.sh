@@ -368,7 +368,7 @@ set_refs() { # ws ref sha [ref sha ...]
     while (($#)); do wsgit "$ws" update-ref "$1" "$2"; shift 2; done
 }
 
-# Pinned private libraries: copy the pinned revisions from this checkout's third_party clones so
+# Pinned public libraries: copy the pinned revisions from this checkout's third_party clones so
 # the private repositories are not fetched again. setup-libraries.sh still verifies them.
 seed_workspace() {
     local ws=$1 name revision jar
@@ -841,7 +841,7 @@ phase_quality() {
     add_actionlint_to_path
     ctx=$RUN_DIR/context.json
     context_file "$ctx" github.sha "$commit" github.ref "refs/heads/$branch" \
-        github.token "$GITHUB_TOKEN_PLACEHOLDER" secrets.FOLIO_LIBRARIES_READ_TOKEN ""
+        github.token "$GITHUB_TOKEN_PLACEHOLDER"
     run_job quality.yml validate "$ws" "$ctx"
     finalize_run success
 }
@@ -865,7 +865,7 @@ phase_candidate() {
     [[ -z $(wsgit "$ws" status --porcelain) ]] || die "workspace is not clean after seeding"
     ctx=$RUN_DIR/context.json
     context_file "$ctx" github.sha "$commit" github.ref refs/heads/candidate \
-        github.token "$GITHUB_TOKEN_PLACEHOLDER" secrets.FOLIO_LIBRARIES_READ_TOKEN ""
+        github.token "$GITHUB_TOKEN_PLACEHOLDER"
     run_job candidate.yml validate "$ws" "$ctx"
     [[ $(wsgit "$ws" rev-parse HEAD) == "$commit" ]] || die "workspace HEAD moved during the job"
     [[ -z $(wsgit "$ws" status --porcelain) ]] || die "the job left tracked or unignored changes"

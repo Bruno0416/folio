@@ -49,12 +49,13 @@ Two signing identities exist, with separate trust boundaries:
 | Identity | Package | Used for | Status |
 | --- | --- | --- | --- |
 | Local review key | `dev.folio.notes.review` | Review and validation builds on the maintainer's devices and emulators | In use. Kept in an ignored directory of the local checkout. |
-| Production key | `dev.folio.notes` | Public releases | **Not created yet.** Creating it, and where it is stored and backed up, is the maintainer's decision. |
+| Production key | `dev.folio.notes` | Public releases | In use since 1.0.0. RSA 4096, PKCS12, alias `folio-release`, kept outside the repository on the maintainer's machine with offline backups under the maintainer's control. Certificate SHA-256 `a1b2a7073f67d850bb42919e05b4251b84828d25a7d780e6b376018ffa3212c6`; the public certificate is attached to every release as `folio-release.pem`. |
 
 Rules:
 
 - No key, keystore, password or certificate private material is ever committed or written into the workspace.
 - Production signing consumes the unsigned bytes from the verified candidate archive. It never rebuilds.
+- Sign locally with `scripts/sign-release.sh --candidate <archive> --apk-sha256 <approved unsigned digest> --out <dir>`. It verifies the archive, the approved digest, alignment and the keystore certificate against the public certificate, reads the password from the terminal without echo, signs the APK (v2 and v3 for minSdk 26) and the AAB, and runs `scripts/verify-artifacts.sh`. Then build the public files with `scripts/ci-local.sh release-assets --signed <dir> --cert <fingerprint> --tag vX.Y.Z --notes <notes> --image <png> --pem <certificate> --source <archive> --out <dir>`.
 - After signing, verify the signed APK with `scripts/verify-artifacts.sh`, supplying the approved version, certificate fingerprint and file digests independently of the downloaded or signed files.
 - The production certificate must stay the same for every future release. Losing it means users can no longer update in place.
 

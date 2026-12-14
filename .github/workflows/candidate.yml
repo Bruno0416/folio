@@ -25,12 +25,8 @@ jobs:
         run: |
           echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
-      - name: Fetch pinned private libraries
-        env:
-          GH_TOKEN: ${{ secrets.FOLIO_LIBRARIES_READ_TOKEN }}
-        run: |
-          gh auth setup-git
-          scripts/setup-libraries.sh
+      - name: Fetch pinned public libraries
+        run: scripts/setup-libraries.sh
       - name: Boot disposable Android emulator
         run: |
           sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "emulator" "system-images;android-35;google_apis;x86_64"

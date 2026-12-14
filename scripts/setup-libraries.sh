@@ -13,5 +13,5 @@ checkout() {
         exit 1
     }
 }
-checkout fluent-icons-compose 720d98d1bfe17ac754f929d78dec08dd10b77a95
-checkout expressive-motion-compose 218c36f54e834add4e05be9d6347e82a591023c5
+checkout fluent-icons-compose d8c76bc94d1cead82d5b5deef7fb4eb7bbcd2a9a
+checkout expressive-motion-compose 5e7fdf2b913660a3719ca5eb87e1bffcdaa087d6

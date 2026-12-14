@@ -83,7 +83,7 @@ Resolved 2026-12-14: an anonymous `git ls-remote` (global configuration and cred
 
 Test performed 2026-12-13 from a directory outside the repository with the global git configuration and credential helpers disabled (`GIT_CONFIG_GLOBAL=/dev/null git -c credential.helper= ls-remote ...`): "remote: Repository not found. fatal: Authentication failed" for both repositories; `curl` to https://github.com/Bruno0416/<name> and to raw.githubusercontent.com/.../main/README.md returned 404 for both. A first `ls-remote` run that kept the default git configuration succeeded only because this machine has the gh credential helper configured; that result is not evidence of public access and was discarded.
 
-The pinned revisions (fluent-icons-compose 720d98d1bfe17ac754f929d78dec08dd10b77a95, expressive-motion-compose 218c36f54e834add4e05be9d6347e82a591023c5) exist on the branches main and candidate. Both clones are clean at those revisions. Verdict: an external contributor cannot build Folio from a fresh clone; scripts/setup-libraries.sh fails at the first git clone.
+At that time the pinned revisions (fluent-icons-compose 720d98d1bfe17ac754f929d78dec08dd10b77a95, expressive-motion-compose 218c36f54e834add4e05be9d6347e82a591023c5) were private, so an external contributor could not build Folio from a fresh clone. Folio 1.0.0 pins the public v0.1.0 releases instead: fluent-icons-compose d8c76bc94d1cead82d5b5deef7fb4eb7bbcd2a9a and expressive-motion-compose 5e7fdf2b913660a3719ca5eb87e1bffcdaa087d6, both Apache-2.0.
 
 ## Provenance of repository assets
 
