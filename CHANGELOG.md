@@ -17,6 +17,19 @@
   - The host now applies its caller's alignment and insets on its outer node, and keeps horizontal safe-drawing padding.
   - Colours follow the theme, and AMOLED adds a subtle outline.
 
+- **Reset appearance:** the dialog now uses an expressive error-toned shape, lists exactly what is reset, and pairs a neutral Cancel with a filled red **Reset**.
+- **Locked setup:** the intro illustration now uses the same 104 dp shape and 44 dp icon as the empty states.
+- **About Folio:** a new screen, reached from the drawer under Application, with:
+  - the version;
+  - privacy and storage explanations;
+  - private-note security;
+  - live notification permission status;
+  - the bundled privacy policy;
+  - open-source licences;
+  - credits.
+  Repository links and the project licence stay hidden until they are public and approved.
+- Draft `PRIVACY.md`, an updated `SECURITY.md`, a licence recommendation and a third-party licence inventory with `scripts/check-licenses.py`.
+
 ## 0.4.1 — Final visual identity (review)
 
 - Folio's official colour is now **Folio Coral `#FF817B`**. The logo keeps its approved geometry and is recoloured: coral page, light coral fold, deep coral lines, on a warm off-white launcher tile.
