@@ -27,6 +27,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Reminder notifications open notes through this alias. It is not exported, so only
+             Folio's own PendingIntents reach it; MainActivity ignores open requests otherwise. -->
+        <activity-alias
+            android:name=".app.ReminderOpenNote"
+            android:exported="false"
+            android:targetActivity=".app.MainActivity" />
+
         <receiver
             android:name=".reminders.ReminderAlarmReceiver"
             android:exported="false">

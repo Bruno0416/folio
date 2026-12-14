@@ -75,7 +75,7 @@ class MainActivity : FragmentActivity() {
         WindowBackgroundHint.read(this)?.let { window.setBackgroundDrawable(it.toDrawable()) }
         ContextCompat.registerReceiver(this, screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
         enableEdgeToEdge()
-        handleIntent(intent)
+        handleIntent(intent, restoring = savedInstanceState != null)
 
         val container = (application as FolioApplication).container
 
@@ -131,14 +131,28 @@ class MainActivity : FragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleIntent(intent)
+        handleIntent(intent, restoring = false)
     }
 
-    private fun handleIntent(intent: Intent?) {
-        val noteId = intent?.getStringExtra(ReminderIntents.EXTRA_OPEN_NOTE_ID)
-        if (!noteId.isNullOrBlank()) {
-            pendingOpenNoteId.value = noteId
+    /**
+     * MainActivity is exported for the launcher, so its extras come from any caller. Only the
+     * non-exported reminder alias may request a note. Every extra is then dropped before the
+     * navigation graph reads the intent, so Navigation's explicit deep-link extras
+     * (`android-support-nav:controller:deepLinkIds` and its arguments) cannot select a
+     * destination such as the editor or `locked?move=`, and a recreated activity cannot replay
+     * the request.
+     */
+    private fun handleIntent(intent: Intent?, restoring: Boolean) {
+        if (intent == null) return
+        val requested = try {
+            intent.getStringExtra(ReminderIntents.EXTRA_OPEN_NOTE_ID)
+        } catch (_: RuntimeException) {
+            // A caller can send extras that fail to unparcel. They carry no request.
+            null
         }
+        intent.replaceExtras(Bundle())
+        ReminderIntents.trustedOpenNoteId(intent.component?.className, requested, restoring)
+            ?.let { pendingOpenNoteId.value = it }
     }
 }
 

@@ -78,7 +78,7 @@ class AndroidNotificationController(
 
         val notificationId = ReminderIntents.notificationIdForNote(noteId)
         val openIntent = Intent().apply {
-            component = ComponentName(appContext, ReminderIntents.MAIN_ACTIVITY_CLASS_NAME)
+            component = ComponentName(appContext, ReminderIntents.OPEN_NOTE_ALIAS_CLASS_NAME)
             action = Intent.ACTION_VIEW
             data = ReminderIntents.openNoteDataUriString(noteId).toUri()
             putExtra(ReminderIntents.EXTRA_OPEN_NOTE_ID, noteId)

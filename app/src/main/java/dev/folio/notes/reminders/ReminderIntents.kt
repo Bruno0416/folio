@@ -10,6 +10,12 @@ object ReminderIntents {
     const val EXTRA_SCHEDULE_VERSION: String = "dev.folio.notes.EXTRA_SCHEDULE_VERSION"
     const val EXTRA_OPEN_NOTE_ID: String = "dev.folio.notes.EXTRA_OPEN_NOTE_ID"
     const val MAIN_ACTIVITY_CLASS_NAME: String = "dev.folio.notes.app.MainActivity"
+
+    /**
+     * Non-exported alias of MainActivity. Only Folio's own immutable notification PendingIntents
+     * can start it, so it is the only component whose open-note request MainActivity honours.
+     */
+    const val OPEN_NOTE_ALIAS_CLASS_NAME: String = "dev.folio.notes.app.ReminderOpenNote"
     const val CHANNEL_ID: String = "folio_reminders"
 
     private const val NOTIFICATION_ID_OFFSET: Int = 1_000
@@ -20,6 +26,15 @@ object ReminderIntents {
 
     fun openNoteDataUriString(noteId: String): String =
         "folio://open_note/${encodePathSegment(noteId)}"
+
+    /**
+     * Returns the note a launch may open, or null. The exported launcher entry point ignores the
+     * request; only the non-exported alias carries it, and a restored activity never reopens it.
+     */
+    fun trustedOpenNoteId(launchedComponentClassName: String?, noteId: String?, restoring: Boolean): String? =
+        noteId?.takeIf {
+            !restoring && launchedComponentClassName == OPEN_NOTE_ALIAS_CLASS_NAME && it.isNotBlank()
+        }
 
     fun alarmRequestCode(noteId: String, scheduleVersion: Long): Int {
         val raw = stablePositiveInt("alarm:$noteId#$scheduleVersion")
