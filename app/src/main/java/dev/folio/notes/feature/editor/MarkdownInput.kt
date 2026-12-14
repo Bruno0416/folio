@@ -16,6 +16,9 @@ import dev.folio.notes.core.model.TextSelectionRange
 internal class MarkdownInputSession {
     private var fieldValue: TextFieldValue? = null
 
+    /** The field's caret, in its own coordinates, where the first unsynced rewrite was made. */
+    private var rewriteAnchor = Int.MAX_VALUE
+
     fun apply(
         current: TextFieldValue,
         proposed: TextFieldValue,
@@ -23,22 +26,39 @@ internal class MarkdownInputSession {
         markDiscrete: () -> Unit,
     ): TextFieldValue {
         val stale = fieldValue
-        val incoming = if (stale != null && stale != current) rebaseFieldEdit(stale, proposed, current) else proposed
+        val incoming = if (stale != null && stale != current) {
+            rebaseFieldEdit(stale, proposed, current, rewriteAnchor)
+        } else {
+            proposed
+        }
         val result = applyMarkdownInput(current, incoming, engine, markDiscrete)
-        fieldValue = if (result != proposed) proposed else null
+        if (result != incoming) rewriteAnchor = minOf(rewriteAnchor, proposed.selection.min)
+        if (result != proposed) fieldValue = proposed else onFieldSynced()
         return result
     }
 
     /** Call after each composition: the text field now holds the value it was given. */
     fun onFieldSynced() {
         fieldValue = null
+        rewriteAnchor = Int.MAX_VALUE
     }
 }
 
-/** Replays the edit that turned [stale] into [proposed] onto [current], which replaced [stale]. */
-internal fun rebaseFieldEdit(stale: TextFieldValue, proposed: TextFieldValue, current: TextFieldValue): TextFieldValue {
-    val edit = changedRange(stale.text, proposed.text)
-    val rewrite = changedRange(stale.text, current.text)
+/**
+ * Replays the edit that turned [stale] into [proposed] onto [current], which replaced [stale].
+ *
+ * Rewrites start at or before [rewriteAnchor], the field caret where they were made, and typed edits
+ * start at or before the caret. Capping each common-prefix scan there keeps an insertion that repeats
+ * the following text ("2. " before "2 kg") at the caret instead of at a later, equivalent position.
+ */
+internal fun rebaseFieldEdit(
+    stale: TextFieldValue,
+    proposed: TextFieldValue,
+    current: TextFieldValue,
+    rewriteAnchor: Int = stale.selection.min,
+): TextFieldValue {
+    val edit = changedRange(stale.text, proposed.text, minOf(stale.selection.min, proposed.selection.min))
+    val rewrite = changedRange(stale.text, current.text, rewriteAnchor)
     fun mapStale(offset: Int): Int = when {
         offset < rewrite.start -> offset
         offset >= rewrite.oldEnd -> offset + rewrite.newEnd - rewrite.oldEnd
@@ -49,7 +69,7 @@ internal fun rebaseFieldEdit(stale: TextFieldValue, proposed: TextFieldValue, cu
     val text = current.text.replaceRange(start, end, proposed.text.substring(edit.start, edit.newEnd))
     fun mapProposed(offset: Int): Int = when {
         offset <= edit.start -> mapStale(offset)
-        offset >= edit.newEnd -> text.length - (proposed.text.length - offset)
+        offset >= edit.newEnd -> mapStale(offset - edit.newEnd + edit.oldEnd) - end + start + (edit.newEnd - edit.start)
         else -> start + offset - edit.start
     }.coerceIn(0, text.length)
     val composition = proposed.composition?.let { TextRange(mapProposed(it.start), mapProposed(it.end)) }
@@ -62,10 +82,10 @@ internal fun rebaseFieldEdit(stale: TextFieldValue, proposed: TextFieldValue, cu
 
 private class ChangedRange(val start: Int, val oldEnd: Int, val newEnd: Int)
 
-private fun changedRange(old: String, new: String): ChangedRange {
+private fun changedRange(old: String, new: String, prefixLimit: Int): ChangedRange {
     val limit = minOf(old.length, new.length)
     var prefix = 0
-    while (prefix < limit && old[prefix] == new[prefix]) prefix++
+    while (prefix < minOf(limit, prefixLimit) && old[prefix] == new[prefix]) prefix++
     var suffix = 0
     while (suffix < limit - prefix && old[old.length - 1 - suffix] == new[new.length - 1 - suffix]) suffix++
     return ChangedRange(prefix, old.length - suffix, new.length - suffix)

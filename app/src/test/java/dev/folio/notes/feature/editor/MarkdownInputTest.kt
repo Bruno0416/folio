@@ -70,6 +70,38 @@ class MarkdownInputTest {
     }
 
     @Test
+    fun keysTypedBeforeTheNextFrameLandAfterAnOrderedMarkerThatRepeatsTheFollowingText() {
+        val start = TextFieldValue("1. Comprar 2 kg", TextRange(11))
+        val result = typeWithoutFrames(start, "\nx", MarkdownInputSession())
+        assertEquals("1. Comprar \n2. x2 kg", result.text)
+        assertEquals(TextRange(16), result.selection)
+    }
+
+    @Test
+    fun keysTypedBeforeTheNextFrameLandAfterAnIndentedMarkerSplitMidLine() {
+        val start = TextFieldValue("  - buy milk", TextRange(7))
+        val result = typeWithoutFrames(start, "\nx", MarkdownInputSession())
+        assertEquals("  - buy\n  - x milk", result.text)
+        assertEquals(TextRange(13), result.selection)
+    }
+
+    @Test
+    fun anEditBeforeTheRewriteKeepsTheCaretBeforeTheContinuationMarker() {
+        val session = MarkdownInputSession()
+        var editor = TextFieldValue("- a", TextRange(3))
+        var field = TextFieldValue("- a\n", TextRange(4))
+        editor = session.apply(editor, field, engine) {}
+        assertEquals("- a\n- ", editor.text)
+        field = field.copy(selection = TextRange(3))
+        editor = session.apply(editor, field, engine) {}
+        assertEquals(TextRange(3), editor.selection)
+        field = TextFieldValue("- ab\n", TextRange(4))
+        editor = session.apply(editor, field, engine) {}
+        assertEquals("- ab\n- ", editor.text)
+        assertEquals(TextRange(4), editor.selection)
+    }
+
+    @Test
     fun keysTypedBeforeTheNextFrameAfterLeavingAListLandAfterTheRemovedMarker() {
         val start = TextFieldValue("1. uno\n2. ", TextRange(10))
         val result = typeWithoutFrames(start, "\nfin 2026", MarkdownInputSession())
