@@ -131,10 +131,7 @@ fun FolioNavHost(
 
     val folders by libraryViewModel.folders.collectAsStateWithLifecycle()
 
-    // Handle deep-link from reminder notifications (cold start or singleTop onNewIntent)
-    LaunchedEffect(pendingOpenNoteId) {
-        val targetId = pendingOpenNoteId ?: return@LaunchedEffect
-        onPendingOpenNoteConsumed()
+    suspend fun openPendingNote(targetId: String) {
         val existing = container.notesRepository.getNote(targetId)
         if (existing != null) {
             navController.navigate(
@@ -154,6 +151,19 @@ fun FolioNavHost(
                 message = resources.getString(R.string.msg_note_not_found),
                 duration = SnackbarDuration.Short,
             )
+        }
+    }
+
+    // Handle deep-link from reminder notifications (cold start or singleTop onNewIntent).
+    // The request is consumed only after it is handled: clearing it first changes this effect's
+    // key, and the recomposition would cancel the lookup before it navigates (seen when a
+    // notification brings a stopped activity back to the front).
+    LaunchedEffect(pendingOpenNoteId) {
+        val targetId = pendingOpenNoteId ?: return@LaunchedEffect
+        try {
+            openPendingNote(targetId)
+        } finally {
+            onPendingOpenNoteConsumed()
         }
     }
 
