@@ -39,13 +39,19 @@ Read the [privacy policy](https://github.com/Bruno0416/folio/blob/main/PRIVACY.m
 
 | File | Description |
 | --- | --- |
-| `folio-1.0.0.apk` | The app. Package `dev.folio.notes`, version 1.0.0 (12). |
-| `SHA256SUMS` | SHA-256 checksums of the release files. |
+| `Folio.apk` | The app. Package `dev.folio.notes`, version 1.0.0 (12). |
+| `SHA256SUMS` | SHA-256 checksums of every other release file. |
 | `manifest.json` | Package, version, source commit, file checksums and the SHA-256 fingerprint of the signing certificate. |
+| `folio-release.pem` | The public certificate that signs official Folio builds. |
+| `Folio-1.0.0-source.tar.gz` | The complete corresponding source, including fluent-icons-compose and expressive-motion-compose at their pinned revisions. |
+| `RELEASE_NOTES.md` | These release notes. |
+| `release-v1.0.0.png` | The release banner. |
+
+GitHub's automatic "Source code" archives contain only the Folio repository, not the two companion libraries. Use `Folio-1.0.0-source.tar.gz`, or clone the repository and run `scripts/setup-libraries.sh`.
 
 ## Installation
 
-1. Download `folio-1.0.0.apk` on your phone.
+1. Download [`Folio.apk`](https://github.com/Bruno0416/folio/releases/latest/download/Folio.apk) on your phone.
 2. Open it. If Android asks, allow your browser or file manager to install unknown apps.
 3. Tap **Install**.
 
@@ -57,26 +63,39 @@ If you used an internal review build (`dev.folio.notes.review`), it stays a sepa
 
 ## Verify the download
 
-Put `folio-1.0.0.apk` and `SHA256SUMS` in the same folder, then run:
+Put `Folio.apk` and `SHA256SUMS` in the same folder, then run:
 
 ```sh
 # Linux
-sha256sum --check --ignore-missing SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS
 
 # macOS
-shasum -a 256 --check --ignore-missing SHA256SUMS
+shasum -a 256 --ignore-missing -c SHA256SUMS
 ```
 
 On Windows (PowerShell), compare the two values by eye:
 
 ```powershell
-(Get-FileHash .\folio-1.0.0.apk -Algorithm SHA256).Hash.ToLower()
-Select-String -Path .\SHA256SUMS -Pattern 'folio-1.0.0.apk'
+(Get-FileHash .\Folio.apk -Algorithm SHA256).Hash.ToLower()
+Select-String -Path .\SHA256SUMS -Pattern 'Folio.apk'
 ```
 
 If the checksum does not match, delete the file and download it again.
 
-With the Android SDK build tools installed, `apksigner verify --print-certs folio-1.0.0.apk` shows the certificate's SHA-256 digest, which should equal `certificateSha256` in `manifest.json`.
+Official builds are signed with the certificate whose SHA-256 fingerprint is:
+
+```text
+A1:B2:A7:07:3F:67:D8:50:BB:42:91:9E:05:B4:25:1B:84:82:8D:25:A7:D7:80:E6:B3:76:01:8F:FA:32:12:C6
+```
+
+With the Android SDK build tools installed, run `apksigner verify --print-certs Folio.apk`. The `Signer #1 certificate SHA-256 digest` line must read `a1b2a7073f67d850bb42919e05b4251b84828d25a7d780e6b376018ffa3212c6`, the same value without colons. It also equals `certificateSha256` in `manifest.json` and the fingerprint of `folio-release.pem` (`openssl x509 -in folio-release.pem -noout -fingerprint -sha256`).
+
+## License and source
+
+- Folio is free software under the GNU General Public License, version 3 only (`GPL-3.0-only`). Copyright (C) 2026 Bruno0416. The license text is in the [LICENSE](https://github.com/Bruno0416/folio/blob/v1.0.0/LICENSE) file and in the app under About Folio › License.
+- Source code: [github.com/Bruno0416/folio](https://github.com/Bruno0416/folio) at tag `v1.0.0`, or `Folio-1.0.0-source.tar.gz` above.
+- Companion libraries, Apache License 2.0: [fluent-icons-compose](https://github.com/Bruno0416/fluent-icons-compose) (Fluent icon path data: MIT, Copyright (c) Microsoft Corporation) and [expressive-motion-compose](https://github.com/Bruno0416/expressive-motion-compose).
+- The name and logo identify official builds; see [TRADEMARKS.md](https://github.com/Bruno0416/folio/blob/v1.0.0/TRADEMARKS.md).
 
 ## Known limitations
 

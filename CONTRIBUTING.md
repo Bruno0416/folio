@@ -11,9 +11,7 @@ Thank you for helping. Folio is a local-first Markdown notebook, so every change
 
 ## Building
 
-Follow the [development setup](docs/development/setup.md): JDK 21, Android SDK 37 and the two companion Compose libraries fetched by `scripts/setup-libraries.sh`.
-
-**Current limitation:** those two libraries are still private and have no license yet. A fresh clone can only be built by someone with read access to them. Until that changes, outside contributors can still propose documentation and translation changes, and code changes will be built and verified by the maintainer.
+Follow the [development setup](docs/development/setup.md): JDK 21, Android SDK 37 and the two companion Compose libraries fetched by `scripts/setup-libraries.sh`. Both libraries are public ([fluent-icons-compose](https://github.com/Bruno0416/fluent-icons-compose) and [expressive-motion-compose](https://github.com/Bruno0416/expressive-motion-compose), Apache License 2.0), and the script clones them over HTTPS without credentials.
 
 ## Branches
 
@@ -65,4 +63,8 @@ Do not add alpha or dynamic versions, and do not upgrade dependencies silently. 
 
 ## License
 
-Folio's project license has not been chosen yet. Contribution terms will be published together with the license. Until then, please discuss larger contributions in an issue before investing time in them.
+Folio is licensed under the GNU General Public License, version 3 only (`GPL-3.0-only`, see [LICENSE](LICENSE)). Contributions are accepted under the same terms (inbound = outbound): by submitting a pull request, you agree that your contribution is licensed under GPL-3.0-only, and you confirm that you have the right to submit it under that licence. Do not submit code copied from sources whose licence is incompatible with GPL-3.0-only.
+
+You keep the copyright of your contribution. Changes to the companion libraries go to their own repositories, which use the Apache License 2.0.
+
+The name and logo are covered by [TRADEMARKS.md](TRADEMARKS.md); it does not restrict any right the licence grants.

@@ -43,7 +43,7 @@ When the user invokes /graphify, read ~/.Codex/skills/graphify/SKILL.md first. F
 
 Use app/src/main/java/dev/folio/notes/app for the composition root, design for shared tokens and components, data/db for the Room schema, and feature for product logic and presentation. Keep receiver entry points stable across upgrades. The gradle directory owns the wrapper and version catalog. Scripts implement local CI, signing verification and benchmarks. Documentation under docs records architecture, migrations, decisions, testing and release evidence.
 
-Use JDK 21 to run Gradle. Android bytecode targets Java 17. The app supports API 26 and later. Fetch the private composite builds using scripts/setup-libraries.sh and the pinned revisions it specifies. Keep their source outside Folio history. Review dependency and byte-size changes when updating either library. Use localized experimental opt-ins for Material components and keep product glyphs behind the semantic AppIcons interface.
+Use JDK 21 to run Gradle. Android bytecode targets Java 17. The app supports API 26 and later. Fetch the public companion composite builds using scripts/setup-libraries.sh and the pinned revisions it specifies. Keep their source outside Folio history. Review dependency and byte-size changes when updating either library. Use localized experimental opt-ins for Material components and keep product glyphs behind the semantic AppIcons interface.
 
 ## Before review
 

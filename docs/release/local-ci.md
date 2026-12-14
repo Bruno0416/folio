@@ -11,7 +11,7 @@ The runner sets `GITHUB_ACTIONS=true`, `CI=true` and the usual `GITHUB_*` and `R
 GitHub-hosted services are replaced as follows:
 
 - actions/checkout is a `git clone --shared` of the commit into a private workspace under build/ci-local/work. All branch refs are removed from the clone. Only the refs the workflow reads are recreated, and only inside the clone. The push URL points at an invalid location. The clone is verified clean.
-- The private libraries are cloned from the pinned revisions in this checkout's third_party and verified by setup-libraries.sh. When a revision is missing locally, setup-libraries.sh clones it from GitHub as on a runner, using your Git credentials.
+- The companion libraries are cloned from the pinned revisions in this checkout's third_party and verified by setup-libraries.sh. When a revision is missing locally, setup-libraries.sh clones it from GitHub over anonymous HTTPS, as on a runner. Both libraries are public, so no credentials are needed.
 - actions/upload-artifact copies into build/ci-local/runs/<run id>/artifacts/<name>. Like v4, it follows symlinks, skips hidden files, honours `if-no-files-found` and refuses to overwrite an existing artifact. Artifact files are read-only.
 - `gh` is a shim. It serves `run list`, `run download` and `api repos/<repo>/commits/<sha>/pulls` from local run records and answers `auth setup-git` with a no-op. It refuses every other command with exit 97.
 - `sdkmanager` is a shim. It checks that each requested package is installed and never installs anything.
@@ -62,11 +62,13 @@ The release phase, given `--notes` and `--image`, turns the signed output into t
 
 ```text
 dist/                      user-facing, attach to the GitHub release
-  folio-1.0.0.apk
+  Folio.apk                stable name, so releases/latest/download/Folio.apk always works
   RELEASE_NOTES.md         copied from --notes
   release-v1.0.0.png       copied from --image, checked to be a PNG
+  folio-release.pem        public certificate of the signing key
+  Folio-1.0.0-source.tar.gz  complete corresponding source, both libraries at their pinned revisions
   manifest.json
-  SHA256SUMS
+  SHA256SUMS               every other file in dist/
 play/                      not user-facing, Play upload only
   folio-1.0.0.aab
   SHA256SUMS
@@ -77,7 +79,7 @@ The tag must match `^v[0-9]+\.[0-9]+\.[0-9]+$` and equal `v` plus the versionNam
 ## Tests
 
 - scripts/test-promotion-negatives.sh builds synthetic APK and AAB files with aapt2 and bundletool in a throwaway repository. It proves that verify-promotion.sh, fetch-candidate.sh (through the gh shim), the release.yml sign job, verify-artifacts.sh and the release-asset checks reject each failure below. Every rejection has an accepted baseline that differs by one mutation. Covered cases: modified APK or AAB (also with regenerated SHA256SUMS), altered manifest (debuggable, signing, tree, applicationId, size, build type), wrong hash, wrong commit or tree, wrong version (coherent 1.0.1 archive, APK and AAB mismatch, package.txt), debuggable bundle, each missing file, unexpected certificate, re-signed APK, tampered signing inputs, tags that do not match, non-PNG image, extra or missing distribution files. Unauthorized builds covered: a commit outside the candidate branch, an unmerged target tree, and candidate runs from a feature branch, a failed run, another workflow, another repository or a pull_request event. It also runs test-apk-verification.sh and test-aab-verification.sh on the signed output. `--real-candidate build/candidate` adds checks on a real archive against this checkout's candidate branch, using copies only.
-- scripts/test-ci-local.sh runs `ci-local.sh all --dry-run` end to end in a throwaway repository. It uses a stub gradlew that emits synthetic outputs, stub private libraries and a fake adb that reports a booted disposable AVD. Every workflow step, script, signing command and asset check runs for real. The test then checks that no refs or working-tree files changed and that the workspaces were removed.
+- scripts/test-ci-local.sh runs `ci-local.sh all --dry-run` end to end in a throwaway repository. It uses a stub gradlew that emits synthetic outputs, stub companion libraries and a fake adb that reports a booted disposable AVD. Every workflow step, script, signing command and asset check runs for real. The test then checks that no refs or working-tree files changed and that the workspaces were removed.
 
 Both tests run in about a minute without Gradle, an emulator or network access, given build/tools/bundletool-all-1.18.3.jar.
 

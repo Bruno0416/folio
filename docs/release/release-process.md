@@ -64,9 +64,13 @@ A release publishes exactly these files:
 
 | File | Contents |
 | --- | --- |
-| `folio-<version>.apk` | The production-signed APK |
-| `SHA256SUMS` | SHA-256 checksums of the release files |
+| `Folio.apk` | The production-signed APK, under a stable name so `releases/latest/download/Folio.apk` always points at the latest release |
+| `SHA256SUMS` | SHA-256 checksums of every other release file |
 | `manifest.json` | Package, version, source commit, file checksums and signing certificate fingerprint |
+| `folio-release.pem` | The public certificate of the production signing key |
+| `Folio-<version>-source.tar.gz` | The complete corresponding source required by the GPL, including both companion libraries at their pinned revisions. GitHub's automatic "Source code" archives do not contain the libraries. |
+| `RELEASE_NOTES.md` | The release notes |
+| `release-v<version>.png` | The release banner |
 
 Release notes live in `docs/release/RELEASE_NOTES-v<version>.md`. The release banner lives in `assets/banners/releases/`.
 
@@ -74,8 +78,8 @@ Release notes live in `docs/release/RELEASE_NOTES-v<version>.md`. The release ba
 
 This checklist has **not** been executed for 1.0.0. Each item needs the maintainer's explicit authorization.
 
-- [ ] Project license chosen; `LICENSE` added and the README License section updated.
-- [ ] Companion libraries public or vendored, and a fresh clone builds without private access.
+- [x] Project license chosen (GPL-3.0-only); `LICENSE` added and the README License section updated.
+- [ ] Companion libraries public (done, Apache-2.0), pins in `scripts/setup-libraries.sh` updated, and a fresh clone builds without credentials.
 - [ ] GitHub private vulnerability reporting enabled.
 - [ ] Candidate verified at the final commit; archive kept.
 - [ ] Tree promoted to `main` with `scripts/verify-promotion.sh`.
@@ -85,8 +89,8 @@ This checklist has **not** been executed for 1.0.0. Each item needs the maintain
 - [ ] Signed APK installed on a clean emulator: first launch, a note, a reminder and a private note work.
 - [ ] Release tag created on the promoted `main` commit.
 - [ ] Repository visibility changed to public.
-- [ ] GitHub Release created from the tag with the release notes and the three files, first as a draft, then reviewed and published.
-- [ ] README download links activated (search for `release-links: activate at publication`).
+- [ ] GitHub Release created from the tag with the release notes and the files listed above, first as a draft, then reviewed and published.
+- [ ] README download links (`releases/latest/download/Folio.apk`, `releases/tag/v<version>`) checked anonymously after publication.
 
 ## Provenance
 

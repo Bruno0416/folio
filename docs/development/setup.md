@@ -4,6 +4,7 @@
 
 - JDK 21 to run Gradle. Android bytecode targets Java 17.
 - Android SDK platform 37 and Build Tools 37.0.0. Set `ANDROID_HOME` to the SDK directory and put its `platform-tools` on `PATH`. Each included build resolves the SDK on its own, so a `local.properties` file in the app root alone is not enough.
+- Git, and network access to github.com for the first setup and build.
 - Python 3.11 or later, with PyYAML for the workflow check.
 - The checked-in Gradle wrapper. Do not use a system Gradle.
 
@@ -11,17 +12,34 @@ The app supports API 26 (Android 8.0) and later and targets API 36.
 
 ## Companion libraries
 
-Folio depends on two Compose libraries by the same author, `fluent-icons-compose` (icon geometry) and `expressive-motion-compose` (motion). Neither publishes Maven artifacts. `scripts/setup-libraries.sh` clones both into the ignored `third_party/` directory at the exact revisions pinned in the script and refuses to continue if a checkout is dirty or at a different revision. Gradle substitutes their coordinates with the included builds.
+Folio depends on two public Compose libraries by the same author, [fluent-icons-compose](https://github.com/Bruno0416/fluent-icons-compose) (icon geometry) and [expressive-motion-compose](https://github.com/Bruno0416/expressive-motion-compose) (motion). Both are licensed under the Apache License 2.0; the Fluent icon path data in fluent-icons-compose stays under Microsoft's MIT license. Neither publishes Maven artifacts. `scripts/setup-libraries.sh` clones both into the ignored `third_party/` directory at the exact revisions pinned in the script and refuses to continue if a checkout is dirty or at a different revision. Gradle substitutes their coordinates with the included builds.
 
 ```sh
 ./scripts/setup-libraries.sh
 ```
 
-Both repositories are currently private and unlicensed, so the script needs Git credentials with read access to them. Never put a token in Gradle files or the repository. Until the libraries are public, a fresh clone of Folio cannot be built without that access.
+The script clones over anonymous HTTPS; no GitHub account, token or other credential is needed. Never put a token in Gradle files or the repository.
 
 To update a library, review its API, license notices, Gradle requirements and changes, change the pinned revision in the setup script, update the local checkout explicitly and run the script again. AGP must agree across all three builds; check the current versions in `gradle/libs.versions.toml`. Review dependency and APK size changes, then run the JVM, emulator, lint and artifact checks before accepting an update.
 
 ## Building
+
+From a fresh clone, the complete external build is:
+
+```sh
+export JAVA_HOME=/path/to/jdk-21
+export ANDROID_HOME=/path/to/android-sdk   # with platforms;android-37 and build-tools;37.0.0
+git clone https://github.com/Bruno0416/folio.git
+cd folio
+./scripts/setup-libraries.sh
+./gradlew assembleDebug
+```
+
+Install the SDK packages with `sdkmanager "platforms;android-37" "build-tools;37.0.0"` if they are missing.
+
+`./gradlew assembleRelease` builds an unsigned, minified release APK in `app/build/outputs/apk/release/`. It needs no production key. To install it, sign it with a key of your own (for example with `apksigner sign --ks my.keystore app-release-unsigned.apk`, after `zipalign`); such a build cannot update an official Folio install, which uses a different certificate. Use a different application ID and name if you distribute it (see [TRADEMARKS.md](../../TRADEMARKS.md)).
+
+Individual tasks:
 
 ```sh
 ./gradlew :app:assembleDebug          # debug APK in app/build/outputs/apk/debug/

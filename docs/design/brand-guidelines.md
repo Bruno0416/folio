@@ -28,4 +28,6 @@ In the app, the colour roles are compiled into `design/FolioColors.kt` (`FolioBr
 - Material You is an optional alternative to Folio Coral on Android 12 and later; the launcher icon always stays Folio's own.
 - Screenshots and marketing images show synthetic notes only.
 
+Who may use the name and logo, and how official builds are identified, is described in [TRADEMARKS.md](../../TRADEMARKS.md). That policy does not restrict any right granted by Folio's licence (GPL-3.0-only).
+
 For in-app tokens, shapes, motion and haptics, see the [design system](design-system.md).

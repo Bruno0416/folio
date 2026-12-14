@@ -2,6 +2,8 @@
 
 Ready-to-use exports of the Folio identity. The masters live in `branding/`; these files are copies and must not be edited. The full rationale is in `branding/guidelines/visual-identity.md` and the construction in `branding/logo/master/construction.md`.
 
+Use of the name and logo by other projects is covered by [TRADEMARKS.md](../../../TRADEMARKS.md).
+
 ## Files
 
 | Folder | Content |

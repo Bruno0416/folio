@@ -6,7 +6,7 @@ Only the latest Folio release and the current development tree (branch main) rec
 
 ## Reporting a vulnerability
 
-Use GitHub private vulnerability reporting on the Folio repository (Security tab, "Report a vulnerability"). If the feature is not available, contact the maintainer privately through the GitHub profile https://github.com/Bruno0416 and do not post details publicly. Include the affected version or revision, the Android version and a synthetic reproduction. Do not include real notes, notification content, credentials, PINs or signing material.
+Report vulnerabilities privately through GitHub Security Advisories: open the [Security tab of the Folio repository](https://github.com/Bruno0416/folio/security) and choose "Report a vulnerability" ([direct link](https://github.com/Bruno0416/folio/security/advisories/new)). If the feature is not available, contact the maintainer privately through the GitHub profile https://github.com/Bruno0416 and do not post details publicly. Include the affected version or revision, the Android version and a synthetic reproduction. Do not include real notes, notification content, credentials, PINs or signing material.
 
 ## Responsible disclosure
 
@@ -14,7 +14,7 @@ Please give the maintainer reasonable opportunity to investigate and fix an issu
 
 ## Architecture overview
 
-Folio is a local-first Android application with no INTERNET permission, no accounts, no analytics and no crash reporting. It keeps data in an application-private Room database and appearance settings in DataStore and SharedPreferences. Only the launcher activity is exported; reminder receivers are not. The manifest disables Auto Backup, and cloud-backup and device-transfer rules exclude all domains. Validation signing and production signing have separate trust boundaries; a debug certificate identifies a development installation, and production keys belong outside the repository. Private library updates require review of the exact Git revision and its dependency graph.
+Folio is a local-first Android application with no INTERNET permission, no accounts, no analytics and no crash reporting. It keeps data in an application-private Room database and appearance settings in DataStore and SharedPreferences. Only the launcher activity is exported; reminder receivers are not. The manifest disables Auto Backup, and cloud-backup and device-transfer rules exclude all domains. Validation signing and production signing have separate trust boundaries; a debug certificate identifies a development installation, and production keys belong outside the repository. Companion library updates require review of the exact Git revision and its dependency graph.
 
 ## Local storage
 

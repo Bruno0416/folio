@@ -11,7 +11,8 @@ Folio 1.0.0 (version code 12) is the first public release. It brings together th
 - **Private notes:** the Locked notebook encrypts its notes with AES-256-GCM behind a PIN of four to six digits, with optional strong biometric unlock, its own search and trash, and protection from screenshots.
 - **Appearance and accessibility:** Folio Coral or Material You colors, light, dark and AMOLED black, layout, density, editor text size and font, Reduce motion and Haptic feedback settings.
 - **Languages:** 20 languages, selectable in the app.
-- **About Folio:** version, privacy and permission explanations, the privacy policy, open-source licenses, credits and a link to the project repository.
+- **About Folio:** version, privacy and permission explanations, the privacy policy, open-source licenses, credits, Folio's own license and a link to the project repository.
+- **License:** Folio is free software under the GNU General Public License, version 3 only (`GPL-3.0-only`). The full text ships in the app under About Folio › License and works offline. The companion libraries fluent-icons-compose and expressive-motion-compose are public under the Apache License 2.0 (the Fluent icon path data stays MIT, © Microsoft Corporation) and appear in the open-source licenses. `TRADEMARKS.md` explains how the name and logo identify official builds without restricting the GPL.
 - **Privacy:** no internet permission, no account, no analytics. Android backup and device transfer are excluded. The privacy policy (`PRIVACY.md`) and security policy (`SECURITY.md`) are final for this release.
 
 The public app uses the package name `dev.folio.notes`. Internal review builds (`dev.folio.notes.review`) are a separate app; their notes do not carry over to the public release.
