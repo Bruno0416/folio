@@ -29,7 +29,7 @@
     <string name="about_source_code">Исходный код</string>
     <string name="about_report_issue">Сообщить о проблеме</string>
     <string name="about_release_notes">Примечания к выпуску</string>
-    <string name="about_developer_profile">Профиль разработчика</string>
+    <string name="about_github_repository">Репозиторий на GitHub</string>
     <string name="about_storage_local">Заметки сохраняются только на этом устройстве, в закрытом хранилище Folio. У Folio нет аккаунта, синхронизации и доступа к интернету, приложение не использует аналитику и отчёты о сбоях.</string>
     <string name="about_storage_backup">Данные Folio исключены из резервных копий Android и переноса между устройствами, поэтому заметки не копируются в облако или на новый телефон.</string>
     <string name="about_storage_deletion">Очистка хранилища Folio или удаление приложения безвозвратно удаляет заметки.</string>

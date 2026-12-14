@@ -1,6 +1,6 @@
 # Folio Privacy Policy
 
-> Draft — pending owner approval. This text describes Folio 0.4.2 as audited on 2026-12-13 and is not yet an approved or published policy.
+Last updated: December 13, 2026
 
 ## Overview
 

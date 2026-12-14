@@ -29,7 +29,7 @@
     <string name="about_source_code">الشيفرة المصدرية</string>
     <string name="about_report_issue">الإبلاغ عن مشكلة</string>
     <string name="about_release_notes">ملاحظات الإصدار</string>
-    <string name="about_developer_profile">الملف الشخصي للمطوّر</string>
+    <string name="about_github_repository">مستودع GitHub</string>
     <string name="about_storage_local">تُحفظ ملاحظاتك على هذا الجهاز فقط، في مساحة التخزين الخاصة بـ Folio. لا يحتوي Folio على حساب أو مزامنة أو اتصال بالإنترنت، ولا يستخدم التحليلات أو تقارير الأعطال.</string>
     <string name="about_storage_backup">تُستبعد بيانات Folio من النسخ الاحتياطية في Android ومن النقل بين الأجهزة، لذا لا تُنسخ ملاحظاتك إلى السحابة أو إلى هاتف جديد.</string>
     <string name="about_storage_deletion">يؤدي مسح مساحة تخزين Folio أو إلغاء تثبيت التطبيق إلى حذف ملاحظاتك نهائيًا.</string>

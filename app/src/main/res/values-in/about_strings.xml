@@ -29,7 +29,7 @@
     <string name="about_source_code">Kode sumber</string>
     <string name="about_report_issue">Laporkan masalah</string>
     <string name="about_release_notes">Catatan rilis</string>
-    <string name="about_developer_profile">Profil developer</string>
+    <string name="about_github_repository">Repositori GitHub</string>
     <string name="about_storage_local">Catatan Anda hanya disimpan di perangkat ini, di penyimpanan pribadi Folio. Folio tidak memiliki akun, sinkronisasi, atau akses internet, dan tidak menggunakan analisis atau laporan error.</string>
     <string name="about_storage_backup">Data Folio dikecualikan dari cadangan Android dan transfer antarperangkat, sehingga catatan Anda tidak disalin ke cloud atau ke ponsel baru.</string>
     <string name="about_storage_deletion">Menghapus penyimpanan Folio atau meng-uninstal aplikasi akan menghapus catatan Anda secara permanen.</string>

@@ -29,7 +29,7 @@
     <string name="about_source_code">Code source</string>
     <string name="about_report_issue">Signaler un problème</string>
     <string name="about_release_notes">Notes de version</string>
-    <string name="about_developer_profile">Profil du développeur</string>
+    <string name="about_github_repository">Dépôt GitHub</string>
     <string name="about_storage_local">Vos notes sont enregistrées uniquement sur cet appareil, dans le stockage privé de Folio. Folio n\'a ni compte, ni synchronisation, ni accès à Internet, et n\'utilise ni statistiques ni rapports de plantage.</string>
     <string name="about_storage_backup">Les données de Folio sont exclues des sauvegardes Android et des transferts entre appareils : vos notes ne sont copiées ni dans le cloud ni vers un nouveau téléphone.</string>
     <string name="about_storage_deletion">Effacer le stockage de Folio ou désinstaller l\'application supprime définitivement vos notes.</string>

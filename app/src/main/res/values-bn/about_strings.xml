@@ -29,7 +29,7 @@
     <string name="about_source_code">সোর্স কোড</string>
     <string name="about_report_issue">সমস্যা জানান</string>
     <string name="about_release_notes">রিলিজ নোট</string>
-    <string name="about_developer_profile">ডেভেলপারের প্রোফাইল</string>
+    <string name="about_github_repository">GitHub রিপোজিটরি</string>
     <string name="about_storage_local">আপনার নোট শুধু এই ডিভাইসে, Folio-র ব্যক্তিগত স্টোরেজে সংরক্ষিত হয়। Folio-র কোনো অ্যাকাউন্ট, সিঙ্ক বা ইন্টারনেট অ্যাক্সেস নেই, এবং এটি অ্যানালিটিক্স বা ক্র্যাশ রিপোর্ট ব্যবহার করে না।</string>
     <string name="about_storage_backup">Folio-র ডেটা Android ব্যাকআপ ও ডিভাইস থেকে ডিভাইসে স্থানান্তর থেকে বাদ রাখা হয়, তাই আপনার নোট ক্লাউডে বা নতুন ফোনে কপি হয় না।</string>
     <string name="about_storage_deletion">Folio-র স্টোরেজ মুছে ফেললে বা অ্যাপ আনইনস্টল করলে আপনার নোট স্থায়ীভাবে মুছে যায়।</string>

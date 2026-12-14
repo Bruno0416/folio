@@ -29,7 +29,7 @@
     <string name="about_source_code">Kod źródłowy</string>
     <string name="about_report_issue">Zgłoś problem</string>
     <string name="about_release_notes">Informacje o wersji</string>
-    <string name="about_developer_profile">Profil dewelopera</string>
+    <string name="about_github_repository">Repozytorium GitHub</string>
     <string name="about_storage_local">Twoje notatki są zapisywane tylko na tym urządzeniu, w prywatnej pamięci Folio. Folio nie ma konta, synchronizacji ani dostępu do internetu i nie używa analityki ani raportów o awariach.</string>
     <string name="about_storage_backup">Dane Folio są wyłączone z kopii zapasowych Androida i przenoszenia między urządzeniami, więc notatki nie są kopiowane do chmury ani na nowy telefon.</string>
     <string name="about_storage_deletion">Wyczyszczenie pamięci Folio lub odinstalowanie aplikacji trwale usuwa notatki.</string>

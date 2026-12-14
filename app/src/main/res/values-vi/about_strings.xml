@@ -29,7 +29,7 @@
     <string name="about_source_code">Mã nguồn</string>
     <string name="about_report_issue">Báo cáo sự cố</string>
     <string name="about_release_notes">Ghi chú phát hành</string>
-    <string name="about_developer_profile">Hồ sơ nhà phát triển</string>
+    <string name="about_github_repository">Kho lưu trữ GitHub</string>
     <string name="about_storage_local">Ghi chú của bạn chỉ được lưu trên thiết bị này, trong bộ nhớ riêng của Folio. Folio không có tài khoản, không đồng bộ, không truy cập Internet và không dùng phân tích hay báo cáo sự cố.</string>
     <string name="about_storage_backup">Dữ liệu của Folio bị loại khỏi bản sao lưu Android và quá trình chuyển dữ liệu giữa các thiết bị, nên ghi chú không được sao chép lên đám mây hay sang điện thoại mới.</string>
     <string name="about_storage_deletion">Xóa bộ nhớ của Folio hoặc gỡ cài đặt ứng dụng sẽ xóa vĩnh viễn ghi chú của bạn.</string>

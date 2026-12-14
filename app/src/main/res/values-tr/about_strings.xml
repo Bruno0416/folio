@@ -29,7 +29,7 @@
     <string name="about_source_code">Kaynak kodu</string>
     <string name="about_report_issue">Sorun bildir</string>
     <string name="about_release_notes">Sürüm notları</string>
-    <string name="about_developer_profile">Geliştirici profili</string>
+    <string name="about_github_repository">GitHub deposu</string>
     <string name="about_storage_local">Notlarınız yalnızca bu cihazda, Folio\'nun özel depolama alanında saklanır. Folio\'nun hesabı, eşitlemesi ve internet erişimi yoktur; analiz veya kilitlenme raporu kullanmaz.</string>
     <string name="about_storage_backup">Folio verileri Android yedeklemelerinden ve cihazlar arası aktarımlardan hariç tutulur, bu nedenle notlarınız buluta veya yeni bir telefona kopyalanmaz.</string>
     <string name="about_storage_deletion">Folio\'nun depolama alanını temizlemek veya uygulamayı kaldırmak notlarınızı kalıcı olarak siler.</string>

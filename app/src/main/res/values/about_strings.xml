@@ -33,7 +33,7 @@
     <string name="about_source_code">Código fuente</string>
     <string name="about_report_issue">Informar de un problema</string>
     <string name="about_release_notes">Notas de la versión</string>
-    <string name="about_developer_profile">Perfil del desarrollador</string>
+    <string name="about_github_repository">Repositorio de GitHub</string>
     <string name="about_storage_local">Tus notas se guardan solo en este dispositivo, en el almacenamiento privado de Folio. Folio no tiene cuenta, sincronización ni acceso a internet, y no usa analíticas ni informes de errores.</string>
     <string name="about_storage_backup">Los datos de Folio se excluyen de las copias de seguridad de Android y de las transferencias entre dispositivos, así que tus notas no se copian a la nube ni a un teléfono nuevo.</string>
     <string name="about_storage_deletion">Borrar el almacenamiento de Folio o desinstalar la app elimina tus notas de forma permanente.</string>

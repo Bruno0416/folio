@@ -115,12 +115,11 @@ fun AboutScreen(
         }
     }
     val project = buildList {
-        if (AboutLinks.PUBLIC_REPOSITORY) {
-            add(AboutRow(R.string.about_source_code, null, AppIcons.SourceCode, true) { openLink(AboutLinks.REPOSITORY) })
+        add(AboutRow(R.string.about_github_repository, null, AppIcons.SourceCode, true) { openLink(AboutLinks.REPOSITORY) })
+        if (AboutLinks.ISSUES_AND_RELEASES_PUBLISHED) {
             add(AboutRow(R.string.about_report_issue, null, AppIcons.ReportIssue, true) { openLink(AboutLinks.ISSUES) })
             add(AboutRow(R.string.about_release_notes, null, AppIcons.ReleaseNotes, true) { openLink(AboutLinks.RELEASES) })
         }
-        add(AboutRow(R.string.about_developer_profile, null, AppIcons.Person, true) { openLink(AboutLinks.DEVELOPER_PROFILE) })
     }
 
     AboutScaffold(stringResource(R.string.about_title), onNavigateBack, snackbarHostState) { innerPadding ->

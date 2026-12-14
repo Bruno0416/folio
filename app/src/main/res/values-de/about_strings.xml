@@ -29,7 +29,7 @@
     <string name="about_source_code">Quellcode</string>
     <string name="about_report_issue">Problem melden</string>
     <string name="about_release_notes">Versionshinweise</string>
-    <string name="about_developer_profile">Entwicklerprofil</string>
+    <string name="about_github_repository">GitHub-Repository</string>
     <string name="about_storage_local">Deine Notizen werden nur auf diesem Gerät im privaten Speicher von Folio gesichert. Folio hat kein Konto, keine Synchronisierung und keinen Internetzugriff und nutzt weder Analysen noch Absturzberichte.</string>
     <string name="about_storage_backup">Die Daten von Folio sind von Android-Sicherungen und Geräteübertragungen ausgeschlossen. Deine Notizen werden also weder in die Cloud noch auf ein neues Smartphone kopiert.</string>
     <string name="about_storage_deletion">Wenn du den Speicher von Folio löschst oder die App deinstallierst, werden deine Notizen endgültig gelöscht.</string>

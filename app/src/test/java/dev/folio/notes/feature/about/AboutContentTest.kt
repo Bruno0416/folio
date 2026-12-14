@@ -50,9 +50,19 @@ class AboutContentTest {
         assertEquals("Folio 0.4.2 (10)", AboutVersion.clipboardText("0.4.2", 10))
     }
 
-    @Test fun repositoryLinksStayGatedForThisRelease() {
-        assertFalse(AboutLinks.PUBLIC_REPOSITORY)
+    @Test fun projectLinksPointAtFolioAndCreditsAtTheDeveloper() {
+        assertEquals("https://github.com/Bruno0416/folio", AboutLinks.REPOSITORY)
+        assertEquals("https://github.com/Bruno0416", AboutLinks.DEVELOPER_PROFILE)
+        assertFalse(AboutLinks.ISSUES_AND_RELEASES_PUBLISHED)
         assertFalse(AboutLinks.PROJECT_LICENSE_APPROVED)
+    }
+
+    @Test fun bundledPrivacyPolicyCarriesNoDraftMarker() {
+        val policy = java.io.File("../PRIVACY.md").takeIf { it.exists() } ?: java.io.File("PRIVACY.md")
+        val text = policy.readText()
+        listOf("Draft —", "pending owner approval", "not yet an approved", "Pending review").forEach { marker ->
+            assertFalse("PRIVACY.md still contains '$marker'", text.contains(marker, ignoreCase = true))
+        }
     }
 
     @Test fun documentMarkdownDropsQuoteMarkers() {

@@ -29,7 +29,7 @@
     <string name="about_source_code">Broncode</string>
     <string name="about_report_issue">Probleem melden</string>
     <string name="about_release_notes">Releaseopmerkingen</string>
-    <string name="about_developer_profile">Profiel van de ontwikkelaar</string>
+    <string name="about_github_repository">GitHub-repository</string>
     <string name="about_storage_local">Je notities worden alleen op dit apparaat bewaard, in de privéopslag van Folio. Folio heeft geen account, geen synchronisatie en geen internettoegang, en gebruikt geen analyses of crashrapporten.</string>
     <string name="about_storage_backup">De gegevens van Folio zijn uitgesloten van Android-back-ups en overdrachten tussen apparaten, dus je notities worden niet naar de cloud of een nieuwe telefoon gekopieerd.</string>
     <string name="about_storage_deletion">Als je de opslag van Folio wist of de app verwijdert, worden je notities definitief verwijderd.</string>

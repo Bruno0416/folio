@@ -29,7 +29,7 @@
     <string name="about_source_code">ซอร์สโค้ด</string>
     <string name="about_report_issue">รายงานปัญหา</string>
     <string name="about_release_notes">บันทึกประจำรุ่น</string>
-    <string name="about_developer_profile">โปรไฟล์นักพัฒนา</string>
+    <string name="about_github_repository">คลัง GitHub</string>
     <string name="about_storage_local">โน้ตของคุณบันทึกไว้เฉพาะในอุปกรณ์นี้ ในพื้นที่เก็บข้อมูลส่วนตัวของ Folio โดย Folio ไม่มีบัญชี ไม่มีการซิงค์ ไม่เข้าถึงอินเทอร์เน็ต และไม่ใช้การวิเคราะห์หรือรายงานข้อขัดข้อง</string>
     <string name="about_storage_backup">ข้อมูลของ Folio ไม่รวมอยู่ในการสำรองข้อมูลของ Android และการย้ายข้อมูลระหว่างอุปกรณ์ โน้ตของคุณจึงไม่ถูกคัดลอกไปยังระบบคลาวด์หรือโทรศัพท์เครื่องใหม่</string>
     <string name="about_storage_deletion">การล้างพื้นที่เก็บข้อมูลของ Folio หรือถอนการติดตั้งแอปจะลบโน้ตของคุณอย่างถาวร</string>

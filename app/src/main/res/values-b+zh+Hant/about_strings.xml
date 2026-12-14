@@ -29,7 +29,7 @@
     <string name="about_source_code">原始碼</string>
     <string name="about_report_issue">回報問題</string>
     <string name="about_release_notes">版本資訊</string>
-    <string name="about_developer_profile">開發人員個人檔案</string>
+    <string name="about_github_repository">GitHub 存放區</string>
     <string name="about_storage_local">你的筆記只會儲存在這部裝置上 Folio 的私人儲存空間。Folio 沒有帳戶、同步或網際網路存取權，也不使用分析或當機報告。</string>
     <string name="about_storage_backup">Folio 的資料不會納入 Android 備份和裝置間轉移，因此你的筆記不會複製到雲端或新手機。</string>
     <string name="about_storage_deletion">清除 Folio 的儲存空間或解除安裝應用程式，會永久刪除你的筆記。</string>

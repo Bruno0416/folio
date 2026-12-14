@@ -4,8 +4,11 @@ package dev.folio.notes.feature.about
  * Release gates for About. Each flag hides its rows until the owner approves publishing them.
  */
 internal object AboutLinks {
-    /** The repository is private. While false, repository links stay hidden. */
-    const val PUBLIC_REPOSITORY = false
+    /**
+     * The repository row always ships: it points at Folio's public home. Issue and release
+     * rows stay hidden until those pages exist publicly, so About never shows an empty destination.
+     */
+    const val ISSUES_AND_RELEASES_PUBLISHED = false
 
     /** Folio's own licence is not chosen yet. While false, the License row stays hidden. */
     const val PROJECT_LICENSE_APPROVED = false

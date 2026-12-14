@@ -29,7 +29,7 @@
     <string name="about_source_code">ソースコード</string>
     <string name="about_report_issue">問題を報告</string>
     <string name="about_release_notes">リリースノート</string>
-    <string name="about_developer_profile">開発者のプロフィール</string>
+    <string name="about_github_repository">GitHub リポジトリ</string>
     <string name="about_storage_local">メモはこのデバイスの Folio 専用ストレージにのみ保存されます。Folio にはアカウント、同期、インターネット接続がなく、分析やクラッシュレポートも使用しません。</string>
     <string name="about_storage_backup">Folio のデータは Android のバックアップとデバイス間の移行から除外されるため、メモがクラウドや新しいスマートフォンにコピーされることはありません。</string>
     <string name="about_storage_deletion">Folio のストレージを消去するかアプリをアンインストールすると、メモは完全に削除されます。</string>
